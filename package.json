@@ -1,0 +1,9 @@
+{
+  "name": "analise-mb51-cji3",
+  "private": true,
+  "type": "module",
+  "description": "Painel de conformidade MB51 x CJI3 (CENEGED) — Vercel + Neon",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  }
+}
