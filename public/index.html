@@ -21,7 +21,7 @@
   --ja: #ec835a;      --ja-texto: #9c4320;      --ja-fundo: #fdece5;
   --nao: #d03b3b;     --nao-texto: #a82828;     --nao-fundo: #fbe7e7;
   --neutro: #898781;  --neutro-fundo: #efefed;
-  --serie-1: #2a78d6; --serie-2: #eb6834; --serie-3: #00b894;
+  --serie-1: #2a78d6; --serie-2: #eb6834; --serie-3: #00b894; --serie-4: #f2a600; --serie-7: #6a4ce2;
   /* escala sequencial (um tom, claro -> escuro) do mapa de calor */
   --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #1757ac; --q7: #0e3d7e;
   --fonte-titulo: "Ubuntu", "Trebuchet MS", system-ui, sans-serif;
@@ -35,7 +35,7 @@
     --linha: #24324a; --linha-forte: #31425f; --acento: #5b9cf0; --acento-suave: #13284a;
     --ok-texto: #4ccf4c; --ok-fundo: #12301a; --atencao-texto: #fbc449; --atencao-fundo: #33290f;
     --ja-texto: #f3a07f; --ja-fundo: #36211a; --nao-texto: #f07a7a; --nao-fundo: #3a1a1c; --neutro-fundo: #22282e;
-    --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888;
+    --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888; --serie-4: #d28e05; --serie-7: #9887ef;
     --q1: #16305a; --q2: #1d4380; --q3: #2459a6; --q4: #2f72c9; --q5: #4b8ee6; --q6: #7aaef0; --q7: #b3d1f7;
     color-scheme: dark;
   }
@@ -45,7 +45,7 @@
   --linha: #24324a; --linha-forte: #31425f; --acento: #5b9cf0; --acento-suave: #13284a;
   --ok-texto: #4ccf4c; --ok-fundo: #12301a; --atencao-texto: #fbc449; --atencao-fundo: #33290f;
   --ja-texto: #f3a07f; --ja-fundo: #36211a; --nao-texto: #f07a7a; --nao-fundo: #3a1a1c; --neutro-fundo: #22282e;
-  --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888;
+  --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888; --serie-4: #d28e05; --serie-7: #9887ef;
   --q1: #16305a; --q2: #1d4380; --q3: #2459a6; --q4: #2f72c9; --q5: #4b8ee6; --q6: #7aaef0; --q7: #b3d1f7;
   color-scheme: dark;
 }
@@ -211,6 +211,7 @@ main { max-width: 1920px; margin: 0 auto; padding: 12px 16px 28px; display: grid
 .kpis { display: grid; gap: 12px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .kpis.quatro { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .kpis, .kpis.quatro { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpis, .kpis.quatro { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1101px) and (max-width: 1900px) { .kpis:has(> :nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1101px) and (max-width: 1400px) { .kpis:has(> :nth-child(5)):not(:has(> :nth-child(7))):not(.quatro) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .kpi { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden; box-shadow: 0 1px 3px rgba(20, 42, 90, .08); display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: center; text-align: left; color: inherit; font: inherit; }
@@ -233,6 +234,17 @@ main { max-width: 1920px; margin: 0 auto; padding: 12px 16px 28px; display: grid
 .legenda span { display: inline-flex; gap: 6px; align-items: center; }
 .legenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legenda i.chave-linha { width: 16px; height: 3px; border-radius: 2px; }
+.legenda-corpo { margin: -2px 2px 6px; min-height: 18px; flex: 0 0 auto; gap: 4px 10px; }
+.legenda .leg-botao { display: inline-flex; gap: 6px; align-items: center; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+.legenda .leg-botao:hover { background: var(--acento-suave); }
+.legenda .leg-botao[aria-pressed="true"] { border-color: var(--linha-forte); color: var(--tinta); font-weight: 600; }
+.legenda .leg-botao.apagado { opacity: .45; }
+.legenda .leg-botao:focus-visible { outline: 2px solid var(--marca-azul); outline-offset: 1px; }
+.faixa-anos { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.faixa-anos[hidden] { display: none; }
+.faixa-anos .segmentado { min-width: 0; }
+.faixa-anos .segmentado button { min-height: 30px; padding: 0 12px; font-size: 13px; }
+.tit-per:not(:empty) { font-weight: 700; }
 
 /* ---------- gráficos ---------- */
 .cartao-grafico { --pad-y: 10px; --pad-x: 14px; display: flex; flex-direction: column; min-height: 0; padding: var(--pad-y) var(--pad-x) 8px; }
@@ -459,19 +471,26 @@ a.botao[hidden] { display: none; }
   <!-- ================= PAINEL GERAL ================= -->
   <section class="pagina" id="pg-geral" data-titulo="Painel geral" hidden>
     <div class="kpis quatro" id="kpis-geral"></div>
+    <div class="faixa-anos" id="faixa-anos" hidden><span class="rotulo-mini">Ano dos gráficos</span><div class="segmentado" id="anos-fluxo" role="group" aria-label="Ano dos gráficos"></div></div>
     <div class="grade linha-bi">
-      <article class="cartao cartao-grafico c12" data-grafico-id="geral-fluxo">
-        <header class="banda"><h3><svg class="icone"><use href="#i-grafico"/></svg>Saídas e devoluções por mês (R$)</h3><div class="alternar anos-graf" id="anos-fluxo" role="group" aria-label="Ano do gráfico" hidden></div><div class="acoes-cab"><span class="legenda"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+      <article class="cartao cartao-grafico c6" data-grafico-id="geral-fluxo">
+        <header class="banda"><h3><svg class="icone"><use href="#i-grafico"/></svg>Saídas e devoluções por mês (R$)</h3><div class="acoes-cab"><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <div class="legenda legenda-corpo"></div>
+        <div class="grafico"></div>
+      </article>
+      <article class="cartao cartao-grafico c6" data-grafico-id="geral-pend">
+        <header class="banda"><h3><svg class="icone"><use href="#i-calendario"/></svg><span id="tit-geral-pend">Pendências por ano da última movimentação (R$)</span></h3><div class="acoes-cab"><span class="nota-cab" id="nota-geral-pend"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <div class="legenda legenda-corpo"></div>
         <div class="grafico"></div>
       </article>
     </div>
     <div class="grade linha-bi">
       <article class="cartao cartao-grafico c6" data-grafico-id="geral-cenarios">
-        <header class="banda"><h3><svg class="icone"><use href="#i-alerta"/></svg>Impacto por cenário (R$)</h3><div class="acoes-cab"><span class="nota-cab" id="nota-geral-cen"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <header class="banda"><h3><svg class="icone"><use href="#i-alerta"/></svg>Impacto por cenário (R$)<span class="tit-per" id="per-geral-cen"></span></h3><div class="acoes-cab"><span class="nota-cab" id="nota-geral-cen"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
         <div class="grafico"></div>
       </article>
       <article class="cartao cartao-grafico c6" data-grafico-id="geral-projetos">
-        <header class="banda"><h3><svg class="icone"><use href="#i-lista"/></svg>Projetos para tratar primeiro (pontuação em R$)</h3><div class="acoes-cab"><span class="nota-cab" id="nota-geral-proj"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <header class="banda"><h3><svg class="icone"><use href="#i-lista"/></svg>Projetos para tratar primeiro (pontuação em R$)<span class="tit-per" id="per-geral-proj"></span></h3><div class="acoes-cab"><span class="nota-cab" id="nota-geral-proj"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
         <div class="grafico"></div>
       </article>
     </div>
@@ -677,7 +696,7 @@ a.botao[hidden] { display: none; }
    aplica as regras e devolve os dados do painel já compactados (gzip).
    ===================================================================================== */
 'use strict';
-const VERSAO_MOTOR = '3.4.1';
+const VERSAO_MOTOR = '3.4.2';
 const EMPRESA_RETIRADA_IGNORADA = 'NEOENERGIA';
 const TMV_PROJETO = new Set(['221', '222']);
 const TOL = 0.001;
@@ -750,7 +769,8 @@ const REGRAS = [
   ['Depósito autorizado', 'Coluna DEPOSITO da aba Projetos: nome da cidade = depósitos dessa cidade (INVEST e MANUT); nome do setor = todos os depósitos do setor. Em ODS/CLANDESTINO e em EXTENSÃO DE REDE POSTINHO o depósito do projeto é o setor do projeto, qualquer que seja o DEPOSITO do cadastro. Movimentação de outro depósito, mesmo da CENEGED, é sinalizada.'],
   ['Depósito de cada caso', 'Cada caso fica no depósito diretamente afetado: A, D1 e D2 no depósito que recebeu a devolução (222); C, E e i no depósito da nossa saída (221); B e F no DEPOSITO do projeto no cadastro (cidade ou setor; vazio = sem depósito, e o projeto vai para Cadastro pendente). Caso que passou por mais de um depósito vira uma linha por depósito, com o impacto dividido pela quantidade de cada um; as quantidades de saída e devolução mostradas são as do caso inteiro. No padrão de entrada a divisão é pela saída (221) de cada depósito. Assim a soma dos depósitos é igual ao total.'],
   ['Mês do projeto', 'Sai da Descrição Projeto (aba Projetos): MÊS/ANO (ex.: NOV/26, JAN/2022, MAR 2023). Só o mês (projetos de extensão de rede): o ano vem do número do projeto, que o SAP dá em sequência (acerta o mês, com folga de 2 meses, em 99,7% dos projetos que têm data). Trimestre: 1º mês do trimestre. Sem data ou só com o ano: estimado pelo número do projeto e listado em Cadastro pendente. A coluna opcional MÊS DO PROJETO no cadastro tem prioridade.'],
-  ['Movimentações de outras empresas em nossos depósitos', 'Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato (S na aba Depositos) lançadas por matrícula que não é da CENEGED (aba Usuarios). Cada caso junta a mesma empresa, o mesmo depósito e o mesmo material: entrada e saída se compensam. Saldo zero = Entrada e saída (zerado), sem impacto. Sobrou entrada = entrou e não saiu (o saldo virtual do nosso depósito aumentou); sobrou saída = saiu e não voltou (diminuiu). Impacto = saldo x preço médio da CJI3 nas linhas do caso. Neoenergia, AMARA e as demais empresas ficam separadas. A MB51 só traz os nossos depósitos, então movimento de outra empresa entre projeto e o depósito dela não entra.'],
+  ['Outras empresas no depósito', 'Movimentações de outras empresas em nossos depósitos. Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato (S na aba Depositos) lançadas por matrícula que não é da CENEGED (aba Usuarios). Cada caso junta a mesma empresa, o mesmo depósito e o mesmo material: entrada e saída se compensam. Saldo zero = Entrada e saída (zerado), sem impacto. Sobrou entrada = entrou e não saiu (o saldo virtual do nosso depósito aumentou); sobrou saída = saiu e não voltou (diminuiu). Impacto = saldo x preço médio da CJI3 nas linhas do caso. Neoenergia, AMARA e as demais empresas ficam separadas. A MB51 só traz os nossos depósitos, então movimento de outra empresa entre projeto e o depósito dela não entra.'],
+  ['Pontuação dos projetos', 'Ordena os projetos para tratar primeiro. Soma, por projeto, os cenários (menos o i), o padrão de entrada fora da regra e o depósito fora do projeto pendentes, contando cada material uma vez só: o cenário entra primeiro, e o padrão de entrada e o depósito fora do projeto só somam o que passar do valor já contado para o mesmo material. A coluna valor_repetido_regras mostra o que deixou de ser contado de novo.'],
   ['Projeto próprio da Neo', 'PROP, PRÓP. ou PRÓPRIA na Descrição Projeto indicam projeto próprio da Neoenergia: se o Responsável no cadastro for outro, o projeto vai para Cadastro pendente.'],
   ['Transferência entre projetos', "222 de um projeto e 221 em outro com o mesmo material, quantidade, matrícula e depósito, em qualquer ano: (a) via estoque de projeto: 221 'SM proj.para projeto' até 65 min depois; (b) direta: 221 no documento seguinte (até 3 números) em até 2 min. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
   ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início da base, não é o estoque contábil.'],
@@ -1676,6 +1696,12 @@ function visaoProjetos(mv, cen, cm, proj, pad, depr, tr) {
   const vp = soma(pad.filter(x => x.status.startsWith('Pendente')), x => x.num, x => x.valor_saldo);
   const vd = soma(depr.filter(x => x.status.startsWith('Pendente')), x => x.num, x => x.valor_abs);
   const trR = soma(tr, x => x.num_d, () => 1), trE = soma(tr, x => x.num_o, () => 1);
+  // pontuação: cada material conta uma vez por projeto (o cenário entra primeiro; padrão e depósito só somam o que passar)
+  const pm = new Map(), fin = v => Number.isFinite(v) ? Math.abs(v) : 0;
+  const pmat = (num, mat) => { let a = pm.get(num); if (!a) pm.set(num, a = new Map()); let x = a.get(mat); if (!x) a.set(mat, x = { cen: 0, pad: 0, dep: 0 }); return x; };
+  for (const x of cen) { if (x.cenario.startsWith('0') || x.cenario.split('.')[0] === 'i') continue; pmat(x.num, x.material).cen += fin(x.valor_impacto); }
+  for (const x of pad) if (x.status.startsWith('Pendente')) pmat(x.num, x.material).pad += fin(x.valor_saldo);
+  for (const x of depr) if (x.status.startsWith('Pendente')) pmat(x.num, x.material).dep += fin(x.valor_abs);
   const colsCen = [...cods].sort();
   const out = [];
   for (const k of [...g.keys()].sort()) {
@@ -1686,9 +1712,11 @@ function visaoProjetos(mv, cen, cm, proj, pad, depr, tr) {
       urbano_rural: p ? p.urbano_rural : null, deposito_aut: p ? p.deposito_aut : null,
       transferencias_recebidas: trR.has(k) ? trR.get(k) : null, transferencias_enviadas: trE.has(k) ? trE.get(k) : null,
       valor_padrao_pendente: vp.get(k) || 0, valor_deposito_pendente: vd.get(k) || 0 };
-    let score = Math.abs(row.valor_padrao_pendente) + Math.abs(row.valor_deposito_pendente);
-    for (const c of colsCen) { const v = (vc.get(k) || {})[c] || 0; row['valor_cenario_' + c] = v; if (c !== 'i') score += Math.abs(v); }
+    let somaRegras = Math.abs(row.valor_padrao_pendente) + Math.abs(row.valor_deposito_pendente), score = 0;
+    for (const c of colsCen) { const v = (vc.get(k) || {})[c] || 0; row['valor_cenario_' + c] = v; if (c !== 'i') somaRegras += Math.abs(v); }
+    for (const x of (pm.get(k) || new Map()).values()) score += Math.max(x.cen, x.pad, x.dep);
     row.score_risco = score;
+    row.valor_repetido_regras = Math.max(0, somaRegras - score);
     out.push(row);
   }
   return { projetos: out, colsCen };
@@ -1889,7 +1917,7 @@ async function processar(msg, avisar) {
     sucata_proj: tabela(comNome(sucp), ['projeto', 'responsavel', 'setor', 'processo', 'deposito', 'q_sucata', 'linhas', 'depositos', 'materiais', 'usuarios', 'periodo']),
     reclass: tabela(rec, ['projeto', 'material', 'desc_material', 'qtd', 'valor', 'tpdoc', 'denominacao', 'usuario', 'data', 'periodo', 'direcao', 'projeto_com_mov_nossa',
       'evidencia_jogo_escrita', 'responsavel', 'setor', 'processo', 'dep']),
-    projetos: tabela(prRisco, ['projeto', 'responsavel', 'setor', 'processo', 'urbano_rural', 'status_projeto', 'tem_cji3', 'depositos', 'score_risco', 'valor_padrao_pendente',
+    projetos: tabela(prRisco, ['projeto', 'responsavel', 'setor', 'processo', 'urbano_rural', 'status_projeto', 'tem_cji3', 'depositos', 'score_risco', 'valor_repetido_regras', 'valor_padrao_pendente',
       'valor_deposito_pendente', 'transferencias_recebidas', 'periodo'].concat(colsCen.map(c => 'valor_cenario_' + c)), 3000),
     mat_novas: tabela(cad2.matNovas, ['usuario', 'empresa_sugerida', 'fontes', 'linhas', 'locais', 'primeira', 'ultima']),
     proj_novos: tabela(cad2.projNovos, ['num', 'exemplo', 'linhas', 'ultima']),
@@ -1952,6 +1980,11 @@ const CEN = {
   D2: 'Devolvemos mais do que saiu (sem CJI3)', E: 'Projeto de outra empresa: não voltou',
   F: 'Reclassificação da Neo no saldo', i: 'Projeto de outra empresa: já devolvido'};
 const ORDEM_CEN = ['A', 'B', 'C', 'D1', 'D2', 'E', 'F'];
+// as três pendências dos cartões do painel geral, na mesma ordem dos cartões
+const PEND_GERAL = [
+  { k: 'CE', nome: 'Nosso com outras empresas (C e E)', cods: ['C', 'E'], cor: 'var(--serie-7)' },
+  { k: 'A', nome: 'De outra empresa no nosso estoque (A)', cods: ['A'], cor: 'var(--serie-3)' },
+  { k: 'D', nome: 'Devolvemos a mais (D)', cods: ['D1', 'D2'], cor: 'var(--serie-4)' }];
 const CEN_CURTO = { A: 'Absorvemos de outra empresa', B: 'Saldo de outra empresa no nosso', C: 'Outra empresa retirou o nosso',
   D1: 'Devolvemos a mais (com CJI3)', D2: 'Devolvemos a mais (sem CJI3)', E: 'Outra empresa: não voltou', F: 'Reclassificação da Neo' };
 
@@ -1975,6 +2008,7 @@ const qtd = v => (v == null || isNaN(v)) ? '' : nf2.format(Math.abs(v) < 0.005 ?
 const pct = v => (v == null || isNaN(v)) ? '–' : nf1.format(v * 100) + '%';
 const rotMes = p => p ? MESES[+p.slice(5, 7) - 1] + '/' + p.slice(2, 4) : '';
 const rotMesLongo = p => p ? MESES[+p.slice(5, 7) - 1] + ' de ' + p.slice(0, 4) : '';
+const rotMesAno = p => p ? MESES[+p.slice(5, 7) - 1] + '/' + p.slice(0, 4) : '';
 const dataBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
 const semAcento = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const codCen = c => String(c || '').split('.')[0];
@@ -2211,7 +2245,7 @@ function grafBarrasH(area, cfg) {
     const w = Math.abs(it.v) / max * iw, cor = it.cor || cfg.cor || 'var(--serie-1)';
     if (w >= 0.5) s('path', { d: caminhoBarraH(x0, x0 + w, y + (lh - bh) / 2, bh, 4), class: 'marca-dado', style: `fill:${cor}` }, g);
     tx(g, x0 + w + 6, y + lh / 2 + 4, fV(it.v), { class: 'valor-txt' });
-    itemInterativo(g, it.titulo || it.rot, [{ cor, valor: (cfg.fmtDica || fV)(it.v), rotulo: cfg.nomeValor || '' }].concat(it.extra || []), cfg.aoClicar ? () => cfg.aoClicar(it) : null);
+    itemInterativo(g, it.titulo || it.rot, [{ cor, valor: (cfg.fmtDica || fV)(it.v), rotulo: it.nomeValor || cfg.nomeValor || '' }].concat(it.extra || []), cfg.aoClicar && !it.semClique ? () => cfg.aoClicar(it) : null);
   });
   s('line', { x1: x0, x2: x0, y1: 2, y2: itens.length * lh + 6, class: 'eixo' }, svg);
   area.classList.toggle('rolavel', H > Hd + 2);
@@ -2230,6 +2264,9 @@ function grafColunas(area, cfg) {
   const rotTopo = x.length <= 14 && cfg.rotulosTopo !== false;
   const mL = Math.max(...tk.map(v => larguraTexto(fE(v), 11.5))) + 12, mR = 10, mT = rotTopo ? 22 : 12, mB = 24;
   const iw = W - mL - mR, ih = H - mT - mB, banda = iw / x.length, bw = Math.max(2, Math.min(24, banda * 0.64));
+  // rótulos do topo: se algum não cabe na coluna, todos ficam no formato curto; se nem assim couber, ficam só na dica
+  const larTopo = f => Math.max(0, ...x.map((_, i) => pos[i] > 0 ? larguraTexto(f(pos[i]), 12, 600) : 0));
+  const fTopo = larTopo(fV) <= banda - 4 ? fV : larTopo(compacto) <= banda - 4 ? compacto : null;
   const ya = tk[0], yb = tk[tk.length - 1], sy = v => mT + ih - (v - ya) / (yb - ya) * ih;
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'list', 'aria-label': cfg.titulo || 'Gráfico de colunas' });
   tk.forEach(v => { if (v !== 0) s('line', { x1: mL, x2: W - mR, y1: sy(v), y2: sy(v), class: 'grade-l' }, svg); tx(svg, mL - 8, sy(v) + 4, fE(v), { 'text-anchor': 'end', class: 'tick' }); });
@@ -2249,7 +2286,7 @@ function grafColunas(area, cfg) {
       else { ybase = sy(acN) + (primN ? 0 : 2); acN += v; ydado = sy(acN); primN = false; if (ydado - ybase < 0.5) return; }
       s('path', { d: caminhoColuna(cx - bw / 2, ybase, ydado, bw, (k === ultPos || k === ultNeg) ? 4 : 0), class: 'marca-dado', style: `fill:${se.cor}` }, g);
     });
-    if (rotTopo && pos[i] > 0) tx(g, cx, sy(pos[i]) - 6, fV(pos[i]), { 'text-anchor': 'middle', class: 'valor-txt' });
+    if (rotTopo && fTopo && pos[i] > 0) tx(g, cx, sy(pos[i]) - 6, fTopo(pos[i]), { 'text-anchor': 'middle', class: 'valor-txt' });
     const r = cfg.rotuloX ? cfg.rotuloX(lab, i, x) : lab;
     if (r) { const w = larguraTexto(r, 11.5); if (cx - w / 2 >= ultimoRot + 6) { tx(svg, cx, H - 6, r, { 'text-anchor': 'middle', class: 'tick' }); ultimoRot = cx + w / 2; } }
     const itens = S.map(se => ({ cor: se.cor, valor: (cfg.fmtDica || fV)(se.v[i] || 0), rotulo: se.nome }));
@@ -2321,10 +2358,17 @@ function desenharGrafico(id) {
   const leg = $('.legenda', card);
   if (leg) {
     leg.replaceChildren();
-    (g.cfg.series && g.cfg.series.length > 1 ? g.cfg.series : []).forEach(se => {
-      const sp = document.createElement('span'), i = document.createElement('i');
+    const clic = g.cfg.aoClicarLegenda;
+    (g.cfg.legenda || (g.cfg.series && g.cfg.series.length > 1 ? g.cfg.series : [])).forEach(se => {
+      const sp = document.createElement(clic ? 'button' : 'span'), i = document.createElement('i');
       i.style.background = se.cor; if (g.tipo === 'linhas') i.className = 'chave-linha';
-      sp.appendChild(i); sp.appendChild(document.createTextNode(se.nome)); leg.appendChild(sp);
+      sp.appendChild(i); sp.appendChild(document.createTextNode(se.nome));
+      if (clic) {
+        sp.type = 'button'; sp.className = 'leg-botao' + (se.apagado ? ' apagado' : '');
+        sp.setAttribute('aria-pressed', se.ativo ? 'true' : 'false'); sp.title = se.ativo ? 'Voltar a mostrar todos' : 'Mostrar só este, na escala dele';
+        sp.addEventListener('click', () => clic(se));
+      }
+      leg.appendChild(sp);
     });
   }
   if ((card.dataset.modo || 'grafico') === 'tabela') desenharTabelaGrafico(area, tabelaDoGrafico(g.tipo, g.cfg));
@@ -2480,10 +2524,12 @@ function anosEntre(lista_) {
   const out = []; for (let y = Math.min(...a); y <= Math.max(...a); y++) out.push(String(y)); return out;
 }
 const rotuloAno = (p, i, x) => (p.endsWith('-01') || i === 0) ? p.slice(0, 4) : '';
+// poucos meses no eixo: nome do mês, com o ano no lugar de jan quando o eixo atravessa o ano
+const rotuloMesCurto = (p, i) => (p.endsWith('-01') && i > 0) ? p.slice(0, 4) : MESES[+p.slice(5, 7) - 1];
 const nomeDep = cod => { const d = DEPS.get(cod); return d ? `${cod} · ${d.nome}` : cod; };
 const curtoDep = nome => String(nome || '').replace(/-INVEST$/i, '').replace(/-MANUT$/i, ' M').replace(/^Serra Talhada/i, 'S. Talhada');
 let DEPS = new Map();
-const estado = { cen: '', sucCat: '', buscaCasos: null, anoFluxo: '', geralCen: '', geralProj: '', depCel: null, depAno: '', terGrupo: '', terAno: '', terUsuario: '' };
+const estado = { cen: '', sucCat: '', buscaCasos: null, anoFluxo: '', geralMes: '', geralPend: '', geralCen: '', geralProj: '', depCel: null, depAno: '', terGrupo: '', terAno: '', terUsuario: '' };
 // texto da seleção no cabeçalho do cartão, com botão para limpar
 function notaSelecao(alvo, texto, limpar) {
   const el = $(alvo); if (!el) return;
@@ -2498,13 +2544,23 @@ function notaSelecao(alvo, texto, limpar) {
 /* =========================== PÁGINAS =========================== */
 function irPara(pg, extra) { if (extra) Object.assign(estado, extra); if (location.hash !== '#' + pg) location.hash = '#' + pg; else renderizar(); }
 
+// Pontuação dos projetos: cada material conta uma vez por projeto. O cenário entra primeiro; o padrão de entrada e o
+// depósito fora do projeto só somam o que passar do valor já contado para o mesmo material.
 function pontuacaoProjetos(cs, dp, pa, cen) {
   const m = new Map();
-  const pega = r => { let o = m.get(r.projeto); if (!o) m.set(r.projeto, o = { projeto: r.projeto, porCen: {}, pad: 0, dep: 0, responsavel: r.responsavel, setor: r.setor, processo: r.processo, tem_cji3: r.tem_cji3 }); return o; };
-  for (const r of cs) { const c = codCen(r.cenario); if (c === 'i' || (cen && c !== cen)) continue; const o = pega(r); o.porCen[c] = (o.porCen[c] || 0) + (+r.valor_impacto || 0); }
-  if (!cen) { for (const r of pa) pega(r).pad += +r.valor_saldo || 0; for (const r of dp) pega(r).dep += +r.valor_abs || 0; }
-  return [...m.values()].map(o => Object.assign(o, { v: Object.values(o.porCen).reduce((a, x) => a + Math.abs(x), 0) + Math.abs(o.pad) + Math.abs(o.dep) }))
-    .filter(o => o.v >= 0.5).sort((a, b) => b.v - a.v);
+  const pega = r => { let o = m.get(r.projeto); if (!o) m.set(r.projeto, o = { projeto: r.projeto, mat: new Map(), responsavel: r.responsavel, setor: r.setor, processo: r.processo, tem_cji3: r.tem_cji3 }); return o; };
+  const mat = (o, k) => { let x = o.mat.get(k); if (!x) o.mat.set(k, x = { cen: 0, pad: 0, dep: 0 }); return x; };
+  for (const r of cs) { const c = codCen(r.cenario); if (c === 'i' || (cen && c !== cen)) continue; mat(pega(r), r.material).cen += Math.abs(+r.valor_impacto || 0); }
+  if (!cen) { for (const r of pa) mat(pega(r), r.material).pad += Math.abs(+r.valor_saldo || 0); for (const r of dp) mat(pega(r), r.material).dep += Math.abs(+r.valor_abs || 0); }
+  return [...m.values()].map(o => {
+    let vCen = 0, vPad = 0, vDep = 0, padTot = 0, depTot = 0;
+    for (const x of o.mat.values()) {
+      vCen += x.cen; padTot += x.pad; depTot += x.dep;
+      vPad += Math.max(0, x.pad - x.cen); vDep += Math.max(0, x.dep - Math.max(x.cen, x.pad));
+    }
+    delete o.mat;
+    return Object.assign(o, { vCen, vPad, vDep, padTot, depTot, v: vCen + vPad + vDep });
+  }).filter(o => o.v >= 0.5).sort((a, b) => b.v - a.v);
 }
 function renderGeral() {
   const fl = filtrar('fluxo');
@@ -2526,41 +2582,70 @@ function renderGeral() {
     { rotulo: 'Padrão de entrada fora da regra', valor: rs(soma(pa, 'valor_saldo')), det: `Pendente · ${int(unicos(pa, 'projeto'))} projetos`, icone: 'poste', faixa: 'var(--atencao)', escuro: true, aoClicar: () => irPara('padrao') },
     { rotulo: 'Jogo de escrita (transferências)', valor: int(tr.length), det: `${rs(soma(tr, 'valor'))} movimentados · ${int(tr2526.length)} em 2025–26`, icone: 'troca', aoClicar: () => irPara('jogo') },
   ]);
-  // saídas e devoluções por mês, com botões de ano (somem quando o período do topo ou da gaveta está escolhido)
+  // botões de ano: valem para os quatro gráficos (somem quando o período do topo ou da gaveta está escolhido)
   const meses = [...new Set(fl.map(r => r.periodo))].filter(Boolean).sort();
   const anosFl = [...new Set(meses.map(m => m.slice(0, 4)))];
   const travado = !!(F.ano || F.de || F.ate);
   if (travado || (estado.anoFluxo && !anosFl.includes(estado.anoFluxo))) estado.anoFluxo = '';
-  const cx = $('#anos-fluxo'); cx.replaceChildren(); cx.hidden = travado || anosFl.length < 2;
-  if (!cx.hidden) for (const a of [''].concat(anosFl)) {
+  const fx = $('#faixa-anos'), cx = $('#anos-fluxo'); cx.replaceChildren(); fx.hidden = travado || anosFl.length < 2;
+  if (!fx.hidden) for (const a of [''].concat(anosFl)) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = a || 'Todos';
     b.setAttribute('aria-pressed', estado.anoFluxo === a ? 'true' : 'false');
-    b.addEventListener('click', () => { estado.anoFluxo = a; renderGeral(); });
+    b.addEventListener('click', () => { estado.anoFluxo = a; estado.geralMes = ''; renderGeral(); });
     cx.appendChild(b);
   }
   const ano = estado.anoFluxo, doAno = r => !ano || (r.periodo || '').startsWith(ano);
-  const x = ano ? mesesEntre([ano + '-01', meses[0]].sort()[1], [ano + '-12', meses[meses.length - 1]].sort()[0]) : mesesEntre(meses[0], meses[meses.length - 1]);
+  const x = !meses.length ? [] : ano ? mesesEntre([ano + '-01', meses[0]].sort()[1], [ano + '-12', meses[meses.length - 1]].sort()[0]) : mesesEntre(meses[0], meses[meses.length - 1]);
+  if (estado.geralMes && !x.includes(estado.geralMes)) estado.geralMes = '';
+  const mes = estado.geralMes;
   const m1 = agrupar(s221.filter(doAno), 'periodo', 'v'), m2 = agrupar(s222.filter(doAno), 'periodo', 'v');
-  grafico('geral-fluxo', 'linhas', { titulo: 'Saídas e devoluções por mês', x, rotuloX: ano ? (p => MESES[+p.slice(5, 7) - 1]) : rotuloAno, rotuloDica: rotMesLongo, fmt: rs, fmtDica: rsCheio,
+  const rotX = (ano || x.length <= 18) ? rotuloMesCurto : rotuloAno;
+  grafico('geral-fluxo', 'linhas', { titulo: 'Saídas e devoluções por mês', x, rotuloX: rotX, rotuloDica: rotMesLongo, fmt: rs, fmtDica: rsCheio,
     series: [{ nome: 'Saídas (221)', cor: 'var(--serie-1)', v: x.map(p => m1.get(p) || 0) }, { nome: 'Devoluções (222)', cor: 'var(--serie-2)', v: x.map(p => m2.get(p) || 0) }] });
+  // pendências dos três cartões pela data da última movimentação: por ano em Todos, por mês com um ano escolhido
+  if (!PEND_GERAL.some(p => p.k === estado.geralPend)) estado.geralPend = '';
+  const porMes = travado || !!ano || anosFl.length < 2, xp = porMes ? x : anosFl;
+  const chaveP = r => porMes ? r.periodo : (r.periodo || '').slice(0, 4), csP = porMes ? cs.filter(doAno) : cs;
+  $('#tit-geral-pend').textContent = `Pendências por ${porMes ? 'mês' : 'ano'} da última movimentação (R$)`;
+  grafico('geral-pend', 'colunas', { titulo: 'Pendências pela data da última movimentação', x: xp, nomeX: porMes ? 'Mês' : 'Ano', fmt: rs, fmtDica: rsCheio,
+    rotuloX: porMes ? rotX : null, rotuloDica: porMes ? rotMesLongo : null, sel: porMes && mes ? mes : null,
+    series: PEND_GERAL.filter(p => !estado.geralPend || p.k === estado.geralPend).map(p => {
+      const m = agrupar(csP.filter(r => p.cods.includes(codCen(r.cenario))), chaveP, 'valor_impacto');
+      return { nome: p.nome, cor: p.cor, v: xp.map(k => m.get(k) || 0) };
+    }),
+    legenda: PEND_GERAL.map(p => ({ nome: p.nome, cor: p.cor, k: p.k, ativo: estado.geralPend === p.k, apagado: !!estado.geralPend && estado.geralPend !== p.k })),
+    aoClicarLegenda: it => { estado.geralPend = estado.geralPend === it.k ? '' : it.k; renderGeral(); },
+    aoClicar: lab => { if (porMes) estado.geralMes = estado.geralMes === lab ? '' : lab; else { estado.anoFluxo = lab; estado.geralMes = ''; } renderGeral(); } });
+  notaSelecao('#nota-geral-pend', mes ? rotMesAno(mes) : '', () => { estado.geralMes = ''; renderGeral(); });
+  // ano ou mês escolhido filtram os dois gráficos de baixo
+  const noPer = r => mes ? r.periodo === mes : (r.periodo || '').startsWith(ano);
+  const perTxt = mes ? rotMesAno(mes) : ano;
+  const csB = perTxt ? cs.filter(noPer) : cs, dpB = perTxt ? dp.filter(noPer) : dp, paB = perTxt ? pa.filter(noPer) : pa;
+  $('#per-geral-cen').textContent = perTxt ? ` · ${perTxt}` : ''; $('#per-geral-proj').textContent = perTxt ? ` · ${perTxt}` : '';
   // cenários × projetos: clicar num gráfico filtra o outro
-  const pont = pontuacaoProjetos(cs, dp, pa, estado.geralCen);
-  if (estado.geralProj && !pontuacaoProjetos(cs, dp, pa, '').some(p => p.projeto === estado.geralProj)) estado.geralProj = '';
-  const selC = estado.geralCen, selP = estado.geralProj, base = selP ? cs.filter(r => r.projeto === selP) : cs;
-  grafico('geral-cenarios', 'barrasH', { titulo: 'Impacto por cenário', nomeCategoria: 'Cenário', nomeValor: 'Impacto', fmt: rs, fmtDica: rsCheio, maxRot: 230,
-    itens: ORDEM_CEN.map(c => { const r = porCod(base, c); return { rot: `${c} · ${CEN_CURTO[c]}`, titulo: `${c} · ${CEN[c]}`, v: soma(r, 'valor_impacto'), cod: c,
-      cor: (!selC || selC === c) ? 'var(--serie-1)' : 'var(--linha-forte)', extra: [{ valor: int(unicos(r, 'projeto')), rotulo: 'projetos' }] }; }).filter(it => it.v),
-    aoClicar: it => { estado.geralCen = estado.geralCen === it.cod ? '' : it.cod; renderGeral(); } });
+  const pont = pontuacaoProjetos(csB, dpB, paB, estado.geralCen), pontTudo = estado.geralCen ? pontuacaoProjetos(csB, dpB, paB, '') : pont;
+  if (estado.geralProj && !pontTudo.some(p => p.projeto === estado.geralProj)) estado.geralProj = '';
+  const selC = estado.geralCen, selP = estado.geralProj, base = selP ? csB.filter(r => r.projeto === selP) : csB;
+  const itensCen = ORDEM_CEN.map(c => { const r = porCod(base, c); return { rot: `${c} · ${CEN_CURTO[c]}`, titulo: `${c} · ${CEN[c]}`, v: soma(r, 'valor_impacto'), cod: c,
+    cor: (!selC || selC === c) ? 'var(--serie-1)' : 'var(--linha-forte)', extra: [{ valor: int(unicos(r, 'projeto')), rotulo: 'projetos' }] }; }).filter(it => it.v);
+  const pSel = selP && !selC ? pontTudo.find(o => o.projeto === selP) : null;
+  if (pSel && pSel.vPad >= 0.5) itensCen.push({ rot: 'Padrão de entrada (sem repetir)', titulo: 'Padrão de entrada fora da regra: só o que não está nos cenários', v: pSel.vPad, cor: 'var(--serie-1)', semClique: true, nomeValor: 'conta na pontuação',
+    extra: [{ valor: rsCheio(pSel.padTot), rotulo: 'total da regra no projeto' }, { valor: rsCheio(pSel.padTot - pSel.vPad), rotulo: 'já contado nos cenários' }] });
+  if (pSel && pSel.vDep >= 0.5) itensCen.push({ rot: 'Depósito fora do projeto (sem repetir)', titulo: 'Depósito fora do projeto: só o que não está nos cenários nem no padrão de entrada', v: pSel.vDep, cor: 'var(--serie-1)', semClique: true, nomeValor: 'conta na pontuação',
+    extra: [{ valor: rsCheio(pSel.depTot), rotulo: 'total da regra no projeto' }, { valor: rsCheio(pSel.depTot - pSel.vDep), rotulo: 'já contado em outra regra' }] });
+  grafico('geral-cenarios', 'barrasH', { titulo: 'Impacto por cenário', nomeCategoria: 'Cenário', nomeValor: 'Impacto', fmt: rs, fmtDica: rsCheio, maxRot: pSel ? 270 : 230,
+    itens: itensCen, aoClicar: it => { estado.geralCen = estado.geralCen === it.cod ? '' : it.cod; renderGeral(); } });
   notaSelecao('#nota-geral-cen', selP ? `Projeto ${selP}` : '', () => { estado.geralProj = ''; renderGeral(); });
   let top = pont.slice(0, 12);
   if (selP && !top.some(p => p.projeto === selP)) { const e = pont.find(p => p.projeto === selP); if (e) top = top.slice(0, 11).concat([e]); }
   grafico('geral-projetos', 'barrasH', { titulo: 'Projetos para tratar primeiro', nomeCategoria: 'Projeto', nomeValor: selC ? `cenário ${selC}` : 'pontuação', fmt: rs, fmtDica: rsCheio, maxRot: 150,
     itens: top.map(p => ({ rot: p.projeto, titulo: `${p.projeto} · ${p.responsavel || ''}`, v: p.v, cor: (!selP || p.projeto === selP) ? 'var(--serie-1)' : 'var(--linha-forte)',
-      extra: [{ valor: p.setor || '—', rotulo: 'setor' }, { valor: p.processo || '—', rotulo: 'processo' }, { valor: p.tem_cji3 == null ? '—' : p.tem_cji3 ? 'Sim' : 'Não', rotulo: 'tem CJI3' }] })),
+      extra: (selC ? [] : [{ valor: rs(p.vCen), rotulo: 'cenários' }].concat(p.vPad >= 0.5 ? [{ valor: rs(p.vPad), rotulo: 'padrão de entrada (sem repetir)' }] : [], p.vDep >= 0.5 ? [{ valor: rs(p.vDep), rotulo: 'depósito fora do projeto (sem repetir)' }] : []))
+        .concat([{ valor: p.setor || '—', rotulo: 'setor' }, { valor: p.processo || '—', rotulo: 'processo' }, { valor: p.tem_cji3 == null ? '—' : p.tem_cji3 ? 'Sim' : 'Não', rotulo: 'tem CJI3' }]) })),
     aoClicar: it => { estado.geralProj = estado.geralProj === it.rot ? '' : it.rot; renderGeral(); } });
   notaSelecao('#nota-geral-proj', selC ? `Cenário ${selC}` : '', () => { estado.geralCen = ''; renderGeral(); });
   const b = D.base;
-  $('#aviso-geral').textContent = `Valores pelo preço da própria CJI3 (documento quando existe; senão, preço médio do material). A CJI3 cobre ${int(b.proj_cji3)} de ${int(b.proj_mb51)} projetos (${pct(b.cobertura)}): os cenários A, B, C, D1 e F só aparecem nesses projetos e crescem quando a nova extração entrar. A pontuação dos projetos soma os cenários e as pendências de regra para ordenar o que tratar primeiro (pode contar o mesmo material em mais de uma regra). Clique numa barra de um dos dois gráficos de baixo para filtrar o outro.`;
+  $('#aviso-geral').textContent = `Valores pelo preço da própria CJI3 (documento quando existe; senão, preço médio do material). A CJI3 cobre ${int(b.proj_cji3)} de ${int(b.proj_mb51)} projetos (${pct(b.cobertura)}): os cenários A, B, C, D1 e F só aparecem nesses projetos e crescem quando a nova extração entrar. Os botões de ano valem para os quatro gráficos e também filtram os dois de baixo; com um ano escolhido, clique num mês do gráfico de pendências para ver só aquele mês. As pendências ficam no mês da última movimentação do caso. A pontuação dos projetos soma os cenários, o padrão de entrada fora da regra e o depósito fora do projeto pendentes, contando cada material uma vez só: o cenário entra primeiro, e as outras duas regras só somam o que passar do valor já contado. Ao clicar num projeto, o gráfico de cenários mostra também essa parte das outras regras, e a soma das barras dá a pontuação. Clique numa barra de um dos dois gráficos de baixo para filtrar o outro.`;
 }
 
 function renderCasos() {
