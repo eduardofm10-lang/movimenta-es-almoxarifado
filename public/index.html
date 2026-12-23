@@ -412,7 +412,7 @@ a.botao[hidden] { display: none; }
       </div>
     </div>
     <div class="topo-acoes">
-      <label class="seletor-mes"><span class="rotulo"><svg class="icone"><use href="#i-calendario"/></svg>Ano</span><select id="sel-ano" aria-label="Ano"></select></label>
+      <label class="seletor-mes"><span class="rotulo"><svg class="icone"><use href="#i-calendario"/></svg>Ano moviment.</span><select id="sel-ano" aria-label="Ano da movimentação"></select></label>
       <button class="botao-tema" id="botao-tema" type="button" aria-label="Alternar tema claro ou escuro"><svg class="icone lua"><use href="#i-lua"/></svg><svg class="icone sol"><use href="#i-sol"/></svg></button>
       <button class="botao-topo" id="botao-filtros" type="button" aria-expanded="false" aria-controls="gaveta"><svg class="icone"><use href="#i-filtro"/></svg><span>Filtros</span><span class="contador" id="contador" hidden>0</span></button>
     </div>
@@ -499,7 +499,7 @@ a.botao[hidden] { display: none; }
   </section>
 
   <!-- ================= MOVIMENTAÇÕES DE OUTRAS EMPRESAS EM NOSSOS DEPÓSITOS ================= -->
-  <section class="pagina" id="pg-terceiros" data-titulo="Movimentações de outras empresas em nossos depósitos" hidden>
+  <section class="pagina" id="pg-terceiros" data-titulo="Outras empresas no depósito" hidden>
     <div class="kpis quatro" id="kpis-terceiros"></div>
     <div class="grade linha-bi">
       <article class="cartao cartao-grafico c6" data-grafico-id="ter-ano">
@@ -511,7 +511,7 @@ a.botao[hidden] { display: none; }
         <div class="grafico"></div>
       </article>
     </div>
-    <p class="aviso">Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato lançadas por matrícula que não é da CENEGED. Cada <b>caso</b> junta a mesma empresa, o mesmo depósito e o mesmo material: a entrada e a saída se compensam e contam como uma só. Quando o saldo zera, o caso vai para <b>Entrada e saída (zerado)</b>, sem impacto. <b>Entrou e não saiu</b> = o saldo virtual do nosso depósito aumentou; <b>saiu e não voltou</b> = diminuiu. Impacto = saldo que ficou × preço médio da CJI3 nas linhas do caso (caso sem preço fica sem valor). Clique num cartão para ver só um grupo e nos gráficos para filtrar as tabelas. A MB51 só traz os nossos depósitos: movimento de outra empresa entre o projeto e o depósito dela não aparece aqui.</p>
+    <p class="aviso"><b>Movimentações de outras empresas em nossos depósitos.</b> Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato lançadas por matrícula que não é da CENEGED. Cada <b>caso</b> junta a mesma empresa, o mesmo depósito e o mesmo material: a entrada e a saída se compensam e contam como uma só. Quando o saldo zera, o caso vai para <b>Entrada e saída (zerado)</b>, sem impacto. <b>Entrou e não saiu</b> = o saldo virtual do nosso depósito aumentou; <b>saiu e não voltou</b> = diminuiu. Impacto = saldo que ficou × preço médio da CJI3 nas linhas do caso (caso sem preço fica sem valor). Clique num cartão para ver só um grupo e nos gráficos para filtrar as tabelas. A MB51 só traz os nossos depósitos: movimento de outra empresa entre o projeto e o depósito dela não aparece aqui.</p>
     <article class="cartao">
       <header class="banda"><h3><svg class="icone"><use href="#i-tabela"/></svg>Casos por empresa, depósito e material</h3><span class="nota-cab" id="sel-terceiros"></span></header>
       <div id="tab-terceiros"></div>
@@ -1943,7 +1943,7 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const NS = 'http://www.w3.org/2000/svg';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const PAGINAS = [
-  ['geral', 'Painel geral'], ['casos', 'Movimentações suspeitas'], ['terceiros', 'Movimentações de outras empresas em nossos depósitos'], ['deposito', 'Depósito fora do projeto'],
+  ['geral', 'Painel geral'], ['casos', 'Movimentações suspeitas'], ['terceiros', 'Outras empresas no depósito'], ['deposito', 'Depósito fora do projeto'],
   ['padrao', 'Padrão de entrada'], ['jogo', 'Jogo de escrita'], ['sucata', 'Sucata'],
   ['cadastro', 'Cadastro pendente'], ['bases', 'Bases e regras'], ['atualizar', 'Atualizar dados']];
 const CEN = {
@@ -2332,6 +2332,8 @@ function desenharGrafico(id) {
 }
 
 /* ---------- indicadores ---------- */
+// Mês do projeto só com números: 2024-03 → 2024/03
+const mesNum = v => /^\d{4}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 4) + '/' + String(v).slice(5, 7) : (v || '');
 function kpis(id, itens) {
   const cont = document.getElementById(id); cont.replaceChildren();
   for (const k of itens) {
@@ -2373,6 +2375,7 @@ function formatarCelula(td, col, v) {
     case 'pct100': td.className = 'num'; td.textContent = v == null ? '' : nf1.format(v) + '%'; break;
     case 'data': td.textContent = dataBR(v); break;
     case 'per': td.textContent = rotMes(v); break;
+    case 'mesnum': td.textContent = mesNum(v); break;
     case 'bool': td.textContent = v ? 'Sim' : 'Não'; break;
     case 'estado': td.appendChild(estadoPill(v)); break;
     case 'cen': { const c = codCen(v), b = document.createElement('span'); b.className = 'cod-cen'; b.textContent = c; td.appendChild(b); td.appendChild(document.createTextNode(CEN[c] || String(v || '').replace(/^[^.]*\.\s*/, ''))); break; }
@@ -2584,7 +2587,7 @@ function renderCasos() {
   const busca = estado.buscaCasos; estado.buscaCasos = null;
   tabela('tab-casos', [
     { k: 'projeto', t: 'Projeto' }, { k: 'cenario', t: 'Cenário', tipo: 'cen' }, { k: '_dep', t: 'Depósito afetado' }, { k: 'dep_parte', t: 'Parte', tipo: 'pct100' },
-    { k: 'responsavel', t: 'Responsável' }, { k: 'setor', t: 'Setor' }, { k: 'processo', t: 'Processo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' },
+    { k: 'responsavel', t: 'Responsável' }, { k: 'setor', t: 'Setor' }, { k: 'processo', t: 'Processo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
     { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' },
     { k: 'q221_nos', t: 'Saída nossa', tipo: 'qtd' }, { k: 'q222_nos', t: 'Devolução nossa', tipo: 'qtd' }, { k: 'net_nos', t: 'Saldo nosso', tipo: 'qtd' },
     { k: 'net_terc', t: 'Saldo outras empresas', tipo: 'qtd' }, { k: 'empresas_terceiras', t: 'Outras empresas' }, { k: 'usuarios_terceiros', t: 'Matrículas outras empresas' }, { k: 'q_impacto', t: 'Qtd impacto', tipo: 'qtd' },
@@ -2628,7 +2631,7 @@ function renderDeposito() {
     aoClicar: lab => { estado.depAno = estado.depAno === lab ? '' : lab; renderDeposito(); } });
   notaSelecao('#sel-deposito', [cel ? `${cel[0]} ← ${curtoDep(cel[1])}` : '', estado.depAno].filter(Boolean).join(' · '), () => { estado.depCel = null; estado.depAno = ''; renderDeposito(); });
   tabela('tab-deposito', [
-    { k: 'projeto', t: 'Projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' }, { k: 'deposito_aut', t: 'Depósito autorizado' }, { k: 'setor', t: 'Setor do projeto' }, { k: 'nome_deposito', t: 'Quem movimentou' },
+    { k: 'projeto', t: 'Projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' }, { k: 'deposito_aut', t: 'Depósito autorizado' }, { k: 'setor', t: 'Setor do projeto' }, { k: 'nome_deposito', t: 'Quem movimentou' },
     { k: 'tipo', t: 'Tipo' }, { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'processo', t: 'Processo' }, { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' },
     { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }, { k: 'saldo', t: 'Saldo', tipo: 'qtd' },
     { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: 'usuarios', t: 'Matrículas' }, { k: 'periodo', t: 'Última mov.', tipo: 'per' }],
@@ -2657,7 +2660,7 @@ function renderPadrao() {
     { k: 'projeto', t: 'Projeto' }, { k: 'processo', t: 'Processo' }, { k: 'setor', t: 'Setor' }, { k: 'responsavel', t: 'Responsável' },
     { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'centro', t: 'Centro' }, { k: 'comprimento', t: 'Compr.' },
     { k: 'motivo', t: 'Motivo' }, { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }, { k: 'saldo', t: 'Saldo', tipo: 'qtd' },
-    { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: '_dep', t: 'Depósito' }, { k: 'dep_parte', t: 'Parte', tipo: 'pct100' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' },
+    { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: '_dep', t: 'Depósito' }, { k: 'dep_parte', t: 'Parte', tipo: 'pct100' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
     { k: 'periodo', t: 'Última mov.', tipo: 'per' }],
     todos, { ordem: { k: 'valor_saldo', dir: 'desc' }, arquivo: 'padrao_de_entrada' });
 }
@@ -2842,7 +2845,7 @@ function renderTerceiros() {
     { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'grupo', t: 'Grupo' }, { k: 'empresa', t: 'Empresa' }, { k: '_dep', t: 'Depósito' },
     { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'q_entrada', t: 'Entrou', tipo: 'qtd' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' },
     { k: 'saldo', t: 'Saldo', tipo: 'qtd' }, { k: 'umb', t: 'UM' }, { k: 'preco', t: 'Preço', tipo: 'rs' }, { k: 'impacto', t: 'Impacto', tipo: 'rs' },
-    { k: 'quem', t: 'Matrícula principal' }, { k: 'outras_mat', t: 'Outras matrículas' }, { k: 'tmvs', t: 'TMv' }, { k: 'projetos', t: 'Projetos', tipo: 'longo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' },
+    { k: 'quem', t: 'Matrícula principal' }, { k: 'outras_mat', t: 'Outras matrículas' }, { k: 'tmvs', t: 'TMv' }, { k: 'projetos', t: 'Projetos', tipo: 'longo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
     { k: 'primeira', t: 'Primeira', tipo: 'data' }, { k: 'ultima', t: 'Última', tipo: 'data' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }],
     casos, { ordem: { k: 'impacto_abs', dir: 'desc' }, arquivo: 'outras_empresas_casos' });
   const ks = new Set(casos.map(c => c._k));
@@ -2850,7 +2853,7 @@ function renderTerceiros() {
     { k: 'data', t: 'Data', tipo: 'data' }, { k: '_situacao', t: 'Situação do caso', tipo: 'estado' }, { k: 'empresa', t: 'Empresa' }, { k: 'usuario', t: 'Matrícula' }, { k: 'nome', t: 'Nome' },
     { k: '_dep', t: 'Depósito' }, { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'tmv', t: 'TMv' }, { k: 'txt_tmv', t: 'Tipo de movimento' },
     { k: 'sentido', t: 'Sentido' }, { k: 'qtd', t: 'Quantidade', tipo: 'qtd' }, { k: 'umb', t: 'UM' }, { k: '_vsig', t: 'Valor', tipo: 'rs' },
-    { k: 'projeto', t: 'Projeto' }, { k: 'responsavel', t: 'Responsável do projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' }, { k: 'doc', t: 'Doc. material' }, { k: 'texto_cab', t: 'Texto do cabeçalho', tipo: 'longo' }],
+    { k: 'projeto', t: 'Projeto' }, { k: 'responsavel', t: 'Responsável do projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' }, { k: 'doc', t: 'Doc. material' }, { k: 'texto_cab', t: 'Texto do cabeçalho', tipo: 'longo' }],
     linhas('suspeitas').filter(r => ks.has(r._caso)).sort((a, b) => (a._ordem - b._ordem) || String(b.data || '').localeCompare(String(a.data || ''))), { arquivo: 'outras_empresas_linhas' });
 }
 
@@ -2921,9 +2924,9 @@ function montarOpcoesFiltros() {
   const mesesProj = [...new Set(linhas('proj_mes').map(r => r.mes))].filter(Boolean).sort();
   const opc = { ano: anos.slice().reverse(), de: meses, ate: meses.slice().reverse(), setor: valores('setor', ['fluxo', 'casos', 'deposito', 'suspeitas']),
     processo: valores('processo', ['fluxo', 'casos']), ur: valores('urbano_rural', ['fluxo', 'casos']), resp: valores('responsavel', ['fluxo', 'casos']),
-    mpde: mesesProj, mpate: mesesProj.slice().reverse() };
+    mpde: mesesProj.slice().reverse(), mpate: mesesProj.slice().reverse() };
   OUTROS_SETORES = opc.setor.filter(s => !SETORES_DEP.includes(s));
-  const rot = { de: rotMes, ate: rotMes, mpde: rotMes, mpate: rotMes };
+  const rot = { de: rotMes, ate: rotMes, mpde: mesNum, mpate: mesNum };
   const todos = { ano: 'Todos', de: 'Desde o início', ate: 'Até o fim', setor: 'Todos os setores', processo: 'Todos os processos', ur: 'Todos', resp: 'Todos os responsáveis', mpde: 'Desde o primeiro', mpate: 'Até o último' };
   for (const k in ID_F) { preencher($(ID_F[k]), opc[k], rot[k], todos[k]); if (F[k] && !opc[k].includes(F[k])) F[k] = ''; $(ID_F[k]).value = F[k]; }
   const dl = $('#lista-projetos'); dl.replaceChildren();
@@ -2953,7 +2956,7 @@ function usarDados(novo) {
   avisoVersao();
   aposFiltro();
 }
-const ROTULOS_F = { ano: 'Ano', de: 'Desde', ate: 'Até', setor: 'Setor', deposito: 'Depósito', processo: 'Processo', ur: 'Urbano/Rural', resp: 'Responsável', projeto: 'Projeto', mpde: 'Mês do projeto desde', mpate: 'Mês do projeto até' };
+const ROTULOS_F = { ano: 'Ano moviment.', de: 'Desde', ate: 'Até', setor: 'Setor', deposito: 'Depósito', processo: 'Processo', ur: 'Urbano/Rural', resp: 'Responsável', projeto: 'Projeto', mpde: 'Mês do projeto desde', mpate: 'Mês do projeto até' };
 const ID_F = { ano: '#sel-ano', de: '#f-de', ate: '#f-ate', setor: '#f-setor', processo: '#f-processo', ur: '#f-ur', resp: '#f-resp', mpde: '#f-mpde', mpate: '#f-mpate' };
 function sincronizarControles() {
   for (const k in ID_F) { const el = $(ID_F[k]); if (el) el.value = F[k]; }
@@ -3116,7 +3119,7 @@ function avisoVersao() {
   const el = $('#aviso-versao'); if (!el) return;
   const v = String((D && D.versao_motor) || '0'), velho = cmpVersao(v, '3.4') < 0;
   el.hidden = !velho;
-  el.textContent = velho ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto e a página Movimentações de outras empresas em nossos depósitos, abra Atualizar dados e leia a pasta de novo.` : '';
+  el.textContent = velho ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto e a página Outras empresas no depósito, abra Atualizar dados e leia a pasta de novo.` : '';
 }
 function aposFiltro() {
   PRINCIPAIS = new Set(listaPrincipais(F.setor).map(x => x.chave));
@@ -3130,7 +3133,7 @@ function aposFiltro() {
   if (F.ate) chips.push(['Até: ' + rotMes(F.ate), () => { F.ate = ''; }]);
   for (const k of ['processo', 'ur', 'resp']) if (F[k]) chips.push([`${ROTULOS_F[k]}: ${F[k]}`, () => { F[k] = ''; }]);
   if (F.projeto.length) chips.push([F.projeto.length === 1 ? `Projeto: ${NOME_PROJ.get(F.projeto[0]) || F.projeto[0]}` : `Projetos: ${F.projeto.length}`, () => { F.projeto = []; }]);
-  if (F.mpde || F.mpate) chips.push([`Mês do projeto: ${F.mpde ? rotMes(F.mpde) : 'início'} a ${F.mpate ? rotMes(F.mpate) : 'fim'}`, () => { F.mpde = ''; F.mpate = ''; }]);
+  if (F.mpde || F.mpate) chips.push([`Mês do projeto: ${F.mpde ? mesNum(F.mpde) : 'início'} a ${F.mpate ? mesNum(F.mpate) : 'fim'}`, () => { F.mpde = ''; F.mpate = ''; }]);
   for (const [texto, limpar] of chips) {
     const ch = document.createElement('span'); ch.className = 'chip';
     const t = document.createElement('span'); t.className = 'txt'; t.textContent = texto; t.title = texto;
@@ -3551,7 +3554,7 @@ async function baixarExcel() {
       const cols = colsFixas || colunasProjetos(), rows = linhas(nome), aoa = [cols.map(c => c[1])];
       for (const r of rows) aoa.push(cols.map(([k, , tipo]) => valorExcel(r[k], tipo)));
       const ws = W.aoa_to_sheet(aoa);
-      const fmt = { rs: '"R$" #,##0.00', qtd: '#,##0.00', int: '#,##0', data: 'dd/mm/yyyy', mes: 'mmm/yy' };
+      const fmt = { rs: '"R$" #,##0.00', qtd: '#,##0.00', int: '#,##0', data: 'dd/mm/yyyy', mes: 'yyyy/mm' };
       cols.forEach(([, , tipo], j) => {
         if (!fmt[tipo]) return;
         for (let i = 1; i < aoa.length; i++) { const c = ws[W.encode_cell({ r: i, c: j })]; if (c && c.t === 'n') c.z = fmt[tipo]; }
