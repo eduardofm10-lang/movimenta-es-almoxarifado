@@ -21,7 +21,7 @@
   --ja: #ec835a;      --ja-texto: #9c4320;      --ja-fundo: #fdece5;
   --nao: #d03b3b;     --nao-texto: #a82828;     --nao-fundo: #fbe7e7;
   --neutro: #898781;  --neutro-fundo: #efefed;
-  --serie-1: #2a78d6; --serie-2: #eb6834;
+  --serie-1: #2a78d6; --serie-2: #eb6834; --serie-3: #00b894;
   /* escala sequencial (um tom, claro -> escuro) do mapa de calor */
   --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #1757ac; --q7: #0e3d7e;
   --fonte-titulo: "Ubuntu", "Trebuchet MS", system-ui, sans-serif;
@@ -35,7 +35,7 @@
     --linha: #24324a; --linha-forte: #31425f; --acento: #5b9cf0; --acento-suave: #13284a;
     --ok-texto: #4ccf4c; --ok-fundo: #12301a; --atencao-texto: #fbc449; --atencao-fundo: #33290f;
     --ja-texto: #f3a07f; --ja-fundo: #36211a; --nao-texto: #f07a7a; --nao-fundo: #3a1a1c; --neutro-fundo: #22282e;
-    --serie-1: #3987e5; --serie-2: #d95926;
+    --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888;
     --q1: #16305a; --q2: #1d4380; --q3: #2459a6; --q4: #2f72c9; --q5: #4b8ee6; --q6: #7aaef0; --q7: #b3d1f7;
     color-scheme: dark;
   }
@@ -45,7 +45,7 @@
   --linha: #24324a; --linha-forte: #31425f; --acento: #5b9cf0; --acento-suave: #13284a;
   --ok-texto: #4ccf4c; --ok-fundo: #12301a; --atencao-texto: #fbc449; --atencao-fundo: #33290f;
   --ja-texto: #f3a07f; --ja-fundo: #36211a; --nao-texto: #f07a7a; --nao-fundo: #3a1a1c; --neutro-fundo: #22282e;
-  --serie-1: #3987e5; --serie-2: #d95926;
+  --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #00a888;
   --q1: #16305a; --q2: #1d4380; --q3: #2459a6; --q4: #2f72c9; --q5: #4b8ee6; --q6: #7aaef0; --q7: #b3d1f7;
   color-scheme: dark;
 }
@@ -357,6 +357,9 @@ a.botao[hidden] { display: none; }
 .status-banco { display: grid; gap: 4px; margin-bottom: 12px; }
 .status-banco .grande { font-size: 19px; font-weight: 600; }
 #avisos-arquivos:not(:empty) { margin-top: 12px; }
+.lista-avisos { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.lista-avisos li { padding-left: 14px; text-indent: -14px; overflow-wrap: anywhere; }
+.lista-avisos li::before { content: '·'; display: inline-block; width: 14px; text-indent: 0; font-weight: 700; }
 @media (max-width: 760px) { .etapas li { grid-template-columns: 1fr; } }
 @media print { .topo { position: static; } .gaveta, .botao-menu, .topo-acoes, .alternar { display: none !important; } .linha-bi { break-inside: avoid; } }
 </style>
@@ -495,23 +498,27 @@ a.botao[hidden] { display: none; }
     </article>
   </section>
 
-  <!-- ================= OUTRAS EMPRESAS NOS NOSSOS DEPÓSITOS ================= -->
-  <section class="pagina" id="pg-terceiros" data-titulo="Outras empresas nos depósitos" hidden>
-    <div class="kpis" id="kpis-terceiros"></div>
+  <!-- ================= MOVIMENTAÇÕES DE OUTRAS EMPRESAS EM NOSSOS DEPÓSITOS ================= -->
+  <section class="pagina" id="pg-terceiros" data-titulo="Movimentações de outras empresas em nossos depósitos" hidden>
+    <div class="kpis quatro" id="kpis-terceiros"></div>
     <div class="grade linha-bi">
       <article class="cartao cartao-grafico c6" data-grafico-id="ter-ano">
-        <header class="banda"><h3><svg class="icone"><use href="#i-calendario"/></svg>Movimentações por ano (linhas)</h3><div class="acoes-cab"><span class="legenda"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <header class="banda"><h3><svg class="icone"><use href="#i-calendario"/></svg><span id="tit-ter-ano">Impacto por ano (R$)</span></h3><div class="acoes-cab"><span class="legenda"></span><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
         <div class="grafico"></div>
       </article>
       <article class="cartao cartao-grafico c6" data-grafico-id="ter-quem">
-        <header class="banda"><h3><svg class="icone"><use href="#i-usuario"/></svg>Quem movimentou (R$)</h3><div class="acoes-cab"><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
+        <header class="banda"><h3><svg class="icone"><use href="#i-usuario"/></svg><span id="tit-ter-quem">Quem movimentou (R$ de impacto)</span></h3><div class="acoes-cab"><div class="alternar" role="group" aria-label="Ver como"><button type="button" aria-pressed="true" data-modo="grafico">Gráfico</button><button type="button" aria-pressed="false" data-modo="tabela">Tabela</button></div></div></header>
         <div class="grafico"></div>
       </article>
     </div>
-    <p class="aviso">Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato lançadas por matrícula que não é da CENEGED (aba Usuarios do cadastro). A Neoenergia fica separada das outras empresas: clique no cartão para ver só um grupo e nos gráficos para filtrar a tabela. <b>Entrada</b> = o saldo do nosso depósito aumentou; <b>saída</b> = diminuiu. O valor usa o preço da CJI3 (documento ou preço médio do material). A MB51 só traz os nossos depósitos: movimento de outra empresa entre o projeto e o depósito dela não aparece aqui.</p>
+    <p class="aviso">Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato lançadas por matrícula que não é da CENEGED. Cada <b>caso</b> junta a mesma empresa, o mesmo depósito e o mesmo material: a entrada e a saída se compensam e contam como uma só. Quando o saldo zera, o caso vai para <b>Entrada e saída (zerado)</b>, sem impacto. <b>Entrou e não saiu</b> = o saldo virtual do nosso depósito aumentou; <b>saiu e não voltou</b> = diminuiu. Impacto = saldo que ficou × preço médio da CJI3 nas linhas do caso (caso sem preço fica sem valor). Clique num cartão para ver só um grupo e nos gráficos para filtrar as tabelas. A MB51 só traz os nossos depósitos: movimento de outra empresa entre o projeto e o depósito dela não aparece aqui.</p>
     <article class="cartao">
-      <header class="banda"><h3><svg class="icone"><use href="#i-tabela"/></svg>Movimentações de matrículas de outras empresas</h3><span class="nota-cab" id="sel-terceiros"></span></header>
+      <header class="banda"><h3><svg class="icone"><use href="#i-tabela"/></svg>Casos por empresa, depósito e material</h3><span class="nota-cab" id="sel-terceiros"></span></header>
       <div id="tab-terceiros"></div>
+    </article>
+    <article class="cartao">
+      <header class="banda"><h3><svg class="icone"><use href="#i-lista"/></svg>Linhas da MB51 desses casos</h3><span class="nota-cab">Na mesma ordem dos casos · valor com sinal: + entrou, − saiu</span></header>
+      <div id="tab-terceiros-linhas"></div>
     </article>
   </section>
 
@@ -670,7 +677,7 @@ a.botao[hidden] { display: none; }
    aplica as regras e devolve os dados do painel já compactados (gzip).
    ===================================================================================== */
 'use strict';
-const VERSAO_MOTOR = '3.4';
+const VERSAO_MOTOR = '3.4.1';
 const EMPRESA_RETIRADA_IGNORADA = 'NEOENERGIA';
 const TMV_PROJETO = new Set(['221', '222']);
 const TOL = 0.001;
@@ -743,7 +750,7 @@ const REGRAS = [
   ['Depósito autorizado', 'Coluna DEPOSITO da aba Projetos: nome da cidade = depósitos dessa cidade (INVEST e MANUT); nome do setor = todos os depósitos do setor. Em ODS/CLANDESTINO e em EXTENSÃO DE REDE POSTINHO o depósito do projeto é o setor do projeto, qualquer que seja o DEPOSITO do cadastro. Movimentação de outro depósito, mesmo da CENEGED, é sinalizada.'],
   ['Depósito de cada caso', 'Cada caso fica no depósito diretamente afetado: A, D1 e D2 no depósito que recebeu a devolução (222); C, E e i no depósito da nossa saída (221); B e F no DEPOSITO do projeto no cadastro (cidade ou setor; vazio = sem depósito, e o projeto vai para Cadastro pendente). Caso que passou por mais de um depósito vira uma linha por depósito, com o impacto dividido pela quantidade de cada um; as quantidades de saída e devolução mostradas são as do caso inteiro. No padrão de entrada a divisão é pela saída (221) de cada depósito. Assim a soma dos depósitos é igual ao total.'],
   ['Mês do projeto', 'Sai da Descrição Projeto (aba Projetos): MÊS/ANO (ex.: NOV/26, JAN/2022, MAR 2023). Só o mês (projetos de extensão de rede): o ano vem do número do projeto, que o SAP dá em sequência (acerta o mês, com folga de 2 meses, em 99,7% dos projetos que têm data). Trimestre: 1º mês do trimestre. Sem data ou só com o ano: estimado pelo número do projeto e listado em Cadastro pendente. A coluna opcional MÊS DO PROJETO no cadastro tem prioridade.'],
-  ['Outras empresas nos nossos depósitos', 'Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato (S na aba Depositos) lançadas por matrícula que não é da CENEGED (aba Usuarios). Neoenergia fica separada das outras empresas. Entrada = o saldo do nosso depósito aumentou; saída = diminuiu. Valor = quantidade x preço da CJI3. A MB51 só traz os nossos depósitos, então movimento de outra empresa entre projeto e o depósito dela não entra.'],
+  ['Movimentações de outras empresas em nossos depósitos', 'Linhas da MB51, de qualquer tipo de movimento, nos depósitos do contrato (S na aba Depositos) lançadas por matrícula que não é da CENEGED (aba Usuarios). Cada caso junta a mesma empresa, o mesmo depósito e o mesmo material: entrada e saída se compensam. Saldo zero = Entrada e saída (zerado), sem impacto. Sobrou entrada = entrou e não saiu (o saldo virtual do nosso depósito aumentou); sobrou saída = saiu e não voltou (diminuiu). Impacto = saldo x preço médio da CJI3 nas linhas do caso. Neoenergia, AMARA e as demais empresas ficam separadas. A MB51 só traz os nossos depósitos, então movimento de outra empresa entre projeto e o depósito dela não entra.'],
   ['Projeto próprio da Neo', 'PROP, PRÓP. ou PRÓPRIA na Descrição Projeto indicam projeto próprio da Neoenergia: se o Responsável no cadastro for outro, o projeto vai para Cadastro pendente.'],
   ['Transferência entre projetos', "222 de um projeto e 221 em outro com o mesmo material, quantidade, matrícula e depósito, em qualquer ano: (a) via estoque de projeto: 221 'SM proj.para projeto' até 65 min depois; (b) direta: 221 no documento seguinte (até 3 números) em até 2 min. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
   ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início da base, não é o estoque contábil.'],
@@ -1195,7 +1202,7 @@ function regraOutrasEmpresas(mb, cad, ativos, pu) {
     const unit = ud !== undefined ? ud : (um !== undefined ? um : NaN);
     out.push({ data: r.dia, periodo: periodoDia(r.dia), deposito: r.deposito, nome_deposito: d ? d.nome_deposito : r.deposito, setor_deposito: d ? d.setor : '',
       tmv: r.tmv, txt_tmv: r.txt_tmv, sentido: q > 0 ? 'Entrada no nosso depósito' : q < 0 ? 'Saída do nosso depósito' : 'Sem quantidade',
-      usuario: r.usuario, nome: c ? c.nome : '', empresa: emp, grupo: emp === 'NEOENERGIA' ? 'Neoenergia' : 'Outras empresas',
+      usuario: r.usuario, nome: c ? c.nome : '', empresa: emp, grupo: emp === 'NEOENERGIA' ? 'Neoenergia' : emp === 'AMARA' ? 'AMARA' : 'Outras empresas',
       num: r.num, projeto: r.num ? (p && p.projeto_cad ? p.projeto_cad : (r.pep || r.num)) : '', responsavel: p ? p.responsavel : (r.num ? 'NÃO CADASTRADO' : ''),
       setor: p ? p.setor : '', processo: p ? p.processo : '', urbano_rural: p ? p.urbano_rural : '',
       material: r.material, desc_material: r.desc_material, qtd: q, umb: r.umb,
@@ -1730,7 +1737,7 @@ function resumo(ctx) {
   if (rec.length) add('Regras', 'Reclassificações da Neo em material que movimentamos', rec.filter(x => x.projeto_com_mov_nossa).length);
   const susG = g => sus.filter(x => x.grupo === g);
   add('Outras empresas', 'Linhas nos nossos depósitos por matrícula de outra empresa', sus.length, sv(sus, x => x.valor), `${new Set(sus.map(x => x.usuario)).size} matrículas`);
-  for (const g of ['Neoenergia', 'Outras empresas']) add('Outras empresas', '   ... ' + g, susG(g).length, sv(susG(g), x => x.valor), `${new Set(susG(g).map(x => x.usuario)).size} matrículas`);
+  for (const g of ['Neoenergia', 'AMARA', 'Outras empresas']) add('Outras empresas', '   ... ' + g, susG(g).length, sv(susG(g), x => x.valor), `${new Set(susG(g).map(x => x.usuario)).size} matrículas`);
   add('Sucata', 'Projetos só com saque de sucata (sem saída nossa)', new Set(sucp.map(x => x.num)).size);
   add('Cadastro', 'Matrículas novas (fora do cadastro)', cad2.matNovas.length);
   add('Cadastro', 'Projetos novos (fora do cadastro)', cad2.projNovos.length);
@@ -1936,7 +1943,7 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const NS = 'http://www.w3.org/2000/svg';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const PAGINAS = [
-  ['geral', 'Painel geral'], ['casos', 'Movimentações suspeitas'], ['terceiros', 'Outras empresas nos depósitos'], ['deposito', 'Depósito fora do projeto'],
+  ['geral', 'Painel geral'], ['casos', 'Movimentações suspeitas'], ['terceiros', 'Movimentações de outras empresas em nossos depósitos'], ['deposito', 'Depósito fora do projeto'],
   ['padrao', 'Padrão de entrada'], ['jogo', 'Jogo de escrita'], ['sucata', 'Sucata'],
   ['cadastro', 'Cadastro pendente'], ['bases', 'Bases e regras'], ['atualizar', 'Atualizar dados']];
 const CEN = {
@@ -2010,6 +2017,7 @@ const CAMPOS = {
   sucata_proj: { per: 'periodo', setor: ['setor'], dep: 'deposito', proc: ['processo'], resp: ['responsavel'], proj: ['projeto'] },
   fila:        { setor: ['setor'], depLista: 'depositos', proc: ['processo'], resp: ['responsavel'], proj: ['projeto'] },
   suspeitas:   { per: 'periodo', setor: ['setor_deposito', 'setor'], dep: 'deposito', proc: ['processo'], ur: ['urbano_rural'], resp: ['responsavel'], proj: ['projeto'] },
+  suspeitas_casos: { per: 'periodo', setor: ['setor_deposito', 'setor'], dep: 'deposito', proc: ['processo'], ur: ['urbano_rural'], resp: ['responsavel'], proj: ['projetos'] },
 };
 function noPeriodo(p) {
   p = p || '';
@@ -2048,7 +2056,7 @@ const passaDep = k => SEL_DEP.has(k) || (SEL_OUTROS && !PRINCIPAIS.has(k));
 function numsDe(r, cfg) {
   if (r._ns !== undefined) return r._ns;
   const out = [];
-  for (const k of cfg.proj || []) { const m = /(\d{7})/.exec(String(r[k] ?? '')); if (m) out.push(m[1]); }
+  for (const k of cfg.proj || []) for (const m of String(r[k] ?? '').matchAll(/(\d{7})/g)) out.push(m[1]);
   return (r._ns = out);
 }
 function passa(r, cfg, semPeriodo, sem) {
@@ -2350,8 +2358,8 @@ const TAB = {};
 const POR_PAGINA = 50;
 function estadoPill(v) {
   const t = String(v ?? ''); let c = 'neutro', ic = '•';
-  if (/^Pendente|Sem devolução|^Não lida|cortad|^Cabeçalho/i.test(t)) { c = /Sem devolução/.test(t) ? 'atencao' : 'nao'; ic = '!'; }
-  else if (/^Regularizado|^Zerado|devolveu depois|^OK/i.test(t)) { c = 'ok'; ic = '✓'; }
+  if (/^Pendente|Sem devolução|^Não lida|cortad|^Cabeçalho|e não saiu$|e não voltou$/i.test(t)) { c = /Sem devolução/.test(t) ? 'atencao' : 'nao'; ic = '!'; }
+  else if (/^Regularizado|^Zerado|devolveu depois|^OK|\(zerado\)$/i.test(t)) { c = 'ok'; ic = '✓'; }
   const sp = document.createElement('span'); sp.className = 'estado ' + c;
   const i = document.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = ic;
   sp.appendChild(i); sp.appendChild(document.createTextNode(t || '—'));
@@ -2738,45 +2746,112 @@ function renderSucata() {
     { k: 'materiais', t: 'Materiais', tipo: 'longo' }, { k: 'usuarios', t: 'Matrículas' }, { k: 'periodo', t: 'Última', tipo: 'per' }], sp, { ordem: { k: 'q_sucata', dir: 'desc' }, arquivo: 'projetos_so_saque_sucata' });
 }
 
+// Movimentações de outras empresas: entrada e saída do mesmo material, no mesmo depósito e pela mesma empresa se compensam (como o cartão i).
+const GRUPOS_OUTRAS = ['Outras empresas', 'Neoenergia', 'AMARA'];
+const COR_GRUPO = { Neoenergia: 'var(--serie-1)', 'Outras empresas': 'var(--serie-2)', AMARA: 'var(--serie-3)' };
+const ORDEM_COR_GRUPO = ['Neoenergia', 'Outras empresas', 'AMARA'];
+const ST_OUTRA = { ent: 'Entrou e não saiu', sai: 'Saiu e não voltou', zer: 'Entrada e saída (zerado)' };
+const grupoOutra = emp => emp === 'NEOENERGIA' ? 'Neoenergia' : emp === 'AMARA' ? 'AMARA' : 'Outras empresas';
+function montarCasosOutras() {
+  const m = new Map(), lin = linhas('suspeitas');
+  for (const r of lin) {
+    r.grupo = grupoOutra(r.empresa);
+    const q = +r.qtd || 0, k = [r.empresa, r.deposito, r.material].join('|');
+    r._vsig = (r.valor == null || !Number.isFinite(+r.valor)) ? null : (q < 0 ? -1 : 1) * Math.abs(+r.valor);
+    let o = m.get(k);
+    if (!o) m.set(k, o = { _k: k, grupo: r.grupo, empresa: r.empresa, deposito: r.deposito, nome_deposito: r.nome_deposito, setor_deposito: r.setor_deposito, material: r.material,
+      desc_material: r.desc_material, umb: r.umb, q_entrada: 0, q_saida: 0, vq: 0, qp: 0, linhas: 0, usu: new Map(), tmv: new Set(), docs: new Set(), proj: new Map(), primeira: r.data, ultima: r.data, periodo: r.periodo });
+    if (q > 0) o.q_entrada += q; else o.q_saida -= q;
+    if (r._vsig != null && q) { o.vq += Math.abs(+r.valor); o.qp += Math.abs(q); }
+    o.linhas++; o.tmv.add(r.tmv); if (r.doc) o.docs.add(r.doc);
+    let u = o.usu.get(r.usuario); if (!u) o.usu.set(r.usuario, u = { usuario: r.usuario, nome: r.nome, ent: 0, sai: 0 });
+    if (q > 0) u.ent += q; else u.sai -= q;
+    if (r.projeto) { let pj = o.proj.get(r.projeto); if (!pj) o.proj.set(r.projeto, pj = { projeto: r.projeto, n: 0, responsavel: r.responsavel, setor: r.setor, processo: r.processo, urbano_rural: r.urbano_rural }); pj.n++; }
+    if (r.data && (!o.primeira || r.data < o.primeira)) o.primeira = r.data;
+    if (r.data && (!o.ultima || r.data > o.ultima)) { o.ultima = r.data; o.periodo = r.periodo; }
+    r._caso = k;
+  }
+  const out = [];
+  for (const o of m.values()) {
+    const saldo = o.q_entrada - o.q_saida, zerado = Math.abs(saldo) <= 1e-6 * Math.max(1, o.q_entrada + o.q_saida);
+    const preco = o.qp ? o.vq / o.qp : null, impacto = zerado ? 0 : (preco == null ? null : saldo * preco);
+    const us = [...o.usu.values()], lado = saldo > 0 ? 'ent' : 'sai';
+    const princ = us.slice().sort((a, b) => (zerado ? (b.ent + b.sai) - (a.ent + a.sai) : b[lado] - a[lado]) || String(a.usuario).localeCompare(String(b.usuario)))[0] || {};
+    const pjs = [...o.proj.values()].sort((a, b) => b.n - a.n), pj = pjs[0] || {};
+    out.push({ _k: o._k, status: zerado ? ST_OUTRA.zer : saldo > 0 ? ST_OUTRA.ent : ST_OUTRA.sai, zerado, grupo: o.grupo, empresa: o.empresa,
+      deposito: o.deposito, nome_deposito: o.nome_deposito, setor_deposito: o.setor_deposito, material: o.material, desc_material: o.desc_material, umb: o.umb,
+      q_entrada: o.q_entrada, q_saida: o.q_saida, saldo: zerado ? 0 : saldo, preco, impacto, impacto_abs: impacto == null ? null : Math.abs(impacto),
+      usuario: princ.usuario || '', nome: princ.nome || '', quem: `${princ.usuario || ''} ${princ.nome || ''}`.trim(), matriculas: us.map(u => `${u.usuario} ${u.nome || ''}`.trim()).join(', '),
+      outras_mat: us.filter(x => x.usuario !== princ.usuario).map(x => x.usuario).join(', '),
+      tmvs: [...o.tmv].sort().join(', '), docs: [...o.docs].slice(0, 6).join(', ') + (o.docs.size > 6 ? '…' : ''),
+      projetos: pjs.map(x => x.projeto).join(', '), responsavel: pj.responsavel || '', setor: pj.setor || '', processo: pj.processo || '', urbano_rural: pj.urbano_rural || '',
+      primeira: o.primeira, ultima: o.ultima, periodo: o.periodo, linhas: o.linhas });
+  }
+  out.sort((a, b) => ((+b.impacto_abs || 0) - (+a.impacto_abs || 0)) || String(a._k).localeCompare(String(b._k)));
+  const pos = new Map(out.map((c, i) => [c._k, i])), st = new Map(out.map(c => [c._k, c.status]));
+  for (const r of lin) { r._situacao = st.get(r._caso) || ''; r._ordem = pos.get(r._caso); }
+  D.suspeitas_casos = { _rows: out, n: out.length };
+}
 function renderTerceiros() {
-  const todos = filtrar('suspeitas');
-  if (!['', 'Outras empresas', 'Neoenergia'].includes(estado.terGrupo)) estado.terGrupo = '';
-  const out = todos.filter(r => r.grupo === 'Outras empresas'), neo = todos.filter(r => r.grupo === 'Neoenergia');
-  const g = estado.terGrupo, doGrupo = g ? todos.filter(r => r.grupo === g) : todos;
-  const ent = doGrupo.filter(r => String(r.sentido).startsWith('Entrada')), sai = doGrupo.filter(r => String(r.sentido).startsWith('Saída'));
-  const qual = g || 'Neoenergia e outras empresas', escolher = x => () => { estado.terGrupo = estado.terGrupo === x ? '' : x; estado.terUsuario = ''; renderTerceiros(); };
-  kpis('kpis-terceiros', [
-    { rotulo: 'Outras empresas', valor: rs(soma(out, 'valor')), det: `${int(out.length)} linhas · ${int(unicos(out, 'usuario'))} matrículas`, icone: 'empresa', faixa: 'var(--serie-2)', ativo: g === 'Outras empresas', aoClicar: escolher('Outras empresas') },
-    { rotulo: 'Neoenergia', valor: rs(soma(neo, 'valor')), det: `${int(neo.length)} linhas · ${int(unicos(neo, 'usuario'))} matrículas`, icone: 'empresa', faixa: 'var(--serie-1)', ativo: g === 'Neoenergia', aoClicar: escolher('Neoenergia') },
-    { rotulo: 'Entrou no nosso depósito', valor: rs(soma(ent, 'valor')), det: `${int(ent.length)} linhas · ${qual}`, icone: 'entrada', faixa: 'var(--ja)' },
-    { rotulo: 'Saiu do nosso depósito', valor: rs(soma(sai, 'valor')), det: `${int(sai.length)} linhas · ${qual}`, icone: 'saida', faixa: 'var(--nao)' },
-    { rotulo: 'Projetos envolvidos', valor: int(unicos(doGrupo.filter(r => r.projeto), 'projeto')), det: `${int(doGrupo.filter(r => r.valor == null).length)} linhas sem preço na CJI3`, icone: 'lista', faixa: 'var(--marca-azul)' },
-  ]);
+  const ZER = 'ZERADO', todos = filtrar('suspeitas_casos');
+  if (!['', ZER].concat(GRUPOS_OUTRAS).includes(estado.terGrupo)) estado.terGrupo = '';
+  const sel = estado.terGrupo, imp = todos.filter(r => !r.zerado), zer = todos.filter(r => r.zerado);
+  const escolher = x => () => { estado.terGrupo = estado.terGrupo === x ? '' : x; estado.terUsuario = ''; renderTerceiros(); };
+  const cartao = g => {
+    const c = imp.filter(r => r.grupo === g), e = c.filter(r => r.saldo > 0), s_ = c.filter(r => r.saldo < 0), z = zer.filter(r => r.grupo === g).length;
+    const det = c.length ? `${int(c.length)} casos · entrou ${rs(soma(e, 'impacto_abs'))} · saiu ${rs(soma(s_, 'impacto_abs'))}`
+      : z ? `Nenhum caso com saldo · ${int(z)} ${z === 1 ? 'zerado' : 'zerados'}` : 'Nenhum caso';
+    return { rotulo: g, valor: rs(soma(c, 'impacto_abs')), det,
+      icone: 'empresa', faixa: COR_GRUPO[g], ativo: sel === g, aoClicar: escolher(g) };
+  };
+  kpis('kpis-terceiros', GRUPOS_OUTRAS.map(cartao).concat([{ rotulo: 'Entrada e saída (zerado)', valor: `${int(zer.length)} casos`, det: 'Sem pendência: só registro',
+    icone: 'check', faixa: 'var(--ok)', ativo: sel === ZER, aoClicar: escolher(ZER) }]));
+  const doSel = sel === ZER ? zer : sel ? imp.filter(r => r.grupo === sel) : todos;
   const anos = anosEntre([...new Set(todos.map(r => (r.periodo || '').slice(0, 4)))]);
   if (estado.terAno && !anos.includes(estado.terAno)) estado.terAno = '';
   const doUsuario = r => !estado.terUsuario || r.usuario === estado.terUsuario, doAno = r => !estado.terAno || (r.periodo || '').startsWith(estado.terAno);
-  const porAno = doGrupo.filter(doUsuario), grupos = g ? [g] : ['Outras empresas', 'Neoenergia'];
-  const COR = { 'Outras empresas': 'var(--serie-2)', Neoenergia: 'var(--serie-1)' };
-  grafico('ter-ano', 'colunas', { titulo: 'Movimentações por ano', x: anos, nomeX: 'Ano', fmt: int, sel: estado.terAno || null,
-    series: grupos.map(x => ({ nome: x, cor: COR[x], v: anos.map(a => porAno.filter(r => r.grupo === x && (r.periodo || '').startsWith(a)).length) })),
-    aoClicar: lab => { estado.terAno = estado.terAno === lab ? '' : lab; renderTerceiros(); } });
+  const noAno = a => r => (r.periodo || '').startsWith(a), base = doSel.filter(doUsuario);
+  const clicarAno = lab => { estado.terAno = estado.terAno === lab ? '' : lab; renderTerceiros(); };
+  if (sel === ZER) {
+    $('#tit-ter-ano').textContent = 'Casos zerados por ano';
+    grafico('ter-ano', 'colunas', { titulo: 'Casos zerados por ano', x: anos, nomeX: 'Ano', fmt: int, sel: estado.terAno || null, aoClicar: clicarAno,
+      series: [{ nome: ST_OUTRA.zer, cor: 'var(--ok)', v: anos.map(a => base.filter(noAno(a)).length) }] });
+  } else {
+    $('#tit-ter-ano').textContent = 'Impacto por ano (R$)';
+    grafico('ter-ano', 'colunas', { titulo: 'Impacto por ano', x: anos, nomeX: 'Ano', fmt: rs, fmtDica: rsCheio, sel: estado.terAno || null, aoClicar: clicarAno,
+      series: ORDEM_COR_GRUPO.filter(g => !sel || g === sel).map(g => ({ nome: g, cor: COR_GRUPO[g], v: anos.map(a => soma(base.filter(r => !r.zerado && r.grupo === g && noAno(a)(r)), 'impacto_abs')) })) });
+  }
   const porU = new Map();
-  for (const r of doGrupo.filter(doAno)) { let o = porU.get(r.usuario); if (!o) porU.set(r.usuario, o = { usuario: r.usuario, nome: r.nome, empresa: r.empresa, grupo: r.grupo, v: 0, n: 0 }); o.v += +r.valor || 0; o.n++; }
-  const us = [...porU.values()].sort((a, b) => b.v - a.v || b.n - a.n).slice(0, 12);
+  for (const r of doSel.filter(doAno)) {
+    if (sel !== ZER && r.zerado) continue;
+    let o = porU.get(r.usuario); if (!o) porU.set(r.usuario, o = { usuario: r.usuario, nome: r.nome, grupo: r.grupo, empresa: r.empresa, v: 0, n: 0 });
+    o.v += +r.impacto_abs || 0; o.n++;
+  }
   if (estado.terUsuario && !porU.has(estado.terUsuario)) estado.terUsuario = '';
-  grafico('ter-quem', 'barrasH', { titulo: 'Quem movimentou', nomeCategoria: 'Matrícula', nomeValor: 'movimentado', fmt: rs, fmtDica: rsCheio, maxRot: 240,
-    itens: us.map(o => ({ rot: `${o.nome || o.usuario} (${o.usuario})`, titulo: `${o.nome || o.usuario} · ${o.empresa}`, v: o.v || 0.01, usuario: o.usuario,
-      cor: (!estado.terUsuario || estado.terUsuario === o.usuario) ? COR[o.grupo] : 'var(--linha-forte)', extra: [{ valor: int(o.n), rotulo: 'linhas' }, { valor: o.empresa, rotulo: 'empresa' }] })),
+  const us = [...porU.values()].sort((a, b) => (sel === ZER ? b.n - a.n : b.v - a.v) || b.n - a.n).slice(0, 12);
+  const titQ = sel === ZER ? 'Quem movimentou (casos zerados)' : 'Quem movimentou (R$ de impacto)';
+  $('#tit-ter-quem').textContent = titQ;
+  grafico('ter-quem', 'barrasH', { titulo: titQ, nomeCategoria: 'Matrícula principal do caso', nomeValor: sel === ZER ? 'casos' : 'impacto', fmt: sel === ZER ? int : rs, fmtDica: sel === ZER ? int : rsCheio, maxRot: 240,
+    itens: us.map(o => ({ rot: `${o.nome || o.usuario} (${o.usuario})`, titulo: `${o.nome || o.usuario} · ${o.empresa}`, v: sel === ZER ? o.n : (o.v || 0.01), usuario: o.usuario,
+      cor: (!estado.terUsuario || estado.terUsuario === o.usuario) ? (sel === ZER ? 'var(--ok)' : COR_GRUPO[o.grupo]) : 'var(--linha-forte)', extra: [{ valor: int(o.n), rotulo: 'casos' }, { valor: o.empresa, rotulo: 'empresa' }] })),
     aoClicar: it => { estado.terUsuario = estado.terUsuario === it.usuario ? '' : it.usuario; renderTerceiros(); } });
   const u = estado.terUsuario ? porU.get(estado.terUsuario) : null;
-  notaSelecao('#sel-terceiros', [g, u ? (u.nome || u.usuario) : '', estado.terAno].filter(Boolean).join(' · '), () => { estado.terGrupo = ''; estado.terUsuario = ''; estado.terAno = ''; renderTerceiros(); });
+  notaSelecao('#sel-terceiros', [sel === ZER ? ST_OUTRA.zer : sel, u ? (u.nome || u.usuario) : '', estado.terAno].filter(Boolean).join(' · '), () => { estado.terGrupo = ''; estado.terUsuario = ''; estado.terAno = ''; renderTerceiros(); });
+  const casos = doSel.filter(r => doUsuario(r) && doAno(r));
   tabela('tab-terceiros', [
-    { k: 'data', t: 'Data', tipo: 'data' }, { k: 'grupo', t: 'Grupo' }, { k: 'empresa', t: 'Empresa' }, { k: 'usuario', t: 'Matrícula' }, { k: 'nome', t: 'Nome' },
-    { k: '_dep', t: 'Depósito' }, { k: 'tmv', t: 'TMv' }, { k: 'txt_tmv', t: 'Tipo de movimento' }, { k: 'sentido', t: 'Sentido' },
-    { k: 'projeto', t: 'Projeto' }, { k: 'responsavel', t: 'Responsável do projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' },
-    { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'qtd', t: 'Quantidade', tipo: 'qtd' }, { k: 'umb', t: 'UM' },
-    { k: 'valor', t: 'Valor', tipo: 'rs' }, { k: 'doc', t: 'Doc. material' }, { k: 'texto_cab', t: 'Texto do cabeçalho', tipo: 'longo' }],
-    doGrupo.filter(r => doUsuario(r) && doAno(r)), { ordem: { k: 'data', dir: 'desc' }, arquivo: 'outras_empresas_nos_depositos' });
+    { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'grupo', t: 'Grupo' }, { k: 'empresa', t: 'Empresa' }, { k: '_dep', t: 'Depósito' },
+    { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'q_entrada', t: 'Entrou', tipo: 'qtd' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' },
+    { k: 'saldo', t: 'Saldo', tipo: 'qtd' }, { k: 'umb', t: 'UM' }, { k: 'preco', t: 'Preço', tipo: 'rs' }, { k: 'impacto', t: 'Impacto', tipo: 'rs' },
+    { k: 'quem', t: 'Matrícula principal' }, { k: 'outras_mat', t: 'Outras matrículas' }, { k: 'tmvs', t: 'TMv' }, { k: 'projetos', t: 'Projetos', tipo: 'longo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' },
+    { k: 'primeira', t: 'Primeira', tipo: 'data' }, { k: 'ultima', t: 'Última', tipo: 'data' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }],
+    casos, { ordem: { k: 'impacto_abs', dir: 'desc' }, arquivo: 'outras_empresas_casos' });
+  const ks = new Set(casos.map(c => c._k));
+  tabela('tab-terceiros-linhas', [
+    { k: 'data', t: 'Data', tipo: 'data' }, { k: '_situacao', t: 'Situação do caso', tipo: 'estado' }, { k: 'empresa', t: 'Empresa' }, { k: 'usuario', t: 'Matrícula' }, { k: 'nome', t: 'Nome' },
+    { k: '_dep', t: 'Depósito' }, { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'tmv', t: 'TMv' }, { k: 'txt_tmv', t: 'Tipo de movimento' },
+    { k: 'sentido', t: 'Sentido' }, { k: 'qtd', t: 'Quantidade', tipo: 'qtd' }, { k: 'umb', t: 'UM' }, { k: '_vsig', t: 'Valor', tipo: 'rs' },
+    { k: 'projeto', t: 'Projeto' }, { k: 'responsavel', t: 'Responsável do projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'per' }, { k: 'doc', t: 'Doc. material' }, { k: 'texto_cab', t: 'Texto do cabeçalho', tipo: 'longo' }],
+    linhas('suspeitas').filter(r => ks.has(r._caso)).sort((a, b) => (a._ordem - b._ordem) || String(b.data || '').localeCompare(String(a.data || ''))), { arquivo: 'outras_empresas_linhas' });
 }
 
 function renderCadastro() {
@@ -2872,6 +2947,7 @@ function usarDados(novo) {
   $('#rodape').textContent = `Dados gerados em ${D.gerado_em} · motor ${D.versao_motor || '?'} · MB51 de ${D.base.periodo_mb51[0]} a ${D.base.periodo_mb51[1]} · CJI3 com ${int(D.base.proj_cji3)} projetos`;
   $('#nav-rodape').textContent = `Dados de ${D.gerado_em}`;
   montarCidades();
+  montarCasosOutras();
   enriquecer();
   montarOpcoesFiltros();
   avisoVersao();
@@ -2943,8 +3019,8 @@ function botaoSel(classe, ativo, texto, qtd, aoClicar) {
   b.addEventListener('click', aoClicar); return b;
 }
 // o número de cada botão conta as linhas da tabela principal da página aberta; a soma dos botões é o Todos
-const BASE_CONTAGEM = { geral: 'casos', casos: 'casos', terceiros: 'suspeitas', deposito: 'deposito', padrao: 'padrao', jogo: 'transf', sucata: 'sucata_proj', cadastro: 'casos', bases: 'casos' };
-const NOME_CONTAGEM = { casos: 'linhas de casos', suspeitas: 'movimentações de outras empresas', deposito: 'linhas de depósito fora do projeto', padrao: 'linhas de padrão de entrada', transf: 'transferências', sucata_proj: 'linhas de saque de sucata' };
+const BASE_CONTAGEM = { geral: 'casos', casos: 'casos', terceiros: 'suspeitas_casos', deposito: 'deposito', padrao: 'padrao', jogo: 'transf', sucata: 'sucata_proj', cadastro: 'casos', bases: 'casos' };
+const NOME_CONTAGEM = { casos: 'linhas de casos', suspeitas_casos: 'casos de outras empresas (empresa, depósito e material)', deposito: 'linhas de depósito fora do projeto', padrao: 'linhas de padrão de entrada', transf: 'transferências', sucata_proj: 'linhas de saque de sucata' };
 function renderFiltroRapido() {
   const tem = !!D && CIDADES.length > 0;
   $('#filtro-setor').hidden = !tem; $('#linha-depositos').hidden = !tem;
@@ -3026,7 +3102,7 @@ function ligarFiltroRapido() {
 }
 // mês do projeto e rótulo do depósito em cada linha (para as tabelas e o Excel)
 function enriquecer() {
-  for (const nome of ['casos', 'padrao', 'deposito', 'sucata_proj', 'suspeitas', 'reclass', 'transf']) {
+  for (const nome of ['casos', 'padrao', 'deposito', 'sucata_proj', 'suspeitas', 'suspeitas_casos', 'reclass', 'transf']) {
     const cfg = CAMPOS[nome];
     for (const r of linhas(nome)) {
       const ns = numsDe(r, cfg), n = nome === 'transf' ? ns[ns.length - 1] : ns[0];
@@ -3040,7 +3116,7 @@ function avisoVersao() {
   const el = $('#aviso-versao'); if (!el) return;
   const v = String((D && D.versao_motor) || '0'), velho = cmpVersao(v, '3.4') < 0;
   el.hidden = !velho;
-  el.textContent = velho ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto e a página Outras empresas nos depósitos, abra Atualizar dados e leia a pasta de novo.` : '';
+  el.textContent = velho ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto e a página Movimentações de outras empresas em nossos depósitos, abra Atualizar dados e leia a pasta de novo.` : '';
 }
 function aposFiltro() {
   PRINCIPAIS = new Set(listaPrincipais(F.setor).map(x => x.chave));
@@ -3345,18 +3421,25 @@ async function executar(c) {
     console.info('Atualização em', (Date.now() - t0) / 1000, 's');
   }
 }
-function mostrarAvisosArquivos(log) {
+// Um aviso por linha, em ordem de base e de arquivo (CJI3 426 antes de CJI3 483)
+function mostrarAvisosArquivos(log, doBanco) {
   const cont = $('#avisos-arquivos'); cont.replaceChildren();
-  const ruins = (log || []).filter(x => x.aviso && x.base !== 'Cadastro');
+  const ruins = (log || []).filter(x => x.aviso && x.base !== 'Cadastro')
+    .sort((a, b) => String(a.base).localeCompare(String(b.base), 'pt-BR') || String(a.arquivo).localeCompare(String(b.arquivo), 'pt-BR', { numeric: true }));
   if (!ruins.length) return;
   const p = document.createElement('div'); p.className = 'aviso alerta';
-  const b = document.createElement('b'); b.textContent = 'Arquivos com aviso: ';
-  p.appendChild(b);
-  p.appendChild(document.createTextNode(ruins.map(x => `${x.arquivo}: ${x.aviso}`).join(' · ')));
-  cont.appendChild(p);
+  const b = document.createElement('b'); b.textContent = `${doBanco ? 'Arquivos com aviso na leitura destes dados' : 'Arquivos com aviso'} (${ruins.length}):`;
+  const ul = document.createElement('ul'); ul.className = 'lista-avisos';
+  for (const x of ruins) {
+    const li = document.createElement('li'), n = document.createElement('b');
+    n.textContent = x.arquivo; if (x.caminho) li.title = x.caminho;
+    li.append(n, document.createTextNode(': ' + x.aviso)); ul.appendChild(li);
+  }
+  p.append(b, ul); cont.appendChild(p);
 }
 function renderAtualizar() {
   desenharEtapas();
+  if (D && !ocupado && !$('#avisos-arquivos').childElementCount) mostrarAvisosArquivos(linhas('arquivos'), true);
   $('#bt-reler').hidden = !temPastaGuardada || !window.showDirectoryPicker;
   $('#nota-navegador').textContent = window.showDirectoryPicker
     ? (temPastaGuardada ? 'O navegador lembra a última pasta: use "Ler a mesma pasta de novo" nas próximas atualizações.' : '')
@@ -3421,10 +3504,14 @@ const EXCEL = [
     ['remessa_amara', 'Remessas (devolução AMARA)', 'qtd'], ['outros_mov', 'Outros movimentos', 'qtd'], ['movimento_liquido', 'Movimento do mês', 'qtd'], ['saldo_acumulado', 'Saldo acumulado', 'qtd']]],
   ['Sucata_so_saque', 'sucata_proj', [['projeto', 'Projeto'], ['responsavel', 'Responsável'], ['setor', 'Setor'], ['processo', 'Processo'], ['q_sucata', 'Qtd sucata sacada', 'qtd'],
     ['linhas', 'Linhas', 'int'], ['_dep', 'Depósito'], ['materiais', 'Materiais'], ['usuarios', 'Matrículas'], ['periodo', 'Mês']]],
-  ['Outras_empresas_depositos', 'suspeitas', [['data', 'Data', 'data'], ['grupo', 'Grupo'], ['empresa', 'Empresa'], ['usuario', 'Matrícula'], ['nome', 'Nome'], ['deposito', 'Depósito'],
-    ['nome_deposito', 'Nome do depósito'], ['setor_deposito', 'Setor do depósito'], ['tmv', 'TMv'], ['txt_tmv', 'Tipo de movimento'], ['sentido', 'Sentido'], ['projeto', 'Projeto'],
+  ['Outras_empresas_casos', 'suspeitas_casos', [['status', 'Situação'], ['grupo', 'Grupo'], ['empresa', 'Empresa'], ['deposito', 'Depósito'], ['nome_deposito', 'Nome do depósito'],
+    ['setor_deposito', 'Setor do depósito'], ['material', 'Material'], ['desc_material', 'Descrição'], ['q_entrada', 'Entrou', 'qtd'], ['q_saida', 'Saiu', 'qtd'], ['saldo', 'Saldo', 'qtd'],
+    ['umb', 'UM'], ['preco', 'Preço médio (R$)', 'rs'], ['impacto', 'Impacto (R$)', 'rs'], ['matriculas', 'Matrículas'], ['usuario', 'Matrícula principal'], ['tmvs', 'TMv'], ['docs', 'Documentos'],
+    ['projetos', 'Projetos'], ['_mp', 'Mês do projeto', 'mes'], ['primeira', 'Primeira', 'data'], ['ultima', 'Última', 'data'], ['linhas', 'Linhas', 'int']]],
+  ['Outras_empresas_linhas', 'suspeitas', [['data', 'Data', 'data'], ['_situacao', 'Situação do caso'], ['grupo', 'Grupo'], ['empresa', 'Empresa'], ['usuario', 'Matrícula'], ['nome', 'Nome'],
+    ['deposito', 'Depósito'], ['nome_deposito', 'Nome do depósito'], ['setor_deposito', 'Setor do depósito'], ['tmv', 'TMv'], ['txt_tmv', 'Tipo de movimento'], ['sentido', 'Sentido'], ['projeto', 'Projeto'],
     ['responsavel', 'Responsável do projeto'], ['setor', 'Setor do projeto'], ['processo', 'Processo'], ['_mp', 'Mês do projeto', 'mes'], ['material', 'Material'], ['desc_material', 'Descrição'],
-    ['qtd', 'Quantidade', 'qtd'], ['umb', 'UM'], ['valor', 'Valor (R$)', 'rs'], ['valor_fonte', 'Fonte do valor'], ['doc', 'Doc. material'], ['texto_cab', 'Texto do cabeçalho'], ['lote', 'Lote']]],
+    ['qtd', 'Quantidade', 'qtd'], ['umb', 'UM'], ['_vsig', 'Valor (R$, + entrou, - saiu)', 'rs'], ['valor_fonte', 'Fonte do valor'], ['doc', 'Doc. material'], ['texto_cab', 'Texto do cabeçalho'], ['lote', 'Lote']]],
   ['Matriculas_novas', 'mat_novas', [['usuario', 'Matrícula'], ['empresa_sugerida', 'Empresa provável'], ['fontes', 'Onde aparece'], ['linhas', 'Linhas', 'int'], ['locais', 'Depósitos/centros'],
     ['primeira', 'Primeira', 'data'], ['ultima', 'Última', 'data']]],
   ['Projetos_novos', 'proj_novos', [['exemplo', 'Projeto'], ['num', 'Número'], ['linhas', 'Linhas', 'int'], ['ultima', 'Última', 'data']]],
