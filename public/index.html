@@ -62,7 +62,7 @@ button, input, select { font: inherit; color: inherit; }
 svg.icone { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 
 /* ---------- barra superior ---------- */
-.topo { background: var(--superficie); border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 20; overflow: hidden; }
+.topo { background: var(--superficie); border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 20; }
 .topo::after { content: ""; position: absolute; right: 0; top: 4px; bottom: 0; width: 170px; pointer-events: none; z-index: 0;
   background: linear-gradient(235deg, var(--marca-vermelho) 0 9%, transparent 9% 15%, var(--marca-marinho) 15% 24%, transparent 24% 30%, var(--marca-azul) 30% 34%, transparent 34%); opacity: .95; }
 .faixa-marca { height: 4px; background: linear-gradient(90deg, var(--marca-vermelho) 0 72%, var(--marca-azul) 72% 100%); }
@@ -98,6 +98,41 @@ select option, select optgroup { background-color: var(--superficie); color: var
 .botao-tema[data-efetivo="dark"] .lua, .botao-tema:not([data-efetivo="dark"]) .sol { display: none; }
 .contador { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--marca-vermelho); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .contador[hidden] { display: none; }
+/* filtro rápido: setor (botões) e depósito por cidade (pílulas) */
+.filtro-setor { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
+.filtro-setor[hidden], .linha-depositos[hidden], .menu-outros[hidden] { display: none; }
+.caixa-setor { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rotulo-mini { font-family: var(--fonte-titulo); font-size: 10.5px; font-weight: 700; color: var(--marca-marinho); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.segmentado { display: flex; gap: 2px; background: var(--superficie); border: 1px solid var(--linha-forte); border-radius: 10px; padding: 3px; box-shadow: 0 1px 3px rgba(20, 42, 90, .10); overflow-x: auto; scrollbar-width: none; }
+.segmentado button { border: 0; background: transparent; color: var(--marca-marinho); border-radius: 7px; min-height: 36px; padding: 0 14px; font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.segmentado button:hover { background: var(--acento-suave); }
+.segmentado button[aria-pressed="true"] { background: var(--marca-azul); color: #fff; }
+.segmentado .icone { width: 12px; height: 12px; stroke-width: 3; }
+.menu-outros { position: absolute; top: calc(100% + 6px); right: 0; width: 340px; max-width: 92vw; background: var(--superficie); border: 1px solid var(--linha-forte); border-radius: 12px; box-shadow: 0 10px 28px rgba(20, 42, 90, .18); padding: 12px; z-index: 40; }
+.menu-outros p { font-size: 12.5px; color: var(--tinta-2); margin: 0 0 8px; }
+.grade-outros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.grade-outros button { border: 0; border-radius: 8px; min-height: 36px; padding: 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: transparent; color: var(--tinta); font-size: 14px; cursor: pointer; text-align: left; }
+.grade-outros button:hover, .grade-outros button[aria-pressed="true"] { background: var(--acento-suave); color: var(--acento); }
+.linha-depositos { border-top: 1px solid var(--linha); background: var(--superficie); position: relative; z-index: 1; }
+.linha-int { max-width: 1920px; margin: 0 auto; padding: 8px 16px 10px; display: flex; align-items: center; gap: 8px; }
+.linha-int > .rotulo-mini { margin-right: 4px; }
+.pilulas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.pilula { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linha-forte); background: var(--superficie); color: var(--tinta); font-weight: 600; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pilula:hover { border-color: var(--acento); }
+.pilula[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-suave); color: var(--acento); }
+.qtd-mini { font-weight: 400; font-size: 12px; color: var(--tinta-2); }
+.pilula[aria-pressed="true"] .qtd-mini, .grade-outros button[aria-pressed="true"] .qtd-mini { color: var(--acento); }
+.grupo-dep { font-size: 11.5px; font-weight: 600; color: var(--tinta-2); text-transform: uppercase; letter-spacing: .06em; margin-left: 8px; }
+.linha-int .filtros-ativos { margin-left: auto; flex: 0 1 auto; }
+:root[data-theme="dark"] .rotulo-mini, :root[data-theme="dark"] .segmentado button:not([aria-pressed="true"]) { color: var(--tinta-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rotulo-mini, :root:not([data-theme="light"]) .segmentado button:not([aria-pressed="true"]) { color: var(--tinta-2); } }
+.linha-int { flex-wrap: wrap; }
+.topo-int { z-index: 2; }
+.linha-int .filtro-setor { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; margin-right: 10px; }
+.linha-int .caixa-setor { flex-direction: row; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.linha-int .menu-outros { right: auto; left: 0; }
+.linha-int .segmentado { min-width: 0; }
+@media (max-width: 600px) { .linha-int .filtro-setor { flex: 1 1 100%; margin-right: 0; } .linha-int .caixa-setor { flex-direction: column; align-items: stretch; gap: 4px; width: 100%; } .linha-int .segmentado button { padding: 0 8px; font-size: 13px; flex: 1 0 auto; justify-content: center; } }
 @media (max-width: 1100px) { .filtros-ativos { display: none; } .titulo-pagina .subtitulo { letter-spacing: .12em; } }
 @media (max-width: 760px) { .logo-placa { display: none; } .titulo-pagina { border-left: 0; padding-left: 0; } .titulo-pagina .titulo { font-size: 18px; } .titulo-pagina .subtitulo { display: none; } .botao-topo span:not(.contador) { display: none; } .topo::after { display: none; } .topo-acoes { margin-right: 0; } .seletor-mes select { min-width: 0; } }
 
@@ -320,6 +355,7 @@ a.botao[hidden] { display: none; }
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
   <symbol id="i-cifrao" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
   <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
@@ -334,11 +370,27 @@ a.botao[hidden] { display: none; }
       <span class="logo-placa"><img id="logo-img" alt="Ceneged" src="data:image/png;base64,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"></span>
       <span class="titulo-pagina"><span class="titulo"><b>Painel</b> de conformidade</span><span class="subtitulo" id="subtitulo">Movimentações MB51 × CJI3 | Depósito ⇄ Projeto</span></span>
     </div>
-    <div class="filtros-ativos" id="filtros-ativos" aria-label="Filtros ativos"></div>
+    <div class="filtro-setor" id="filtro-setor" hidden>
+      <div class="caixa-setor">
+        <span class="rotulo-mini" id="rot-setor">Setor</span>
+        <div class="segmentado" id="seg-setor" role="group" aria-labelledby="rot-setor"></div>
+        <div class="menu-outros" id="menu-outros" hidden>
+          <p>Setores que só aparecem nos projetos (sem depósito próprio)</p>
+          <div class="grade-outros" id="grade-outros"></div>
+        </div>
+      </div>
+    </div>
     <div class="topo-acoes">
       <label class="seletor-mes"><span class="rotulo"><svg class="icone"><use href="#i-calendario"/></svg>Ano</span><select id="sel-ano" aria-label="Ano"></select></label>
       <button class="botao-tema" id="botao-tema" type="button" aria-label="Alternar tema claro ou escuro"><svg class="icone lua"><use href="#i-lua"/></svg><svg class="icone sol"><use href="#i-sol"/></svg></button>
       <button class="botao-topo" id="botao-filtros" type="button" aria-expanded="false" aria-controls="gaveta"><svg class="icone"><use href="#i-filtro"/></svg><span>Filtros</span><span class="contador" id="contador" hidden>0</span></button>
+    </div>
+  </div>
+  <div class="linha-depositos" id="linha-depositos" hidden>
+    <div class="linha-int">
+      <span class="rotulo-mini" id="rot-dep">Depósito</span>
+      <div class="pilulas" id="pilulas-dep" role="group" aria-labelledby="rot-dep"></div>
+      <div class="filtros-ativos" id="filtros-ativos" aria-label="Outros filtros ativos"></div>
     </div>
   </div>
 </header>
@@ -566,7 +618,8 @@ a.botao[hidden] { display: none; }
    aplica as regras e devolve os dados do painel já compactados (gzip).
    ===================================================================================== */
 'use strict';
-const VERSAO_MOTOR = '3.0';
+const VERSAO_MOTOR = '3.3';
+const EMPRESA_RETIRADA_IGNORADA = 'NEOENERGIA';
 const TMV_PROJETO = new Set(['221', '222']);
 const TOL = 0.001;
 const MIN_LINHAS_USUARIO_ATIVO = 10;
@@ -599,14 +652,14 @@ const OBRIG_MB51 = ['doc', 'tmv', 'material', 'qtd', 'pep'];
 const COLS_CJI3 = {
   centro: ['Cen.', 'Centro'], ano: ['Ano', 'Exercício'], projeto: ['Def.proj.', 'Definição do projeto'],
   tpdoc: ['TpDoc.', 'Tipo de documento'], denominacao: ['Denominação'],
-  classe_custo: ['Denom.classe custo', 'Denominação da classe de custo'],
-  objeto_denom: ['Denominação de objeto'], texto_cab: ['Texto cab.documento', 'Texto cabeçalho documento'],
+  classe_custo: ['Denom.classe custo', 'Denominação da classe de custo', 'DenClsCst', 'Denom.cl.custo', 'Den.classe custo'],
+  objeto_denom: ['Denominação de objeto', 'Denom.obj.', 'Denom.objeto', 'Den.objeto'], texto_cab: ['Texto cab.documento', 'Texto cabeçalho documento'],
   material: ['Material'], desc_material: ['Texto breve material', 'Texto breve de material'],
   uml: ['UML'], qtd: ['Qtd.entr.', 'Quantidade total entrada', 'Qtd.total entrada'],
   doc_ref: ['Nº doc.ref', 'Nº documento de referência', 'Documento de referência'],
   doc_co: ['Nº doc.', 'Nº documento'], ref_estorno: ['Ref.estor.', 'Referência de estorno'],
   data: ['Dt.lçto.', 'Data de lançamento'], hora: ['Hora'], exrf: ['ExRf', 'Exercício de referência'],
-  dc: ['D/C'], contrapartida: ['Descrição da conta de contrapartida'],
+  dc: ['D/C'], contrapartida: ['Descrição da conta de contrapartida', 'Descr.conta contrap.'],
   usuario: ['Usuário', 'Nome do usuário'],
   valor: ['Valor/moeda T', 'Valor/MT', 'Valor/moeda transação', 'Valor em moeda de transação'],
   pep: ['Elemento PEP', 'Objeto'],
@@ -619,20 +672,21 @@ const REGRAS = [
   ['Ligação MB51 x CJI3', 'Nº doc.ref + ExRf (CJI3) = Doc.mat. + AnoDM (MB51).'],
   ['Valores', 'Valor do próprio documento na CJI3 quando o documento está nela; senão, quantidade x preço médio (mediana) do material na CJI3; a aba Precos do cadastro tem prioridade.'],
   ['Escopo MB51', 'TMv 221 e 222, elementos PEP -SUPR (suprimento). Sucata (lote SUCATA/ALIEN) tem análise própria. Quantidade igual ao código do material é erro de digitação e fica fora (também na sucata).'],
-  ['Escopo CJI3', 'Classe de custo Material e objeto Suprimento. TpDoc WA = movimento físico; ST/SE/YA/AB = reclassificação contábil.'],
+  ['Escopo CJI3', 'Classe de custo Material e objeto Suprimento. TpDoc WA = movimento físico; ST/SE/YA/AB = reclassificação contábil. O projeto só conta como \'com CJI3\' quando tem pelo menos uma linha de Material no Suprimento: linhas de serviço ou de Materiais Desativados não contam.'],
+  ['Retirada da Neoenergia', 'Em projeto da CENEGED, quando a Neoenergia tira mais do que colocou (saldo dela negativo no projeto e material), a retirada não é sinalizada: não conta como \'outra empresa retirou o nosso\' (cenário C) nem marca a transferência como \'Origem tinha material de outra empresa\'. Nos cenários A e B ela continua na conta, porque diminui o que sobrou de outras empresas no projeto. Em projeto da Neoenergia ou de outra empresa, nada muda.'],
   ['Empresa da matrícula', 'Pela aba Usuarios do cadastro. Sem cadastro: prefixo (CNG, CLP, NEO, AMA, DIN, GVB, EFZ) ou presença na MB51 do contrato; e a matrícula aparece em Cadastro pendente > Matrículas.'],
   ['Mesma pessoa', "Nome igual no cadastro, sem o sufixo da outra empresa (ex.: 'VICTOR SMITH - AMARA')."],
   ['Responsável pelo projeto', 'Pela aba Projetos do cadastro. Projeto de outra empresa: tudo o que saiu do nosso depósito tem que voltar (saldo nosso = 0).'],
   ['Cenário A', 'Outra empresa deixou saldo positivo e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito.'],
   ['Cenário B', 'Outra empresa deixou saldo positivo em projeto da CENEGED: no jogo de escrita esse saldo abate a nossa baixa.'],
-  ['Cenário C', 'Outra empresa retirou mais do que colocou e nós tínhamos colocado: o nosso material foi para o estoque dela.'],
-  ['Cenário D1/D2', 'Devolvemos mais do que colocamos sem entrada de terceiro que explique. D1 com CJI3; D2 projeto ainda sem CJI3.'],
+  ['Cenário C', 'Outra empresa retirou mais do que colocou e nós tínhamos colocado: o nosso material foi para o estoque dela. Em projeto da CENEGED, a retirada da Neoenergia não entra.'],
+  ['Cenário D1/D2', 'Devolvemos mais do que colocamos sem entrada de terceiro que explique. D1 com CJI3; D2 projeto ainda sem CJI3. Quando a entrada de outra empresa explica só parte da devolução (cenário A), a sobra aparece como D1 no mesmo projeto e material.'],
   ['Cenário E', 'Projeto de outra empresa (cadastro) com saldo nosso positivo: material que saiu do nosso depósito e não voltou.'],
   ['Cenário F', 'Reclassificação contábil da Neoenergia mexeu no saldo de material que nós movimentamos. Como o jogo de escrita usa o saldo do projeto, isso pode gerar nova saída (quando tira) ou devolução de material inexistente (quando coloca).'],
   ['Padrão de entrada / poste de fibra', 'Centro 1700 (MANUT) só em projeto ODS/CLANDESTINO (5 m ou 7 m). Centro 1600 (INVEST) só em projeto POSTINHO e só 7 m. Fora disso, se não houve devolução/estorno, fica pendente. Códigos 3341027, 3341028, 3341064 e 3341065.'],
   ['Centro 1700', 'Saída do 1700 para projeto só em ODS/CLANDESTINO (kit clandestino).'],
   ['Depósito autorizado', 'Coluna DEPOSITO da aba Projetos: nome da cidade = depósitos dessa cidade (INVEST e MANUT); nome do setor = todos os depósitos do setor. Em ODS/CLANDESTINO vale qualquer depósito do setor do projeto. Movimentação de outro depósito, mesmo da CENEGED, é sinalizada.'],
-  ['Transferência entre projetos', "222 de um projeto e 221 em outro com o mesmo material, quantidade, matrícula e depósito: (a) 2021-2022, 221 'SM proj.para projeto' até 65 min depois; (b) qualquer ano, 221 no documento seguinte (até 3 números) em até 2 min. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
+  ['Transferência entre projetos', "222 de um projeto e 221 em outro com o mesmo material, quantidade, matrícula e depósito, em qualquer ano: (a) via estoque de projeto: 221 'SM proj.para projeto' até 65 min depois; (b) direta: 221 no documento seguinte (até 3 números) em até 2 min. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
   ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início da base, não é o estoque contábil.'],
   ['Projeto só com saque de sucata', 'Projeto em que entramos só para sacar sucata (222 lote SUCATA/ALIEN) sem nenhuma saída nossa de suprimento.'],
   ['Cadastro', "Matrícula ou projeto que aparece nas bases e não está no cadastro vai para Cadastro pendente e para o arquivo 'Cadastro para atualizar' (botão na página Atualizar dados)."],
@@ -660,7 +714,7 @@ function txt(v) {
   return (s === 'nan' || s === 'None' || s === 'NaT') ? '' : s;
 }
 function cod(v) { const s = txt(v); return /^\d+$/.test(s) ? s.replace(/^0+/, '') : s; }
-function num(v) {
+function num(v, br) {
   if (v == null) return NaN;
   if (typeof v === 'number') return v;
   if (typeof v === 'boolean') return v ? 1 : 0;
@@ -669,6 +723,7 @@ function num(v) {
   const neg = t.endsWith('-');
   t = t.replace(/-+$/, '');
   if (t.includes(',')) t = t.replace(/\./g, '').replace(/,/g, '.');
+  else if (br && /^[+-]?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // formato brasileiro: 2.128 = duas mil cento e vinte e oito
   if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)) return NaN;
   const x = Number(t);
   return neg ? -x : x;
@@ -724,6 +779,18 @@ function decodificar(buf) {
   if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) return new TextDecoder('utf-8').decode(b);
   try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); }
 }
+// Formato dos números do arquivo: o SAP em português grava 2.128 (milhar) e 15.953,000 (decimal com vírgula);
+// arquivo salvo pelo Excel costuma vir com ponto decimal (218.635). Decide pela maioria das células numéricas.
+function formatoBR(celulas) {
+  let virg = 0, ponto = 0;
+  for (const c of celulas) {
+    if (typeof c !== 'string') continue;
+    const t = c.trim();
+    if (/^-?\d{1,3}(\.\d{3})*,\d+-?$/.test(t)) virg++;
+    else if (/^-?\d+\.\d{1,2}-?$/.test(t)) ponto++;
+  }
+  return virg > ponto;
+}
 async function lerArquivo(file) {
   const buf = await file.arrayBuffer();
   const b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
@@ -731,14 +798,17 @@ async function lerArquivo(file) {
     const wb = XLSX.read(new Uint8Array(buf), { type: 'array', dense: true });
     return wb.SheetNames.map(nome => {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: null, blankrows: false });
-      return { n: rows.length, get: i => rows[i] || [] };
+      return { n: rows.length, get: i => rows[i] || [], br: formatoBR(rows.slice(0, 3000).flat()) };
     });
   }
   const linhas = decodificar(buf).split(/\r\n|\n|\r/).filter(l => { const t = l.trim(); return t !== '' && !/^[-|]+$/.test(t); });
   const amostra = linhas.slice(0, 80).join('\n');
   const conta = c => amostra.split(c).length;
   const sep = amostra.includes('\t') ? '\t' : [';', '|', ','].reduce((m, c) => (conta(c) > conta(m) ? c : m), ';');
-  return [{ n: linhas.length, get: i => linhas[i].split(sep).map(c => c.trim()) }];
+  const passo = Math.max(1, Math.floor(linhas.length / 3000));
+  const cel = [];
+  for (let i = 0; i < linhas.length; i += passo) for (const c of linhas[i].split(sep)) cel.push(c);
+  return [{ n: linhas.length, get: i => linhas[i].split(sep).map(c => c.trim()), br: formatoBR(cel) }];
 }
 function acharCabecalho(tab, cols, obrig) {
   const alvo = {};
@@ -792,16 +862,19 @@ async function lerBase(arquivos, cols, obrig, nomeBase, log, avisar) {
     let tabelas;
     try { tabelas = await lerArquivo(a.file); }
     catch (e) { log.push({ base: nomeBase, arquivo: a.nome, linhas: 0, aviso: `Não foi possível ler: ${(e && e.message) || e}` }); continue; }
-    let lidas = 0;
+    let lidas = 0, br = false;
+    const faltam = new Set();
     for (const tab of tabelas) {
       const r = acharCabecalho(tab, cols, obrig);
       if (!r) continue;
-      for (const o of r.linhas) { o._arquivo = a.caminho; o._data = a.file.lastModified || 0; linhas.push(o); }
-      lidas += r.linhas.length;
+      for (const o of r.linhas) { o._arquivo = a.caminho; o._data = a.file.lastModified || 0; o._br = !!tab.br; linhas.push(o); }
+      lidas += r.linhas.length; if (tab.br) br = true;
+      if (nomeBase === 'CJI3') for (const [k, rot] of [['classe_custo', 'Denom.classe custo'], ['objeto_denom', 'Denominação de objeto']]) if (!(k in r.mapa)) faltam.add(rot);
     }
     let aviso = lidas ? '' : 'Cabeçalho não encontrado';
     if (nomeBase === 'CJI3' && lidas >= LIMITE_LINHAS_CJI3) aviso = `${nfQ.format(lidas)} linhas: a CJI3 pode ter cortado a extração (limite ~4.800). Divida a extração.`;
-    log.push({ base: nomeBase, arquivo: a.nome, linhas: lidas, aviso });
+    if (lidas && faltam.size) aviso = `Faltam as colunas ${[...faltam].join(' e ')}: sem elas nenhuma linha pode ser usada. Extraia com o layout que tem essas colunas.` + (aviso ? ' ' + aviso : '');
+    log.push({ base: nomeBase, arquivo: a.nome, caminho: a.caminho, linhas: lidas, aviso, br });
   }
   if (!linhas.length) throw new Error(`Nenhum arquivo da ${nomeBase} com as colunas esperadas.`);
   return linhas;
@@ -811,7 +884,7 @@ async function lerBase(arquivos, cols, obrig, nomeBase, log, avisar) {
 function dedup(linhas, chaves) {
   const arqs = new Map();
   for (const r of linhas) if (!arqs.has(r._arquivo)) arqs.set(r._arquivo, r._data);
-  if (arqs.size <= 1) return { linhas, removidas: 0 };
+  if (arqs.size <= 1) return { linhas, removidas: 0, porArq: new Map() };
   const datas = [...new Set(arqs.values())].sort((a, b) => a - b), nomes = [...arqs.keys()].sort();
   const rd = new Map(datas.map((d, i) => [d, i + 1])), rn = new Map(nomes.map((n, i) => [n, i + 1]));
   const rank = new Map();
@@ -819,8 +892,12 @@ function dedup(linhas, chaves) {
   const ks = linhas.map(r => chaves.map(k => String(r[k])).join(SEP));
   const melhor = new Map();
   linhas.forEach((r, i) => { const v = rank.get(r._arquivo), m = melhor.get(ks[i]); if (m === undefined || v > m) melhor.set(ks[i], v); });
-  const out = linhas.filter((r, i) => melhor.get(ks[i]) === rank.get(r._arquivo));
-  return { linhas: out, removidas: linhas.length - out.length };
+  const porArq = new Map(), out = linhas.filter((r, i) => {
+    const fica = melhor.get(ks[i]) === rank.get(r._arquivo);
+    if (!fica) porArq.set(r._arquivo, (porArq.get(r._arquivo) || 0) + 1);
+    return fica;
+  });
+  return { linhas: out, removidas: linhas.length - out.length, porArq };
 }
 function prepararMB51(raw) {
   const out = [], reNum = /^[A-Z]-(\d{7})/, reEl = /^[A-Z]-\d{7}-([A-Z]+)/;
@@ -834,7 +911,7 @@ function prepararMB51(raw) {
       centro: I(txt(r.centro)), deposito: I(txt(r.deposito)), tmv: I(txt(r.tmv)), txt_tmv: I(txt(r.txt_tmv)),
       lote: I(txt(r.lote).toUpperCase()), doc: cod(r.doc), ano: I(ano), texto_cab: I(txt(r.texto_cab)),
       recebedor: I(txt(r.recebedor)), material: I(cod(r.material)), desc_material: I(txt(r.desc_material)),
-      qtd: num(r.qtd), umb: I(txt(r.umb)), dia, hora: I(hora), reserva: txt(r.reserva), pedido: txt(r.pedido),
+      qtd: num(r.qtd, r._br), umb: I(txt(r.umb)), dia, hora: I(hora), reserva: txt(r.reserva), pedido: txt(r.pedido),
       pep: I(pep), usuario: I(txt(r.usuario).toUpperCase()), dc: I(txt(r.dc)),
       num: mn ? I(mn[1]) : '', prefixo: mn ? pep[0] : '', elemento: me ? I(me[1]) : '',
       t: dia * 86400 + segundosHora(hora), _arquivo: r._arquivo, _data: r._data,
@@ -843,22 +920,31 @@ function prepararMB51(raw) {
   return dedup(out, ['doc', 'ano', 'material', 'qtd', 'deposito', 'tmv', 'pep', 'hora', 'lote']);
 }
 function prepararCJI3(raw) {
-  const out = [], reNum = /^[A-Z]-(\d{7})/;
+  const out = [], reNum = /^[A-Z]-(\d{7})/, uso = new Map();
   for (const r of raw) {
     const projeto = txt(r.projeto).toUpperCase(), mn = reNum.exec(projeto);
     if (!mn) continue;
+    if (txt(r.classe_custo).toLowerCase() === 'material' && txt(r.objeto_denom).toLowerCase() === 'suprimento') {
+      let u = uso.get(r._arquivo);
+      if (!u) uso.set(r._arquivo, u = { linhas: 0, projetos: new Set() });
+      u.linhas++; u.projetos.add(mn[1]);
+    }
     const ano = txt(r.ano), exrf = txt(r.exrf);
     out.push({
       centro: I(txt(r.centro)), ano: I(ano), projeto: I(projeto), tpdoc: I(txt(r.tpdoc)), denominacao: I(txt(r.denominacao)),
       classe_custo: I(txt(r.classe_custo)), objeto_denom: I(txt(r.objeto_denom)), texto_cab: I(txt(r.texto_cab)),
-      material: I(cod(r.material)), desc_material: I(txt(r.desc_material)), uml: I(txt(r.uml)), qtd: num(r.qtd),
+      material: I(cod(r.material)), desc_material: I(txt(r.desc_material)), uml: I(txt(r.uml)), qtd: num(r.qtd, r._br),
       doc_ref: cod(r.doc_ref), doc_co: cod(r.doc_co), ref_estorno: txt(r.ref_estorno), dia: diaDe(r.data), hora: I(horaDe(r.hora)),
       exrf: I(exrf), dc: I(txt(r.dc)), contrapartida: I(txt(r.contrapartida)), usuario: I(txt(r.usuario).toUpperCase()),
-      valor: num(r.valor), pep: I(txt(r.pep)), num: I(mn[1]), prefixo: projeto[0], ano_doc: I(exrf || ano),
+      valor: num(r.valor, r._br), pep: I(txt(r.pep)), num: I(mn[1]), prefixo: projeto[0], ano_doc: I(exrf || ano),
+      _ck: I(txt(r.classe_custo).toLowerCase() + '|' + txt(r.objeto_denom).toLowerCase()),
       _arquivo: r._arquivo, _data: r._data,
     });
   }
-  return dedup(out, ['doc_co', 'doc_ref', 'ano_doc', 'projeto', 'material', 'qtd', 'valor', 'pep', 'dia', 'hora']);
+  // classe de custo e objeto entram na chave: um arquivo mais novo sem essas colunas não apaga as linhas boas
+  const d = dedup(out, ['doc_co', 'doc_ref', 'ano_doc', 'projeto', 'material', 'qtd', 'valor', 'pep', 'dia', 'hora', '_ck']);
+  d.uso = uso;
+  return d;
 }
 
 /* ---------------------------------- cadastros ---------------------------------- */
@@ -1039,16 +1125,40 @@ const ACAO = {
   D: 'Extrair/rever a CJI3 e a MB51 completas do projeto para achar a entrada',
   F: 'Mostrar à Neoenergia: a reclassificação muda o saldo usado no jogo de escrita',
 };
+// Movimentos físicos de outras empresas por projeto e material (CJI3). Em projeto da CENEGED, a retirada
+// líquida da Neoenergia (ela tirou mais do que colocou) fica de fora: não é sinalizada no painel.
+function terceirosPorChave(cm, proj) {
+  const daCeneged = num => { const p = proj && proj.get(num); return !!p && p.responsavel === 'CENEGED'; };
+  const g = new Map();
+  for (const r of cm) {
+    if (r.grupo !== 'Terceiro') continue;
+    const k = r.num + SEP + r.material;
+    let por = g.get(k);
+    if (!por) g.set(k, por = { desc: r.desc_material, emp: new Map() });
+    let e = por.emp.get(r.empresa);
+    if (!e) por.emp.set(r.empresa, e = { ent: 0, sai: 0, usr: new Set(), pes: new Set() });
+    if (r.qtd > 0) e.ent += r.qtd; else if (r.qtd < 0) e.sai += -r.qtd;
+    e.usr.add(r.usuario); e.pes.add(r.pessoa);
+  }
+  const terc = new Map(), neo = new Map();
+  for (const [k, por] of g) {
+    const o = { ent: 0, sai: 0, net_sem_neo: 0, so_neo: true, emp: new Set(), usr: new Set(), pes: new Set(), desc: por.desc };
+    for (const [emp, e] of por.emp) {
+      o.ent += e.ent; o.sai += e.sai; o.emp.add(emp);
+      for (const u of e.usr) o.usr.add(u);
+      for (const p of e.pes) o.pes.add(p);
+      if (emp === EMPRESA_RETIRADA_IGNORADA && e.ent - e.sai < -TOL && daCeneged(k.split(SEP)[0])) { neo.set(k, e.sai - e.ent); continue; }
+      o.net_sem_neo += e.ent - e.sai; o.so_neo = false;
+    }
+    terc.set(k, o);
+  }
+  return { terc, neo };
+}
 function cenarios(sal, cm, proj, mv, usu, pu) {
-  const projCJI3 = new Set(cm.map(r => r.num)), terc = new Map(), rc = new Map();
+  const projCJI3 = new Set(cm.map(r => r.num)), { terc, neo } = terceirosPorChave(cm, proj), rc = new Map();
   for (const r of cm) {
     const k = r.num + SEP + r.material;
-    if (r.grupo === 'Terceiro') {
-      let o = terc.get(k);
-      if (!o) terc.set(k, o = { ent: 0, sai: 0, emp: new Set(), usr: new Set(), pes: new Set(), desc: r.desc_material });
-      if (r.qtd > 0) o.ent += r.qtd; else if (r.qtd < 0) o.sai += -r.qtd;
-      o.emp.add(r.empresa); o.usr.add(r.usuario); o.pes.add(r.pessoa);
-    } else if (r.grupo === 'Reclassificação') {
+    if (r.grupo === 'Reclassificação') {
       let o = rc.get(k);
       if (!o) rc.set(k, o = { q: 0, v: 0, usr: new Set(), desc: r.desc_material });
       somaV(o, 'q', r.qtd); somaV(o, 'v', r.valor); o.usr.add(r.usuario);
@@ -1079,9 +1189,13 @@ function cenarios(sal, cm, proj, mv, usu, pu) {
     o.responsavel = p ? p.responsavel : 'NÃO CADASTRADO'; o.setor = p ? p.setor : ''; o.processo = p ? p.processo : ''; o.urbano_rural = p ? p.urbano_rural : '';
     const nosso = o.responsavel === 'CENEGED', outro = !nosso && o.responsavel !== 'NÃO CADASTRADO' && o.responsavel !== 'NÃO INFORMADO';
     const temTerc = o.ent_terc > TOL || o.sai_terc > TOL, temNos = o.q221_nos > TOL || o.q222_nos > TOL;
+    o.q_retirada_neo = neo.get(k) || 0;
+    // o que a Neoenergia tirou do projeto voltou para a dona do material: sai do nosso saldo pendente
+    const resto = Math.max(o.net_nos - o.q_retirada_neo, 0);
     const A = temTerc && o.net_terc > TOL && o.net_nos < -TOL;
-    const C = temTerc && o.net_terc < -TOL && o.net_nos > TOL;
-    const E = !C && outro && o.net_nos > TOL;
+    const netC = t ? t.net_sem_neo : 0;
+    const C = temTerc && netC < -TOL && resto > TOL;
+    const E = !C && outro && resto > TOL;
     const B = temTerc && !A && o.net_terc > TOL && o.net_nos >= -TOL && nosso;
     const D1 = o.net_nos < -TOL && !A && o.tem_cji3;
     const D2 = o.net_nos < -TOL && !o.tem_cji3;
@@ -1089,17 +1203,22 @@ function cenarios(sal, cm, proj, mv, usu, pu) {
     const IV = outro && o.q221_nos > TOL && Math.abs(o.net_nos) <= TOL;
     o.cenario = A ? ROT_CEN.A : C ? ROT_CEN.C : E ? ROT_CEN.E : B ? ROT_CEN.B : D1 ? ROT_CEN.D1 : D2 ? ROT_CEN.D2 : F ? ROT_CEN.F : IV ? ROT_CEN.i
       : (temNos && !temTerc) ? '0. Somente CENEGED' : (!temNos && temTerc) ? '0. Somente outra empresa' : '0. Sem saldo a tratar';
-    o.q_impacto = A ? Math.min(o.net_terc, -o.net_nos) : C ? Math.min(-o.net_terc, o.net_nos) : E ? o.net_nos : B ? o.net_terc : (D1 || D2) ? -o.net_nos : F ? -o.q_reclass : 0;
+    o.q_impacto = A ? Math.min(o.net_terc, -o.net_nos) : C ? Math.min(-netC, resto) : E ? resto : B ? o.net_terc : (D1 || D2) ? -o.net_nos : F ? -o.q_reclass : 0;
     const precoE = Math.abs(o.net_nos) > TOL ? Math.abs(o.valor_net / o.net_nos) : NaN;
     o.valor_impacto = F ? -o.valor_reclass : o.q_impacto * (E ? (Number.isNaN(precoE) ? o.preco : precoE) : o.preco);
     o.acao_sugerida = A ? ACAO.A : C ? ACAO.C : E ? ACAO.E : B ? ACAO.B : (D1 || D2) ? ACAO.D : F ? ACAO.F : '';
     const pn = pesNos.get(k), pt = t ? t.pes : null;
     const mesma = !!(pn && pt && [...pn].some(x => pt.has(x)));
     const medAmara = o.empresas_terceiras.includes('AMARA') && /MED\.?\s|MEDIDOR|MED ELET/.test(o.desc_material || '');
-    o.marcadores = ((medAmara && A ? 'Medidores da AMARA sacados para o nosso estoque; ' : '') + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '')).replace(/[; ]+$/, '');
+    const neoTxt = o.q_retirada_neo && !o.cenario.startsWith('0') ? `Neoenergia retirou ${nfQ.format(o.q_retirada_neo)} do projeto (fora da conta); ` : '';
+    o.marcadores = ((medAmara && A ? 'Medidores da AMARA sacados para o nosso estoque; ' : '') + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '') + neoTxt).replace(/[; ]+$/, '');
     o.periodo = Number.isFinite(o.ultima_mov) ? periodoDia(o.ultima_mov) : '';
     o.depositos = juntar((o.dep_saida + ',' + o.dep_devolucao).split(',').filter(Boolean), ',');
     out.push(o);
+    // A explica só o que a outra empresa colocou; o que devolvemos além disso continua sem origem (D1)
+    const sobra = A ? -o.net_nos - o.q_impacto : 0;
+    if (sobra > TOL) out.push(Object.assign({}, o, { cenario: ROT_CEN.D1, q_impacto: sobra, valor_impacto: sobra * o.preco, acao_sugerida: ACAO.D,
+      marcadores: `Sobra da devolução depois do que ${o.empresas_terceiras || 'a outra empresa'} colocou` }));
   }
   return out;
 }
@@ -1183,7 +1302,7 @@ function regraTransferencias(mv, proj, cm) {
   for (const p of pares) { const k = [p.e.doc, p.e.material, p.e._q, p.e.t].join(SEP); if (!v1.has(k)) { v1.add(k); sel.push(p); } }
   const sel2 = [];
   for (const p of sel) { const k = [p.s.doc, p.s.material, p.s._q, p.s.t].join(SEP); if (!v2.has(k)) { v2.add(k); sel2.push(p); } }
-  const terc = new Set(cm.filter(r => r.grupo === 'Terceiro').map(r => r.num + SEP + r.material));
+  const terc = new Set([...terceirosPorChave(cm, proj).terc].filter(([, o]) => !o.so_neo).map(([k]) => k));
   const dev = new Map();
   for (const r of m) if (r.tmv === '222') { const k = r.num + SEP + r.material; let a = dev.get(k); if (!a) dev.set(k, a = []); a.push(r); }
   for (const a of dev.values()) { a.sort((x, y) => x.t - y.t); const suf = new Float64Array(a.length + 1); for (let i = a.length - 1; i >= 0; i--) suf[i] = suf[i + 1] + (Number.isFinite(a[i]._q) ? a[i]._q : 0); a.suf = suf; }
@@ -1351,12 +1470,13 @@ function resumo(ctx) {
   const s = mv.filter(r => r.supr && !r.f_erro);
   const dMB = mb.map(r => r.dia), dCM = cm.map(r => r.dia).filter(Number.isFinite);
   const minA = a => a.reduce((x, y) => (y < x ? y : x), Infinity), maxA = a => a.reduce((x, y) => (y > x ? y : x), -Infinity);
-  const nProjMv = new Set(mv.map(r => r.num)).size, nProjCj = new Set(cj.map(r => r.num)).size;
+  const nProjMv = new Set(mv.map(r => r.num)).size, nProjCj = new Set(cj.map(r => r.num)).size, nProjCm = new Set(cm.map(r => r.num)).size;
   add('Base', 'Período da MB51', null, null, `${brDia(minA(dMB))} a ${brDia(maxA(dMB))}`);
   add('Base', 'Período da CJI3 (material)', null, null, dCM.length ? `${brDia(minA(dCM))} a ${brDia(maxA(dCM))}` : '');
   add('Base', 'Linhas MB51', mb.length);
   add('Base', 'Projetos com 221/222 na MB51', nProjMv);
-  add('Base', 'Projetos extraídos na CJI3', nProjCj, null, `cobertura ${pctBR(nProjCj / Math.max(nProjMv, 1))}`);
+  add('Base', 'Projetos extraídos na CJI3', nProjCj, null, 'qualquer linha');
+  add('Base', 'Projetos com Material no Suprimento na CJI3', nProjCm, null, `cobertura ${pctBR(nProjCm / Math.max(nProjMv, 1))}; é o que conta como "Tem CJI3"`);
   add('Base', 'Linhas 221/222 com valor da própria CJI3 (documento)', mv.filter(r => r.valor_fonte === 'CJI3 (documento)').length);
   add('Base', 'Arquivos da CJI3 que podem ter sido cortados', log.filter(x => (x.aviso || '').includes('cortado')).length);
   const sv = (a, f) => a.reduce((x, r) => x + (Number.isFinite(f(r)) ? f(r) : 0), 0);
@@ -1367,6 +1487,8 @@ function resumo(ctx) {
   const porCen = new Map();
   for (const g of cen) { if (g.cenario.startsWith('0')) continue; let o = porCen.get(g.cenario); if (!o) porCen.set(g.cenario, o = { n: 0, pj: new Set(), v: 0 }); o.n++; o.pj.add(g.num); if (Number.isFinite(g.valor_impacto)) o.v += g.valor_impacto; }
   for (const c of [...porCen.keys()].sort()) { const o = porCen.get(c); add('Cenários', c, o.n, c.startsWith('i.') ? null : o.v, `${o.pj.size} projetos`); }
+  const rNeo = cen.filter(g => g.q_retirada_neo > 0);
+  add('Cenários', 'Retiradas da Neoenergia fora da conta (projeto e material)', rNeo.length, null, `${new Set(rNeo.map(g => g.num)).size} projetos; não são sinalizadas`);
   if (pad.length) {
     const pe = pad.filter(x => x.status.startsWith('Pendente'));
     add('Regras', 'Padrão de entrada fora da regra - pendente', pe.length, sv(pe, x => x.valor_saldo), `${new Set(pe.map(x => x.num)).size} projetos`);
@@ -1457,6 +1579,16 @@ async function processar(msg, avisar) {
   const pm = prepararMB51(mbRaw), pc = prepararCJI3(cjRaw);
   mbRaw.length = 0; cjRaw.length = 0;
   const mb = pm.linhas, cj = pc.linhas;
+  for (const x of log) {
+    if (x.base !== 'MB51' && x.base !== 'CJI3') continue;
+    const rep = (x.base === 'MB51' ? pm : pc).porArq.get(x.caminho) || 0;
+    const repTxt = rep ? `${nfQ.format(rep)} linhas repetidas em arquivo mais novo (contadas uma vez)` : '';
+    const fmtTxt = x.br ? 'números no formato 1.234,56' : 'números com ponto decimal';
+    if (x.base === 'MB51') { x.uso = (repTxt || 'Todas as linhas usadas') + ' · ' + fmtTxt; continue; }
+    const u = pc.uso.get(x.caminho), nMat = u ? u.linhas : 0, nProj = u ? u.projetos.size : 0;
+    x.uso = `${nfQ.format(nMat)} linhas de Material no Suprimento · ${nfQ.format(nProj)} projetos` + (repTxt ? ' · ' + repTxt : '') + ' · ' + fmtTxt;
+    if (x.linhas && !nMat && !(x.aviso || '').startsWith('Faltam')) x.aviso = 'Nenhuma linha de Material no Suprimento: os projetos deste arquivo continuam sem CJI3.' + (x.aviso ? ' ' + x.aviso : '');
+  }
   const cont = new Map();
   for (const r of mb) cont.set(r.usuario, (cont.get(r.usuario) || 0) + 1);
   const ativos = new Set([...cont].filter(([, n]) => n >= MIN_LINHAS_USUARIO_ATIVO).map(([u]) => u));
@@ -1494,12 +1626,12 @@ async function processar(msg, avisar) {
   const depsMv = new Set(mv.map(r => r.deposito));
   const deps = cad.dep.filter(d => depsMv.has(d.deposito) || d.contrato === 'S').map(d => ({ deposito: d.deposito, nome: d.nome_deposito, setor: d.setor, centro: d.centro }));
   const prRisco = projetos.filter(p => p.score_risco > 0).sort((a, b) => b.score_risco - a.score_risco).map(p => ({ ...p, periodo: periodoDia(p.ultima_mov) }));
-  const nPMv = new Set(mv.map(r => r.num)).size, nPCj = new Set(cj.map(r => r.num)).size;
+  const nPMv = new Set(mv.map(r => r.num)).size, nPCj = new Set(cm.map(r => r.num)).size, nPCjArq = new Set(cj.map(r => r.num)).size;
   const dMB = mb.reduce((a, r) => [Math.min(a[0], r.dia), Math.max(a[1], r.dia)], [Infinity, -Infinity]);
   const D = {
     versao_motor: VERSAO_MOTOR, gerado_em: agora(),
     origem: { mb51: msg.pastas && msg.pastas.mb51, cji3: msg.pastas && msg.pastas.cji3, cadastro: msg.cadastro.caminho },
-    base: { periodo_mb51: [brDia(dMB[0]), brDia(dMB[1])], linhas_mb51: mb.length, linhas_cji3: cj.length, proj_mb51: nPMv, proj_cji3: nPCj,
+    base: { periodo_mb51: [brDia(dMB[0]), brDia(dMB[1])], linhas_mb51: mb.length, linhas_cji3: cj.length, proj_mb51: nPMv, proj_cji3: nPCj, proj_cji3_arquivos: nPCjArq,
       cobertura: Math.round(nPCj / Math.max(nPMv, 1) * 10000) / 10000, cji3_cortada: log.filter(x => (x.aviso || '').includes('cortado')).length,
       linhas_doc_cji3: mv.filter(r => r.valor_fonte === 'CJI3 (documento)').length, linhas_sem_preco: mv.filter(r => r.valor_fonte === 'sem preço').length,
       repetidas_mb51: pm.removidas, repetidas_cji3: pc.removidas },
@@ -1526,7 +1658,7 @@ async function processar(msg, avisar) {
     proj_novos: tabela(cad2.projNovos, ['num', 'exemplo', 'linhas', 'ultima']),
     multi: tabela(cad2.multi, ['pessoa', 'usuario', 'empresa', 'nome']),
     pessoa_proj: tabela(comNome(cad2.pp), ['projeto', 'pessoa', 'empresas', 'matriculas', 'responsavel', 'setor', 'processo']),
-    arquivos: tabela(log, ['base', 'arquivo', 'linhas', 'aviso']),
+    arquivos: tabela(log, ['base', 'arquivo', 'linhas', 'uso', 'aviso']),
     regras: tabela(REGRAS.map(([r, d]) => ({ Regra: r, 'Descrição': d })), ['Regra', 'Descrição']),
     fila: tabela(fila, ['prioridade', 'projeto', 'responsavel', 'setor', 'processo', 'score_risco', 'depositos', 'ultima_mov'], 3000),
   };
@@ -1649,10 +1781,13 @@ function noPeriodo(p) {
   if (F.ate && p > F.ate) return false;
   return true;
 }
-function passa(r, cfg, semPeriodo) {
+// Depósito = cidade: o filtro aceita os dois depósitos dela (INVEST e MANUT)
+let COD_SEL = new Set();
+function passa(r, cfg, semPeriodo, sem) {
+  sem = sem || {};
   if (cfg.per && !semPeriodo && (F.ano || F.de || F.ate) && !noPeriodo(r[cfg.per])) return false;
-  if (F.setor && cfg.setor && !cfg.setor.some(k => r[k] === F.setor)) return false;
-  if (F.deposito && cfg.dep && !cfg.dep.some(k => lista(r[k]).includes(F.deposito))) return false;
+  if (F.setor && !sem.setor && cfg.setor && !cfg.setor.some(k => r[k] === F.setor)) return false;
+  if (F.deposito && !sem.deposito && cfg.dep && !cfg.dep.some(k => lista(r[k]).some(c => COD_SEL.has(c)))) return false;
   if (F.processo && cfg.proc && !cfg.proc.some(k => r[k] === F.processo)) return false;
   if (F.ur && cfg.ur && !cfg.ur.some(k => r[k] === F.ur)) return false;
   if (F.resp && cfg.resp && !cfg.resp.some(k => r[k] === F.resp)) return false;
@@ -2304,11 +2439,11 @@ function renderBases() {
   kpis('kpis-bases', [
     { rotulo: 'Período da MB51', valor: `${b.periodo_mb51[0].slice(3)} a ${b.periodo_mb51[1].slice(3)}`, det: `${int(b.linhas_mb51)} linhas`, icone: 'calendario' },
     { rotulo: 'Projetos com 221/222', valor: int(b.proj_mb51), det: 'na MB51 do contrato', icone: 'lista', faixa: 'var(--marca-marinho)' },
-    { rotulo: 'Projetos com CJI3', valor: int(b.proj_cji3), det: `cobertura de ${pct(b.cobertura)} · ${int(b.linhas_cji3)} linhas`, icone: 'base', faixa: b.cobertura < 0.5 ? 'var(--atencao)' : 'var(--ok)', escuro: b.cobertura < 0.5 },
+    { rotulo: 'Projetos com CJI3', valor: int(b.proj_cji3), det: b.proj_cji3_arquivos != null ? `com Material no Suprimento · ${pct(b.cobertura)} · ${int(b.proj_cji3_arquivos)} nos arquivos` : `cobertura de ${pct(b.cobertura)} · ${int(b.linhas_cji3)} linhas`, icone: 'base', faixa: b.cobertura < 0.5 ? 'var(--atencao)' : 'var(--ok)', escuro: b.cobertura < 0.5 },
     { rotulo: 'Arquivos da CJI3 talvez cortados', valor: int(b.cji3_cortada), det: 'limite de ~4.800 linhas por extração', icone: 'alerta', faixa: 'var(--nao)', zeroOk: true, zero: !b.cji3_cortada },
     { rotulo: 'Linhas com valor do próprio documento', valor: int(b.linhas_doc_cji3), det: `${int(b.linhas_sem_preco)} linhas sem preço`, icone: 'cifrao', faixa: 'var(--marca-azul)' },
   ]);
-  tabela('tab-arquivos', [{ k: 'base', t: 'Base' }, { k: 'arquivo', t: 'Arquivo' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }, { k: 'aviso', t: 'Aviso', tipo: 'longo' }],
+  tabela('tab-arquivos', [{ k: 'base', t: 'Base' }, { k: 'arquivo', t: 'Arquivo' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }, { k: 'uso', t: 'Uso na análise', tipo: 'longo' }, { k: 'aviso', t: 'Aviso', tipo: 'longo' }],
     arq.map(r => Object.assign({}, r, { aviso: r.aviso || 'OK' })), { arquivo: 'arquivos_lidos' });
   tabela('tab-fila', [{ k: 'prioridade', t: 'Prioridade', tipo: 'int' }, { k: 'projeto', t: 'Projeto' }, { k: 'responsavel', t: 'Responsável' }, { k: 'setor', t: 'Setor' },
     { k: 'processo', t: 'Processo' }, { k: 'score_risco', t: 'Pontuação', tipo: 'rs' }, { k: 'depositos', t: 'Depósitos' }, { k: 'ultima_mov', t: 'Última mov.', tipo: 'data' }],
@@ -2343,32 +2478,109 @@ function montarOpcoesFiltros() {
   const anos = [...new Set(meses.map(m => m.slice(0, 4)))];
   const valores = (k, nomes) => { const s_ = new Set(); for (const n of nomes) for (const r of linhas(n)) { const v = r[k]; if (v) s_.add(v); } return [...s_].sort((a, b) => String(a).localeCompare(String(b), 'pt-BR')); };
   const opc = { ano: anos.slice().reverse(), de: meses, ate: meses.slice().reverse(), setor: valores('setor', ['fluxo', 'casos', 'deposito']),
-    deposito: [...new Set(linhas('fluxo').map(r => r.deposito))].filter(Boolean).sort(), processo: valores('processo', ['fluxo', 'casos']),
+    deposito: CIDADES.map(c => c.nome), processo: valores('processo', ['fluxo', 'casos']),
     ur: valores('urbano_rural', ['fluxo', 'casos']), resp: valores('responsavel', ['fluxo', 'casos']) };
-  const rot = { de: rotMes, ate: rotMes, deposito: nomeDep };
+  OUTROS_SETORES = opc.setor.filter(s => !SETORES_DEP.includes(s));
+  const rot = { de: rotMes, ate: rotMes };
   const todos = { ano: 'Todos', de: 'Desde o início', ate: 'Até o fim', setor: 'Todos os setores', deposito: 'Todos os depósitos', processo: 'Todos os processos', ur: 'Todos', resp: 'Todos os responsáveis' };
   for (const k in ID_F) { preencher($(ID_F[k]), opc[k], rot[k], todos[k]); if (F[k] && !opc[k].includes(F[k])) F[k] = ''; $(ID_F[k]).value = F[k]; }
 }
 function ligarFiltros() {
-  for (const k in ID_F) $(ID_F[k]).addEventListener('change', ev => { F[k] = ev.target.value; aposFiltro(); });
+  for (const k in ID_F) $(ID_F[k]).addEventListener('change', ev => { F[k] = ev.target.value; if (k === 'setor') { ajustarCidade(); sincronizarControles(); } aposFiltro(); });
   $('#limpar-filtros').addEventListener('click', () => { Object.keys(F).forEach(k => { F[k] = ''; }); sincronizarControles(); aposFiltro(); });
+  ligarFiltroRapido();
 }
 function usarDados(novo) {
   D = novo;
   DEPS = new Map(linhas('depositos').map(r => [r.deposito, r]));
   $('#rodape').textContent = `Dados gerados em ${D.gerado_em} · MB51 de ${D.base.periodo_mb51[0]} a ${D.base.periodo_mb51[1]} · CJI3 com ${int(D.base.proj_cji3)} projetos`;
   $('#nav-rodape').textContent = `Dados de ${D.gerado_em}`;
+  montarCidades();
   montarOpcoesFiltros();
   aposFiltro();
 }
 const ROTULOS_F = { ano: 'Ano', de: 'Desde', ate: 'Até', setor: 'Setor', deposito: 'Depósito', processo: 'Processo', ur: 'Urbano/Rural', resp: 'Responsável' };
 const ID_F = { ano: '#sel-ano', de: '#f-de', ate: '#f-ate', setor: '#f-setor', deposito: '#f-deposito', processo: '#f-processo', ur: '#f-ur', resp: '#f-resp' };
 function sincronizarControles() { for (const k in ID_F) $(ID_F[k]).value = F[k]; }
+/* ---------- filtro rápido do topo: setor e cidade ---------- */
+let CIDADES = [], SETORES_DEP = [], OUTROS_SETORES = [];
+const nomeCidade = cod => { const d = DEPS.get(cod); return d && d.nome ? String(d.nome).split('-')[0].trim() : String(cod); };
+const tituloSetor = s => String(s).toLowerCase().replace(/(^|[\s/])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E) /g, x => x.toLowerCase());
+function montarCidades() {
+  const ordem = new Map(linhas('depositos').map((r, i) => [r.deposito, i]));
+  const m = new Map();
+  for (const cod of new Set(linhas('fluxo').map(r => r.deposito).filter(Boolean))) {
+    const nome = nomeCidade(cod), d = DEPS.get(cod) || {};
+    let c = m.get(nome);
+    if (!c) m.set(nome, c = { nome, setor: d.setor || '', cods: new Set(), ordem: Infinity });
+    c.cods.add(cod); c.ordem = Math.min(c.ordem, ordem.has(cod) ? ordem.get(cod) : Infinity);
+  }
+  SETORES_DEP = [...new Set([...m.values()].map(c => c.setor).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  CIDADES = [...m.values()].sort((a, b) => (SETORES_DEP.indexOf(a.setor) - SETORES_DEP.indexOf(b.setor)) || (a.ordem - b.ordem) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+const cidadesDoSetor = s => SETORES_DEP.includes(s) ? CIDADES.filter(c => c.setor === s) : CIDADES;
+function ajustarCidade() { if (F.deposito && !cidadesDoSetor(F.setor).some(c => c.nome === F.deposito)) F.deposito = ''; }
+function escolherFiltro(muda) { Object.assign(F, muda); ajustarCidade(); $('#menu-outros').hidden = true; $('#bt-outros') && $('#bt-outros').setAttribute('aria-expanded', 'false'); sincronizarControles(); aposFiltro(); }
+function botaoSel(classe, ativo, texto, qtd, aoClicar) {
+  const b = document.createElement('button'); b.type = 'button'; if (classe) b.className = classe;
+  b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+  b.append(texto);
+  if (qtd != null) { const q = document.createElement('span'); q.className = 'qtd-mini'; q.textContent = int(qtd); b.appendChild(q); }
+  b.addEventListener('click', aoClicar); return b;
+}
+function renderFiltroRapido() {
+  const tem = !!D && CIDADES.length > 0;
+  $('#filtro-setor').hidden = !tem; $('#linha-depositos').hidden = !tem;
+  if (!tem) return;
+  const porCidade = new Map(), porSetor = new Map();
+  for (const r of linhas('fluxo')) {
+    const n = Number(r.n) || 0;
+    if (passa(r, CAMPOS.fluxo, false, { deposito: true })) { const c = nomeCidade(r.deposito); porCidade.set(c, (porCidade.get(c) || 0) + n); }
+    if (passa(r, CAMPOS.fluxo, false, { deposito: true, setor: true })) porSetor.set(r.setor, (porSetor.get(r.setor) || 0) + n);
+  }
+  const seg = $('#seg-setor'); seg.replaceChildren();
+  seg.appendChild(botaoSel('', !F.setor, 'Todos', null, () => escolherFiltro({ setor: '', deposito: '' })));
+  for (const s of SETORES_DEP) seg.appendChild(botaoSel('', F.setor === s, tituloSetor(s), null, () => escolherFiltro({ setor: s, deposito: '' })));
+  const outroAtivo = !!F.setor && !SETORES_DEP.includes(F.setor);
+  if (OUTROS_SETORES.length) {
+    const b = botaoSel('', outroAtivo, outroAtivo ? tituloSetor(F.setor) : 'Outros', null, ev => { ev.stopPropagation(); const m = $('#menu-outros'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); });
+    b.id = 'bt-outros'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', $('#menu-outros').hidden ? 'false' : 'true');
+    b.insertAdjacentHTML('beforeend', '<svg class="icone" aria-hidden="true"><use href="#i-seta-baixo"/></svg>');
+    seg.appendChild(b);
+  }
+  const grade = $('#grade-outros'); grade.replaceChildren();
+  for (const s of OUTROS_SETORES) grade.appendChild(botaoSel('', F.setor === s, tituloSetor(s), porSetor.get(s) || 0, () => escolherFiltro({ setor: s, deposito: '' })));
+  const pil = $('#pilulas-dep'); pil.replaceChildren();
+  const lista_ = cidadesDoSetor(F.setor);
+  pil.appendChild(botaoSel('pilula', !F.deposito, 'Todos', lista_.reduce((s, c) => s + (porCidade.get(c.nome) || 0), 0), () => escolherFiltro({ deposito: '' })));
+  let ult = null;
+  for (const c of lista_) {
+    if (!F.setor && c.setor && c.setor !== ult) { const g = document.createElement('span'); g.className = 'grupo-dep'; g.textContent = tituloSetor(c.setor); pil.appendChild(g); }
+    ult = c.setor;
+    const b = botaoSel('pilula', F.deposito === c.nome, c.nome, porCidade.get(c.nome) || 0, () => escolherFiltro({ deposito: c.nome }));
+    b.title = `Depósitos ${[...c.cods].sort().map(nomeDep).join(' e ')} · número = movimentações 221/222 com os filtros atuais`;
+    pil.appendChild(b);
+  }
+}
+const MQ_ESTREITO = matchMedia('(max-width: 1439px)');
+function posicionarSetor() {
+  const bloco = $('#filtro-setor');
+  if (MQ_ESTREITO.matches) { if (bloco.parentElement !== $('.linha-int')) $('.linha-int').prepend(bloco); }
+  else if (bloco.parentElement !== $('.topo-int')) $('.topo-int').insertBefore(bloco, $('.topo-acoes'));
+}
+function ligarFiltroRapido() {
+  posicionarSetor();
+  MQ_ESTREITO.addEventListener('change', posicionarSetor);
+  document.addEventListener('click', ev => { const m = $('#menu-outros'); if (!m.hidden && !ev.target.closest('.caixa-setor')) { m.hidden = true; const b = $('#bt-outros'); b && b.setAttribute('aria-expanded', 'false'); } });
+}
 function aposFiltro() {
+  const cc = CIDADES.find(c => c.nome === F.deposito);
+  COD_SEL = cc ? cc.cods : new Set(F.deposito ? [F.deposito] : []);
+  renderFiltroRapido();
   const cont = $('#filtros-ativos'); cont.replaceChildren();
   let n = 0;
   for (const k in F) {
-    if (!F[k]) continue;
+    if (!F[k] || k === 'setor' || k === 'deposito') continue; // setor e depósito já aparecem no topo
     n++;
     const ch = document.createElement('span'); ch.className = 'chip';
     const t = document.createElement('span'); t.className = 'txt';
@@ -2402,7 +2614,7 @@ function iniciarTopo() {
   $('#botao-filtros').addEventListener('click', () => abrirGaveta(!$('#gaveta').classList.contains('aberta')));
   $('#fechar-gaveta').addEventListener('click', () => abrirGaveta(false));
   $('#fechar-gaveta-2').addEventListener('click', () => abrirGaveta(false));
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { abrirNav(false); abrirGaveta(false); esconderDica(); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { abrirNav(false); abrirGaveta(false); esconderDica(); const m = $('#menu-outros'); if (m && !m.hidden) { m.hidden = true; const b = $('#bt-outros'); b && (b.setAttribute('aria-expanded', 'false'), b.focus()); } } });
   const bt = $('#botao-tema');
   const marcarTema = () => bt.setAttribute('data-efetivo', temaEfetivo());
   marcarTema();
@@ -2743,7 +2955,7 @@ const EXCEL = [
   ['Projetos_risco', 'projetos', null],
   ['Fila_CJI3', 'fila', [['prioridade', 'Prioridade', 'int'], ['projeto', 'Projeto'], ['responsavel', 'Responsável'], ['setor', 'Setor'], ['processo', 'Processo'], ['score_risco', 'Pontuação (R$)', 'rs'],
     ['depositos', 'Depósitos'], ['ultima_mov', 'Última movimentação', 'data']]],
-  ['Arquivos_lidos', 'arquivos', [['base', 'Base'], ['arquivo', 'Arquivo'], ['linhas', 'Linhas', 'int'], ['aviso', 'Aviso']]],
+  ['Arquivos_lidos', 'arquivos', [['base', 'Base'], ['arquivo', 'Arquivo'], ['linhas', 'Linhas', 'int'], ['uso', 'Uso na análise'], ['aviso', 'Aviso']]],
   ['Regras', 'regras', [['Regra', 'Regra'], ['Descrição', 'Descrição']]],
 ];
 function colunasProjetos() {
