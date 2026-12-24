@@ -354,6 +354,58 @@ tbody tr:hover { background: var(--superficie-2); }
 .grafico .item.apagado .valor-txt { opacity: .55; }
 .grafico .celula.fora { opacity: .38; }
 .grafico .celula.sel { stroke: var(--tinta); stroke-width: 2.5; }
+/* ---------- assistente do painel ---------- */
+.chat-botao { position: fixed; right: 22px; bottom: 22px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--marca-azul); color: #fff; box-shadow: 0 6px 20px rgba(8, 18, 40, .28); cursor: pointer; z-index: 28; display: grid; place-items: center; }
+.chat-botao:hover { background: var(--marca-marinho); }
+.chat-botao:focus-visible { outline: 3px solid var(--marca-vermelho); outline-offset: 3px; }
+.chat-botao .icone { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chat-botao.ativo { background: var(--marca-marinho); }
+.chat-caixa { position: fixed; right: 22px; bottom: 90px; width: min(420px, calc(100vw - 24px)); height: min(600px, calc(100vh - 130px)); background: var(--superficie); border: 1px solid var(--linha-forte); border-radius: 14px; box-shadow: 0 14px 40px rgba(8, 18, 40, .3); z-index: 28; display: flex; flex-direction: column; overflow: hidden; }
+.chat-caixa[hidden] { display: none; }
+.chat-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px 11px 16px; background: var(--marca-marinho); color: #fff; font-family: var(--fonte-titulo); font-size: 15px; border-bottom: 3px solid var(--marca-vermelho); }
+.chat-fechar { border: 0; background: transparent; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; }
+.chat-fechar:hover, .chat-fechar:focus-visible { background: rgba(255, 255, 255, .16); outline: none; }
+.chat-msgs { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--fundo); }
+.chat-msg { max-width: 94%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.chat-msg.eu { align-self: flex-end; background: var(--marca-azul); color: #fff; border-bottom-right-radius: 4px; }
+.chat-msg.bot { align-self: flex-start; background: var(--superficie); color: var(--tinta); border: 1px solid var(--linha); border-bottom-left-radius: 4px; }
+.chat-msg p { margin: 0; }
+.chat-msg.bot > * + *, .chat-msg.eu > * + * { margin-top: 8px; }
+.chat-msg .chat-passos li > p { margin: 0; }
+.chat-msg b { color: inherit; }
+.chat-sub { color: var(--tinta-3); font-size: 12.5px; }
+.chat-passos { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.chat-passos li::marker { color: var(--tinta-3); font-weight: 600; }
+.chat-tabela-caixa { overflow-x: auto; border: 1px solid var(--linha); border-radius: 8px; }
+.chat-tabela { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.chat-tabela th, .chat-tabela td { padding: 5px 8px; border-bottom: 1px solid var(--linha); text-align: left; }
+.chat-tabela tr:last-child > * { border-bottom: 0; }
+.chat-tabela thead th { position: static; cursor: default; background: var(--superficie-2); color: var(--tinta-2); font-weight: 600; }
+.chat-tabela tbody th { position: static; cursor: default; background: none; font-weight: 400; color: var(--tinta); }
+.chat-tabela td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat-tabela thead th:not(:first-child) { text-align: right; }
+.chat-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-acao { border: 1px solid var(--acento); background: var(--acento-suave); color: var(--acento); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.chat-acao:hover, .chat-acao:focus-visible { background: var(--marca-azul); border-color: var(--marca-azul); color: #fff; outline: none; }
+.chat-sugest { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; border-top: 1px solid var(--linha); background: var(--superficie); scrollbar-width: thin; }
+.chat-sugest[hidden] { display: none; }
+.chat-chip { flex: 0 0 auto; border: 1px solid var(--linha-forte); background: var(--superficie-2); color: var(--tinta-2); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.chat-chip:hover, .chat-chip:focus-visible { border-color: var(--acento); color: var(--acento); outline: none; }
+.chat-rodape { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linha); background: var(--superficie); }
+.chat-entrada { flex: 1; min-width: 0; border: 1px solid var(--linha-forte); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 14px; background: var(--superficie); color: var(--tinta); }
+.chat-entrada::placeholder { color: var(--tinta-3); }
+.chat-entrada:focus { outline: 2px solid var(--acento); outline-offset: 0; border-color: var(--acento); }
+.chat-enviar { border: 0; background: var(--marca-azul); color: #fff; border-radius: 8px; padding: 0 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.chat-enviar:hover { background: var(--marca-marinho); }
+.chat-pensando { color: var(--tinta-3); }
+.chat-pensando span { animation: chat-pisca 1.2s infinite; }
+.chat-pensando span:nth-child(2) { animation-delay: .2s; } .chat-pensando span:nth-child(3) { animation-delay: .4s; }
+@keyframes chat-pisca { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chat-pensando span { animation: none; } }
+@media (max-width: 600px) {
+  .chat-caixa { right: 8px; left: 8px; width: auto; bottom: 78px; height: calc(100vh - 96px); height: calc(100dvh - 96px); }
+  .chat-botao { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+}
 .banda .botao { background: #fff; color: var(--marca-marinho); border-color: #fff; }
 .banda .botao:hover { background: #e8f0fb; }
 a.botao { text-decoration: none; color: inherit; }
@@ -374,7 +426,7 @@ a.botao[hidden] { display: none; }
 .lista-avisos li { padding-left: 14px; text-indent: -14px; overflow-wrap: anywhere; }
 .lista-avisos li::before { content: '·'; display: inline-block; width: 14px; text-indent: 0; font-weight: 700; }
 @media (max-width: 760px) { .etapas li { grid-template-columns: 1fr; } }
-@media print { .topo { position: static; } .gaveta, .botao-menu, .topo-acoes, .alternar { display: none !important; } .linha-bi { break-inside: avoid; } }
+@media print { .topo { position: static; } .gaveta, .botao-menu, .topo-acoes, .alternar, .chat-botao, .chat-caixa { display: none !important; } .linha-bi { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -3805,11 +3857,1128 @@ async function baixarExcel() {
   }
 }
 
+/* ===================================== assistente do painel ===================================== */
+// Sem IA: entende a pergunta pelo texto (formal ou informal, com erro de digitação), acha projeto, cenário, depósito,
+// matrícula, material e período nos dados do painel e responde com os mesmos números do painel, o porquê e como resolver.
+const ASSIST = (() => {
+  /* ---------- texto ---------- */
+  const sem = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ABREV = [
+    [/\bpq\b|\bpor q\b|\bporq\b|\bpqe\b|\bpork\b/g, 'por que'], [/\bvc\b|\bvcs\b|\bvoce\b/g, 'voce'], [/\btbm\b|\btb\b/g, 'tambem'],
+    [/\boq\b|\bo q\b/g, 'o que'], [/\bq\b/g, 'que'], [/\bta\b|\btah\b|\bt[aá]\b/g, 'esta'], [/\bpra\b|\bpro\b|\bp\/\s?/g, 'para '],
+    [/\bdps\b/g, 'depois'], [/\bqnd\b|\bqdo\b|\bqd\b/g, 'quando'], [/\bmto\b|\bmt\b/g, 'muito'], [/\bcji\s*-?\s*3\b/g, 'cji3'],
+    [/\bmb\s*-?\s*51\b/g, 'mb51'], [/\bneo\b/g, 'neoenergia'], [/\bdep\b|\bdeps\b/g, 'deposito'], [/\bproj\b|\bprj\b/g, 'projeto'],
+    [/\bqtd\b|\bqtde\b/g, 'quantidade'], [/\bqto\b|\bqnto\b/g, 'quanto'], [/\bqts\b|\bqntos\b/g, 'quantos'], [/\bvlw\b/g, 'valeu'], [/\bobg\b|\bobgd\b|\bobrigad[oa]s?\b/g, 'obrigado'], [/\bblz\b/g, 'beleza'],
+    [/\bcenarios?\b|\bsenarios?\b|\bcenaros?\b|\bcenarius\b/g, m => m.endsWith('s') ? 'cenarios' : 'cenario']];
+  function norm(s) {
+    let t = sem(s).replace(/[“”"'`´]/g, ' ').replace(/[?!;:()\[\]{}<>]/g, ' ').replace(/(?<!\d)[,.]|[,.](?!\d)/g, ' ').replace(/\bn[º°]\s*/g, 'numero ');
+    for (const [re, r] of ABREV) t = t.replace(re, r);
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  // distância de edição com limite (para aceitar erro de digitação)
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const w = [i]; let menor = i;
+      for (let j = 1; j <= b.length; j++) { w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (w[j] < menor) menor = w[j]; }
+      if (menor > max) return max + 1;
+      v = w;
+    }
+    return v[b.length];
+  }
+  // erro aceito: 1 letra em palavras de 6 a 8 letras, 2 nas maiores; a primeira letra tem que ser a mesma
+  const tol = w => w.length >= 9 ? 2 : w.length >= 6 ? 1 : 0;
+  const parecida = (t, w) => t === w || (tol(w) > 0 && t[0] === w[0] && lev(t, w, tol(w)) <= tol(w));
+  // a frase está na pergunta? Aceita erro de digitação e uma palavra a mais entre as palavras da frase.
+  function tem(q, frase) {
+    if ((' ' + q.txt + ' ').includes(' ' + frase + ' ') || (frase.length > 5 && (' ' + q.txt).includes(' ' + frase))) return true;
+    const ws = frase.split(' ');
+    if (ws.every(w => !tol(w))) return false;
+    const tk = q.toks;
+    for (let s = 0; s < tk.length; s++) {
+      if (!parecida(tk[s], ws[0])) continue;
+      let i = s + 1, ok = true;
+      for (let k = 1; k < ws.length; k++) {
+        const fim = Math.min(tk.length, i + 2);
+        let achou = -1;
+        for (let j = i; j < fim; j++) if (parecida(tk[j], ws[k])) { achou = j; break; }
+        if (achou < 0) { ok = false; break; }
+        i = achou + 1;
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+  const algum = (q, frases) => frases.some(f => tem(q, f));
+  const numDe = s => (String(s ?? '').match(/\d{7}/) || [])[0] || '';
+  const fmtQ = v => { const a = Math.abs(v); return a >= 100 ? nf0.format(v) : nf1.format(v); };
+  const dataBR_ = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4) : '';
+  const perTxt = p => !p ? '' : p.length === 4 ? p : rotMesAno(p);
+  const plural = (n, um, varios) => `${int(n)} ${Math.abs(n) === 1 ? um : varios}`;
+  const juntarE = arr => { arr = arr.filter(Boolean); return arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1]; };
+  const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+  const pend = r => String(r.status || '').startsWith('Pendente');
+  const descM = r => String(r.desc_material || '').replace(/\s+/g, ' ').trim();
+
+  /* ---------- índices dos dados (refeitos quando os dados mudam) ---------- */
+  let idxDe = null, IDX = null, rankDe = null, RANK = null;
+  function indices() {
+    if (IDX && idxDe === D) return IDX;
+    idxDe = D;
+    const proj = new Map();
+    const addP = nome => { const n = numDe(nome); if (n && !proj.has(n)) proj.set(n, String(nome).replace(/-SUPR$/i, '')); };
+    for (const r of linhas('projetos')) addP(r.projeto);
+    for (const r of linhas('casos')) addP(r.projeto);
+    for (const [n, nome] of NOME_PROJ) if (!proj.has(n)) proj.set(n, nome);
+    for (const r of linhas('fluxo')) if (r.num && !proj.has(r.num)) proj.set(r.num, r.num);
+    const mat = new Map();
+    for (const t of ['casos', 'padrao', 'deposito', 'suspeitas', 'transf', 'reclass'])
+      for (const r of linhas(t)) { const m = String(r.material ?? '').replace(/^0+/, ''); if (m && !mat.has(m)) mat.set(m, String(r.desc_material || '').replace(/\s+/g, ' ').trim()); }
+    const usu = new Map();
+    const addU = (u, nome, emp) => {
+      u = String(u || '').trim().toUpperCase(); if (!u) return;
+      const o = usu.get(u) || { nome: '', empresa: '' };
+      if (nome && !o.nome) o.nome = nome; if (emp && !o.empresa) o.empresa = emp;
+      usu.set(u, o);
+    };
+    for (const r of linhas('suspeitas')) addU(r.usuario, r.nome, r.empresa);
+    for (const r of linhas('multi')) addU(r.usuario, r.nome, r.empresa);
+    for (const r of linhas('mat_novas')) addU(r.usuario, '', r.empresa_sugerida);
+    for (const r of linhas('transf')) addU(r.usuario);
+    for (const r of linhas('deposito')) for (const u of lista(r.usuarios)) addU(u);
+    for (const r of linhas('casos')) { for (const u of lista(r.usuarios_terceiros)) addU(u); for (const u of lista(r.usuarios_nos)) addU(u); }
+    const nomes = [];
+    for (const [u, o] of usu) if (o.nome) { const tk = sem(o.nome).split(/[\s-]+/).filter(w => w.length > 2); if (tk.length >= 2) nomes.push([tk, u]); }
+    const resps = new Set();
+    for (const t of ['projetos', 'casos']) for (const r of linhas(t)) { const v = String(r.responsavel || '').trim(); if (v && v !== '-' && v.length >= 3) resps.add(v); }
+    IDX = { proj, mat, usu, nomes, resps: [...resps].sort((a, b) => b.length - a.length) };
+    return IDX;
+  }
+  // posição de cada projeto na lista "para tratar primeiro" (todos os dados, sem filtros)
+  function ranking() {
+    if (RANK && rankDe === D) return RANK;
+    rankDe = D;
+    const p = pontuacaoProjetos(linhas('casos'), linhas('deposito').filter(pend), linhas('padrao').filter(pend), '');
+    RANK = { lista: p, pos: new Map(p.map((o, i) => [numDe(o.projeto), i + 1])) };
+    return RANK;
+  }
+
+  /* ---------- o que a pergunta cita ---------- */
+  const MESN = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
+  const MESC = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12 };
+  const ultimoMes = () => { const p = D && D.base && D.base.periodo_mb51; const d = p && p[1]; return d ? d.slice(6, 10) + '-' + d.slice(3, 5) : ''; };
+  const mesMenos = (p, n) => { let a = +p.slice(0, 4), m = +p.slice(5, 7) - n; while (m < 1) { m += 12; a--; } return a + '-' + String(m).padStart(2, '0'); };
+  const anoOk = a => +a >= 2019 && +a <= 2035;
+  function entidades(orig, q) {
+    const ix = indices(), e = { projetos: [], projDesconhecidos: [], mats: [], matsDesconhecidos: [], usuarios: [], deps: [], cens: [], periodos: [], empresa: '', resp: '' };
+    const up = sem(orig).toUpperCase();
+    // projeto: A-0397149, C 0397149, 0397149 ou "projeto 397149"
+    const vistos = new Set(), add = n => { if (vistos.has(n)) return; vistos.add(n); (ix.proj.has(n) ? e.projetos : e.projDesconhecidos).push(n); };
+    for (const m of up.matchAll(/\b[AC]\s*-?\s*(\d{7})\b/g)) add(m[1]);
+    for (const m of up.matchAll(/PROJETO\S*\s*(?:N\S*\s*)?(\d{5,7})\b/g)) add(m[1].padStart(7, '0'));
+    const temMaterial = /\bMATERI|\bCODIGO|\bITEM\b/.test(up);
+    for (const m of up.matchAll(/(?<![\d-])(\d{5,8})(?![\d])/g)) {
+      const s = m[1], sem0 = s.replace(/^0+/, ''), p7 = s.padStart(7, '0');
+      if (vistos.has(p7) || e.mats.includes(sem0)) continue;
+      const ehProj = ix.proj.has(p7) && (s.length === 7 || s.length === 6), ehMat = ix.mat.has(sem0);
+      if (ehMat && (temMaterial || !ehProj || (s.length === 6 && !/PROJ/.test(up)))) e.mats.push(sem0);
+      else if (ehProj) add(p7);
+      else if (s.length === 7 && s.startsWith('0')) add(p7);
+      else if (temMaterial) e.matsDesconhecidos.push(sem0);
+    }
+    // matrícula (CLP343351, E774332, CNG508455) ou o nome de quem lançou
+    for (const m of up.matchAll(/\b([A-Z]{1,4}\d{4,8})\b/g)) if (ix.usu.has(m[1]) && !e.usuarios.includes(m[1])) e.usuarios.push(m[1]);
+    if (!e.usuarios.length) for (const [tk, u] of ix.nomes) {
+      for (let i = 0; i + 1 < tk.length; i++) if ((' ' + q.txt + ' ').includes(' ' + tk[i] + ' ' + tk[i + 1] + ' ')) { if (!e.usuarios.includes(u)) e.usuarios.push(u); break; }
+      if (e.usuarios.length > 3) break;
+    }
+    // depósito: código, cidade ou setor
+    for (const m of up.matchAll(/\b(1[67]\d{2})\b/g)) if (DEPS.has(m[1])) e.deps.push({ tipo: 'codigo', cod: m[1], rotulo: nomeDep(m[1]) });
+    for (const c of CIDADES) if (tem(q, sem(c.nome))) e.deps.push({ tipo: 'cidade', chave: c.chave, rotulo: c.nome, setor: c.setor, cods: c.cods });
+    let txtSetor = q.txt.replace(/\bcentro\s+(?:de\s+)?(?:16|17)00\b|\bcentro de custo\b|\bcentro de trabalho\b|\b(?:16|17)00\b/g, ' ');
+    for (const s of [...SETORES_DEP].sort((a, b) => b.length - a.length)) {
+      const n = sem(s); if (!n || CIDADES.some(c => sem(c.nome) === n)) continue;
+      const re = new RegExp('\\b' + n.replace(/\s+/g, '\\s+') + '\\b');
+      if (re.test(txtSetor)) { e.deps.push({ tipo: 'setor', setor: s, rotulo: 'setor ' + tituloSetor(s) }); txtSetor = txtSetor.replace(re, ' '); }
+    }
+    // cenário (letra ou o nome do cartão)
+    for (const m of q.txt.matchAll(/\bcenarios?\s+(d1|d2|d|[abcefi])\b(?:\s*(?:e|,|ou|x|vs)\s*(?:o\s+)?(?:cenario\s+)?(d1|d2|d|[abcef])\b)?/g))
+      for (const x of [m[1], m[2]]) if (x) { const c = x === 'i' ? 'i' : x.toUpperCase(); if (!e.cens.includes(c)) e.cens.push(c); }
+    for (const m of q.txt.matchAll(/\b(d1|d2)\b/g)) if (!e.cens.includes(m[1].toUpperCase())) e.cens.push(m[1].toUpperCase());
+    if (!e.cens.length) {
+      if (algum(q, ['material nosso com outras', 'nosso com outras empresas', 'nosso com outra empresa', 'nosso material com outra', 'material nosso com outra'])) e.cens.push('CE');
+      else if (algum(q, ['material de outra empresa no nosso', 'outra empresa no nosso estoque', 'outras empresas no nosso estoque', 'absorvemos'])) e.cens.push('A');
+      else if (algum(q, ['devolvemos mais', 'devolvemos a mais', 'devolveu mais', 'devolveram mais', 'devolucao a mais', 'devolvido a mais', 'devolvemos mais do que saiu'])) e.cens.push('D');
+      else if (algum(q, ['saldo de outra empresa', 'saldo de terceiro', 'saldo de terceiros'])) e.cens.push('B');
+      else if (algum(q, ['retirou o nosso', 'retirou material nosso', 'outra empresa retirou', 'retirou nosso material', 'retiraram o nosso', 'retirou do nosso', 'retiraram do nosso', 'tirou do nosso', 'tirou o nosso', 'retirada da neoenergia', 'neoenergia retirou'])) e.cens.push('C');
+      else if (algum(q, ['reclassificacao', 'reclassificou', 'reclassificacoes'])) e.cens.push('F');
+      else if (algum(q, ['ida e volta'])) e.cens.push('i');
+    }
+    if (/\bneoenergia\b/.test(q.txt)) e.empresa = 'Neoenergia';
+    else if (/\bamara\b/.test(q.txt)) e.empresa = 'AMARA';
+    // responsável pelo projeto (DINAMO, ENERGY, VENCER...); Neoenergia e AMARA só quando a pergunta fala de projetos
+    for (const rp of ix.resps) {
+      const n = sem(rp); if (!new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\b').test(q.txt)) continue;
+      if (rp === 'CENEGED' && !/\bprojetos? (da|de) ceneged\b|\bresponsavel ceneged\b/.test(q.txt)) continue;
+      if ((rp === 'NEOENERGIA' || rp === 'AMARA') && !/\bprojetos?\b(?:\s+\S+){0,3}\s+(?:da|de|do)\s+(?:neoenergia|amara)\b|\bprojetos? proprios?\b|\bresponsavel (?:e )?(?:a )?(?:neoenergia|amara)\b/.test(q.txt)) continue;
+      e.resp = rp; if (rp === 'NEOENERGIA' || rp === 'AMARA') e.empresa = ''; break;
+    }
+    // período: ano, mês/ano, nome do mês e "este mês", "ano passado"
+    const ult = ultimoMes(), anoU = ult.slice(0, 4);
+    const addPer = (tipo, v) => { if (v && !e.periodos.some(p => p.v === v)) e.periodos.push({ tipo, v }); };
+    for (const m of q.txt.matchAll(/(?<![\d,.])(\d{1,2})\s*[\/-]\s*(20\d{2}|\d{2})\b/g)) { const mm = +m[1], aa = m[2].length === 2 ? '20' + m[2] : m[2]; if (mm >= 1 && mm <= 12 && anoOk(aa)) addPer('mes', aa + '-' + String(mm).padStart(2, '0')); }
+    for (const m of q.txt.matchAll(/\b(20\d{2})\s*[\/.-]\s*(\d{1,2})\b/g)) { const mm = +m[2]; if (mm >= 1 && mm <= 12 && anoOk(m[1])) addPer('mes', m[1] + '-' + String(mm).padStart(2, '0')); }
+    for (const m of q.txt.matchAll(/\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b(?:\s*(?:de|\/|-)?\s*(20\d{2}|\d{2})\b)?/g)) {
+      const nm = MESN[m[1]] || MESC[m[1]]; if (!nm) continue;
+      if (!MESN[m[1]] && !m[2]) continue; // "mar", "set", "out" sozinhos não são mês
+      const aa = m[2] ? (m[2].length === 2 ? '20' + m[2] : m[2]) : (!ult ? '' : nm <= +ult.slice(5, 7) ? anoU : String(+anoU - 1));
+      if (aa && anoOk(aa)) addPer('mes', aa + '-' + String(nm).padStart(2, '0'));
+    }
+    const comMes = new Set(e.periodos.map(p => p.v.slice(0, 4)));
+    for (const m of q.txt.matchAll(/(?<![\d\/.-])(20[12]\d)(?![\d\/.-])/g)) if (!comMes.has(m[1]) && anoOk(m[1])) addPer('ano', m[1]);
+    if (ult) {
+      if (/\b(este|esse|neste|nesse) mes\b|\bmes atual\b/.test(q.txt)) addPer('mes', ult);
+      if (/\bmes passado\b|\bultimo mes\b|\bmes anterior\b/.test(q.txt)) addPer('mes', mesMenos(ult, 1));
+      if (/\b(este|esse|neste|nesse) ano\b|\bano atual\b/.test(q.txt)) addPer('ano', anoU);
+      if (/\bano passado\b|\bano anterior\b/.test(q.txt)) addPer('ano', String(+anoU - 1));
+    }
+    e.periodos.sort((a, b) => a.v.localeCompare(b.v));
+    return e;
+  }
+
+  /* ---------- assuntos e jeitos de perguntar ---------- */
+  const TEMAS = [
+    ['taxa', ['taxa de devolucao', 'percentual de devolucao', 'porcentagem de devolucao', 'indice de devolucao', 'quanto voltou', 'quanto devolvemos']],
+    ['deposito', ['deposito fora do projeto', 'fora do projeto', 'deposito errado', 'deposito nao autorizado', 'deposito de outro setor', 'outro deposito do mesmo setor', 'saiu do deposito errado', 'depositos fora', 'deposito autorizado']],
+    ['padrao', ['padrao de entrada', 'poste de fibra', 'postes de fibra', 'postinho', 'centro 1600', 'centro 1700', 'fora da regra', 'poste', 'postes', 'kit clandestino']],
+    ['jogo', ['jogo de escrita', 'transferencia entre projetos', 'transferencias', 'transferencia', 'transferiu', 'entre projetos', 'de um projeto para outro']],
+    ['sucata', ['sucata', 'sucatas', 'alien', 'saque de sucata']],
+    ['terceiros', ['outras empresas no deposito', 'outra empresa no deposito', 'outras empresas no nosso deposito', 'outra empresa no nosso deposito', 'outras empresas nos depositos', 'outras empresas nos nossos depositos',
+      'matricula de outra empresa', 'mexeu no nosso deposito', 'mexeram no nosso deposito', 'mexe no nosso deposito', 'movimentou no nosso deposito', 'movimentaram no nosso deposito', 'movimentou nos nossos depositos',
+      'nos nossos depositos', 'em nossos depositos', 'no nosso deposito', 'entrada e saida zerado', 'zerado', 'zerados', 'entrou e nao saiu', 'saiu e nao voltou',
+      'pagina de outras empresas', 'outras empresas', 'outra empresa', 'empresas terceiras', 'terceiros', 'terceiras']],
+    ['pontuacao', ['pontuacao', 'score', 'tratar primeiro', 'trato primeiro', 'tratar antes', 'prioridade', 'prioridades', 'projetos para tratar', 'por onde comeco', 'por onde comecar', 'mais urgente', 'mais urgentes',
+      'mais criticos', 'mais critico', 'piores projetos', 'maiores projetos', 'projeto mais problematico', 'priorizar', 'priorizo', 'priorizamos', 'prioritario', 'prioritarios', 'aparece menor', 'valor menor', 'nao bate', 'clico no projeto', 'clicar no projeto', 'clico em um projeto', 'clicar em um projeto']],
+    ['cji3', ['atualizar a cji3', 'cji3 desatualizada', 'cji3 incompleta', 'fila de extracao', 'sem cji3', 'baixar a cji3', 'baixar cji3', 'extrair a cji3', 'cji3 nao mostra', 'lancamento novo', 'cji3']],
+    ['cadastro', ['cadastro pendente', 'cadastro', 'matricula nova', 'matriculas novas', 'projeto novo', 'projetos novos', 'sem cadastro', 'nao cadastrado', 'cadastrar']],
+    ['mesproj', ['mes do projeto', 'descricao do projeto', 'descricao projeto']],
+    ['pendencias', ['pendencias por ano', 'pendencias por mes', 'grafico de pendencias', 'grafico das pendencias', 'grafico de distorcao', 'ultima movimentacao']],
+    ['cenarios', ['impacto por cenario', 'grafico de cenario', 'grafico dos cenarios', 'todos os cenarios', 'quais cenarios', 'quais sao os cenarios', 'cenarios', 'movimentacoes suspeitas', 'movimentacao suspeita', 'casos suspeitos']],
+    ['geral', ['painel geral', 'resumo', 'resumao', 'visao geral', 'como estamos', 'situacao geral', 'panorama', 'como esta o painel', 'como estao os numeros', 'quantos projetos', 'total de projetos', 'tudo junto', 'numeros gerais']],
+    ['dados', ['atualizado', 'atualizacao', 'atualizaram', 'atualizou', 'data dos dados', 'de quando sao', 'ate quando', 'periodo da base', 'arquivos com aviso', 'avisos dos arquivos', 'aviso nos arquivos', 'dados de quando', 'versao do motor', 'ultima leitura', 'gerado em', 'foi gerado']],
+    ['fluxo', ['saidas e devolucoes', 'grafico de saidas', 'grafico mensal', 'saidas por mes', 'devolucoes por mes']],
+    ['saidas', ['saidas para projetos', 'saida para projeto', 'saidas para projeto', 'saidas', '221', 'saiu para projeto', 'saiu para os projetos']],
+    ['devolucoes', ['devolvido ao deposito', 'devolucoes', 'devolucao', '222', 'devolvido', 'devolvemos']],
+  ];
+  const RESOLVER = ['como resolver', 'como resolvo', 'como resolve', 'como posso resolver', 'resolver', 'solucao', 'solucionar', 'corrigir', 'corrijo', 'regularizar', 'regularizo', 'acertar', 'arrumar', 'consertar',
+    'o que fazer', 'o que eu faco', 'o que devo fazer', 'o que faco', 'o que podemos fazer', 'o que da para fazer', 'como tratar', 'como trato', 'tratar isso', 'plano de acao', 'acao sugerida', 'proximo passo', 'proximos passos',
+    'como diminuir', 'para diminuir', 'como reduzir', 'para reduzir', 'como zerar', 'para zerar', 'como melhorar', 'para melhorar', 'como eliminar', 'como evitar', 'para evitar', 'como baixar esse'];
+  const PORQUE = ['por que', 'porque', 'motivo', 'causa', 'razao', 'como chegou', 'de onde vem', 'de onde veio', 'como assim', 'como e calculado', 'como calcula', 'como foi calculado',
+    'esta alto', 'esta baixo', 'tao alto', 'tao baixo', 'muito alto', 'aumentou', 'subiu', 'caiu', 'diminuiu', 'explica o valor', 'explica esse numero', 'detalha', 'detalhar', 'detalhe', 'composicao', 'compoe', 'de onde sai', 'como se forma'];
+  const OQUE = ['o que e', 'o que sao', 'o que significa', 'significa', 'significado', 'explica', 'explique', 'explicar', 'me explica', 'como funciona', 'definicao', 'entender', 'o que quer dizer', 'o que seria', 'qual a ideia'];
+  const RANKING = ['quais os maiores', 'quais sao os maiores', 'os maiores', 'maiores', 'maior', 'top', 'ranking', 'piores', 'pior', 'principais', 'quem mais', 'onde mais', 'qual mais', 'quais mais',
+    'mais problema', 'mais problemas', 'mais pendencia', 'mais pendencias', 'mais impacto', 'mais valor', 'concentra', 'lista', 'liste', 'listar'];
+  const COMPARAR = ['comparar', 'compara', 'comparado', 'comparacao', 'versus', 'em relacao', 'diferenca entre', 'evolucao', 'tendencia'];
+  const SAUDA = ['oi', 'ola', 'bom dia', 'boa tarde', 'boa noite', 'e ai', 'eai', 'opa', 'salve', 'fala', 'hey', 'oii', 'prezado', 'prezada', 'tudo bem', 'tudo bom', 'beleza'];
+  const OBRIGADO = ['obrigado', 'valeu', 'agradeco', 'grato', 'grata', 'show', 'otimo', 'perfeito', 'massa', 'top demais', 'ajudou', 'entendi', 'certo', 'blz', 'beleza'];
+  const AJUDA = ['ajuda', 'help', 'o que voce faz', 'o que voce sabe', 'o que posso perguntar', 'o que da para perguntar', 'como funciona voce', 'quem e voce', 'como te uso', 'como usar voce', 'comandos', 'o que voce responde', 'menu'];
+
+  /* ---------- montagem das respostas ---------- */
+  const el = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const B = t => ({ b: t });
+  function P(...partes) {
+    const p = el('p');
+    for (const x of partes.flat(3)) {
+      if (x == null || x === '' || x === false) continue;
+      if (x instanceof Node) p.appendChild(x);
+      else if (typeof x === 'object' && 'b' in x) p.appendChild(el('b', null, String(x.b)));
+      else p.appendChild(document.createTextNode(String(x)));
+    }
+    return p;
+  }
+  const Sub = t => el('p', 'chat-sub', t);
+  function Tabela(cab, lin) {
+    const t = el('table', 'chat-tabela'), th = el('thead'), tr = el('tr');
+    for (const c of cab) tr.appendChild(el('th', null, c));
+    th.appendChild(tr); t.appendChild(th);
+    const tb = el('tbody');
+    for (const l of lin) { const r = el('tr'); l.forEach((c, i) => r.appendChild(el(i ? 'td' : 'th', null, c))); tb.appendChild(r); }
+    t.appendChild(tb);
+    const caixa = el('div', 'chat-tabela-caixa'); caixa.appendChild(t);
+    return caixa;
+  }
+  function Passos(itens) {
+    const ol = el('ol', 'chat-passos');
+    for (const it of itens) { const li = el('li'); li.appendChild(P(it)); ol.appendChild(li); }
+    return ol;
+  }
+  function Acoes(lista_) {
+    const d = el('div', 'chat-acoes');
+    for (const it of lista_) {
+      if (!it) continue;
+      const [rot, fn] = it, b = el('button', 'chat-acao', rot); b.type = 'button';
+      b.addEventListener('click', () => { fn(); if (ui && innerWidth <= 600 && !b.dataset.pergunta) fechar(); });
+      if (it[2]) b.dataset.pergunta = '1';
+      d.appendChild(b);
+    }
+    return d.childElementCount ? d : null;
+  }
+  const resp = (blocos, sug, ctx_) => ({ blocos: blocos.filter(Boolean), sug: sug || [], ctx: ctx_ });
+  const perguntaAcao = (rot, t) => [rot, () => perguntar(t), true];
+
+  /* ---------- ações nos filtros do painel ---------- */
+  const filtrarProjeto = (num, pg) => () => { F.projeto = [num]; sincronizarControles(); aposFiltro(); if (pg) irPara(pg); };
+  const filtrarDep = d => () => {
+    if (d.tipo === 'setor') { F.setor = d.setor; F.deposito = []; }
+    else { const i = infoDep(d.tipo === 'codigo' ? d.cod : [...d.cods][0]); F.setor = i.setor || ''; F.deposito = [i.chave]; }
+    sincronizarControles(); aposFiltro(); irPara('geral');
+  };
+  const abrir = (pg, extra) => () => irPara(pg, extra);
+
+  /* ---------- dados com os filtros do painel e o que a pergunta citou ---------- */
+  const CAMPO_DEP = { casos: 'dep', deposito: 'deposito', padrao: 'deposito', fluxo: 'deposito', transf: 'deposito', suspeitas_casos: 'deposito', suspeitas: 'deposito', sucata: 'deposito', sucata_proj: 'deposito', reclass: 'dep' };
+  const LISTA_DEP = { fila: 'depositos', cji3_atualizar: 'depositos' };
+  function noDep(v, d) {
+    if (!d) return true;
+    if (d.tipo === 'codigo') return String(v) === d.cod;
+    const i = infoDep(v);
+    return d.tipo === 'cidade' ? i.chave === d.chave : i.setor === d.setor;
+  }
+  function dados(nome, esc) {
+    let rows = filtrar(nome);
+    if (!esc || !rows.length) return rows;
+    if (esc.dep) {
+      const k = CAMPO_DEP[nome], kl = LISTA_DEP[nome];
+      if (k) rows = rows.filter(r => noDep(r[k], esc.dep)); else if (kl) rows = rows.filter(r => lista(r[kl]).some(v => noDep(v, esc.dep)));
+    }
+    if (esc.per && rows.length && 'periodo' in rows[0]) rows = rows.filter(r => String(r.periodo || '').startsWith(esc.per.v));
+    if (esc.resp && rows.length && ('responsavel' in rows[0] || 'responsavel_d' in rows[0])) rows = rows.filter(r => (r.responsavel || r.responsavel_d) === esc.resp);
+    return rows;
+  }
+  const descEsc = esc => [esc && esc.resp ? 'nos projetos da ' + esc.resp : '', esc && esc.dep ? (esc.dep.tipo === 'setor' ? 'no ' + esc.dep.rotulo : 'em ' + esc.dep.rotulo) : '', esc && esc.per ? 'em ' + perTxt(esc.per.v) : ''].filter(Boolean).join(' ');
+  function descFiltros() {
+    const p = [];
+    if (F.setor) p.push('setor ' + tituloSetor(F.setor));
+    for (const k of F.deposito) p.push(k === OUTROS ? 'outros depósitos' : (ROTULO_CHAVE.get(k) || k.replace(/^[A-Z]:/, '')));
+    if (F.ano) p.push('ano ' + F.ano);
+    if (F.de || F.ate) p.push(`movimentos de ${F.de ? rotMesAno(F.de) : 'início'} a ${F.ate ? rotMesAno(F.ate) : 'hoje'}`);
+    if (F.projeto.length) p.push(F.projeto.length === 1 ? 'projeto ' + (NOME_PROJ.get(F.projeto[0]) || F.projeto[0]) : F.projeto.length + ' projetos');
+    if (F.processo) p.push('processo ' + F.processo);
+    if (F.ur) p.push(F.ur === 'U' ? 'urbano' : F.ur === 'R' ? 'rural' : 'urbano/rural ' + F.ur);
+    if (F.resp) p.push('responsável ' + F.resp);
+    if (F.mpde || F.mpate) p.push(`mês do projeto de ${F.mpde ? mesNum(F.mpde) : 'início'} a ${F.mpate ? mesNum(F.mpate) : 'fim'}`);
+    return p.length ? `Considerei os filtros ligados no painel: ${juntarE(p)}.` : '';
+  }
+  const notaFiltros = () => { const t = descFiltros(); return t ? Sub(t) : null; };
+  function agrupa(rows, chave, val) {
+    const m = new Map();
+    for (const r of rows) { const k = typeof chave === 'function' ? chave(r) : r[chave]; if (k == null || k === '') continue; const v = typeof val === 'function' ? val(r) : (+r[val] || 0); m.set(k, (m.get(k) || 0) + v); }
+    return [...m].sort((a, b) => b[1] - a[1]);
+  }
+  const regra = nome => { const r = linhas('regras').find(x => sem(x.Regra) === sem(nome)); return r ? r['Descrição'] : ''; };
+  const ROTDEP = v => infoDep(v).rotulo;
+
+  /* ---------- cenários ---------- */
+  const GRUPO = { A: ['A'], B: ['B'], C: ['C'], D: ['D1', 'D2'], D1: ['D1'], D2: ['D2'], E: ['E'], F: ['F'], i: ['i'], CE: ['C', 'E'] };
+  const NOME_G = {
+    A: 'cenário A (material de outra empresa no nosso estoque)', B: 'cenário B (saldo de outra empresa em projeto nosso)', C: 'cenário C (outra empresa retirou material nosso)',
+    D: 'cenário D (devolvemos mais do que saiu)', D1: 'cenário D1 (devolvemos mais do que saiu, projeto com CJI3)', D2: 'cenário D2 (devolvemos mais do que saiu, projeto sem CJI3)',
+    E: 'cenário E (material nosso que não voltou de projeto de outra empresa)', F: 'cenário F (reclassificação da Neoenergia no saldo)', i: 'cenário i (ida e volta, já devolvido)',
+    CE: 'material nosso com outras empresas (cenários C e E)' };
+  const doG = g => g === 'CE' ? 'dos cenários C e E' : 'do ' + CURTO_G[g], oG = g => g === 'CE' ? 'os cenários C e E' : 'o ' + CURTO_G[g];
+  const CURTO_G = { A: 'cenário A', B: 'cenário B', C: 'cenário C', D: 'cenário D', D1: 'cenário D1', D2: 'cenário D2', E: 'cenário E', F: 'cenário F', i: 'cenário i', CE: 'cenários C e E' };
+  const CURTA = { A: 'material de outra empresa que devolvemos para o nosso depósito', B: 'saldo de outra empresa no nosso projeto', C: 'material nosso que outra empresa retirou',
+    D1: 'devolvemos mais do que saiu', D2: 'devolvemos mais do que saiu, sem CJI3', E: 'material nosso que não voltou do projeto de outra empresa', F: 'reclassificação da Neoenergia no saldo' };
+  const SIGNIF = {
+    A: 'Outra empresa colocou material no projeto, e nós devolvemos para o nosso depósito mais do que tínhamos colocado. O excedente entrou no saldo do nosso depósito.',
+    B: 'Outra empresa deixou saldo positivo num projeto da CENEGED, e no jogo de escrita esse saldo abate a nossa baixa.',
+    C: 'Outra empresa retirou do projeto mais do que tinha colocado, e o material era nosso: ele foi parar no estoque dela.',
+    D: 'Devolvemos para o depósito mais do que tínhamos colocado no projeto, e nenhuma entrada de outra empresa explica a diferença. O saldo do depósito aumentou sem origem conhecida.',
+    E: 'É projeto de outra empresa (pelo cadastro) que ficou com saldo nosso: o material saiu do nosso depósito e não voltou.',
+    F: 'Uma reclassificação contábil da Neoenergia mexeu no saldo de material que nós movimentamos. Como o jogo de escrita usa o saldo do projeto, isso pode gerar nova saída ou devolução de material que não existe.',
+    i: 'Projeto de outra empresa em que o material saiu e voltou: não sobra pendência, fica só como registro.' };
+  SIGNIF.D1 = SIGNIF.D + ' No D1 o projeto já tem CJI3, mas ela não mostra a entrada.'; SIGNIF.D2 = SIGNIF.D + ' No D2 o projeto ainda não tem CJI3, então não dá para ver a origem.';
+  SIGNIF.CE = 'São os cenários C e E: material nosso que ficou com outra empresa. No C, outra empresa retirou o nosso material do projeto; no E, o projeto é de outra empresa e o nosso material não voltou ao depósito.';
+  const MULTA = 'falta contábil no inventário, e a falta é multada (o valor do material com 5% ou 10% a mais)';
+  const IMPACTO = {
+    A: `Se esse material não entrou fisicamente, o depósito fica com ${MULTA}.`, D: `Se o material não existe fisicamente, o depósito fica com ${MULTA}.`,
+    B: 'Com a baixa abatida, o estoque virtual deixa de bater com o que foi aplicado, e a diferença aparece no inventário.',
+    C: 'É material nosso fora do nosso controle: se não voltar, a falta fica com a CENEGED.', E: 'É material nosso fora do nosso controle: se não voltar, a falta fica com a CENEGED.',
+    F: 'Uma saída ou devolução de material que não existe vira falta ou sobra no inventário.' };
+  IMPACTO.D1 = IMPACTO.D; IMPACTO.D2 = IMPACTO.D; IMPACTO.CE = IMPACTO.C;
+  const ACAO = {
+    A: 'Confirme se o material entrou fisicamente no depósito; se não entrou, estorne a 222 e mostre à Neoenergia a origem.',
+    B: 'No jogo de escrita, separe o saldo de terceiros: ele não pode abater a nossa baixa.',
+    C: 'Peça à empresa que retirou a devolução do material e regularize o saldo.',
+    D1: 'Reveja a CJI3 e a MB51 completas do projeto para achar a entrada que explica a devolução; se ela não existir, estorne a 222.',
+    D2: 'Baixe a CJI3 do projeto (ele ainda não tem) e reveja a MB51 completa para achar a entrada que explica a devolução.',
+    E: 'Solicite a 222 do saldo para o nosso depósito, na mesma quantidade que saiu.',
+    F: 'Mostre à Neoenergia a reclassificação, porque ela muda o saldo usado no jogo de escrita.' };
+  const doGrupo = (rows, g) => rows.filter(r => GRUPO[g].includes(codCen(r.cenario)));
+  const regraCen = g => g === 'CE' ? [regra('Cenário C'), regra('Cenário E')].filter(Boolean).join(' ') : g.startsWith('D') ? regra('Cenário D1/D2') : regra('Cenário ' + g);
+  function acoesCen(g, rows) {
+    const gs = GRUPO[g].filter(c => ACAO[c] && (!rows || rows.some(r => codCen(r.cenario) === c)));
+    if (gs.length <= 1) return gs.length ? ACAO[gs[0]] : '';
+    return gs.map(c => `No ${c}: ${ACAO[c].charAt(0).toLowerCase() + ACAO[c].slice(1)}`).join(' ');
+  }
+  const cenCasos = (g, rows) => g === 'CE' ? (soma(doGrupo(rows, 'C'), 'valor_impacto') >= soma(doGrupo(rows, 'E'), 'valor_impacto') ? 'C' : 'E') : g.startsWith('D') ? 'D' : g;
+
+  function respCenario(g, q, e, esc, modo) {
+    const cs = dados('casos', esc), rows = doGrupo(cs, g), onde = descEsc(esc), b = [];
+    if (modo === 'oque' || !rows.length) b.push(P(B(cap(NOME_G[g]) + ': '), SIGNIF[g], ' ', IMPACTO[g] || ''));
+    if (!rows.length) {
+      b.push(P(`Não há casos ${doG(g)}${onde ? ' ' + onde : ''} com os filtros de agora.`));
+      return resp(b.concat(notaFiltros()), ['Quais projetos tratar primeiro?', 'Quais são os cenários?'], { tipo: 'cenario', g });
+    }
+    if (g === 'i') {
+      b.push(P(`São ${plural(unicos(rows, 'projeto'), 'projeto', 'projetos')}${onde ? ' ' + onde : ''} em que o material foi e voltou. Não há o que resolver.`));
+      return resp(b.concat(notaFiltros()), ['Quais projetos tratar primeiro?'], { tipo: 'cenario', g });
+    }
+    const v = soma(rows, 'valor_impacto'), nP = unicos(rows, 'projeto'), totAll = soma(cs.filter(r => codCen(r.cenario) !== 'i'), 'valor_impacto');
+    const porP = agrupa(rows, 'projeto', 'valor_impacto'), porD = agrupa(rows, r => ROTDEP(r.dep), 'valor_impacto');
+    const top3 = porP.slice(0, 3), parte3 = v ? soma(top3, 1) / v : 0;
+    const quem = agrupa(rows.flatMap(r => lista(r.empresas_terceiras).map(x => ({ x, v: +r.valor_impacto || 0 }))), 'x', 'v');
+    const listaTop = top3.length > 1 ? `${juntarE(top3.map(([p, x]) => `${p} (${rs(x)})`))}, que juntos dão ${pct(parte3)} do valor` : `${top3[0][0]} (${rs(top3[0][1])})`;
+    const acoes = Acoes([[`Ver os casos ${doG(g)}`, abrir('casos', { cen: cenCasos(g, rows) })], perguntaAcao(`Abrir o ${top3[0][0]}`, `Me fala do ${top3[0][0]}`)]);
+    const sug = [`Me fala do ${top3[0][0]}`, `Quais projetos têm ${CURTO_G[g]}?`, 'Quais projetos tratar primeiro?'];
+    if (modo === 'resolver') {
+      b.push(P(B(`Como resolver ${oG(g)}: `), acoesCen(g, rows)));
+      b.push(P(`Comece pelos maiores${onde ? ' ' + onde : ''}: ${listaTop}. São ${plural(nP, 'projeto', 'projetos')} ao todo, somando ${rs(v)}.`));
+      if (porD.length > 1 && !(esc && esc.dep)) b.push(P(`Por depósito, ${porD[0][0]} concentra ${pct(porD[0][1] / v)} do valor, então é por onde a conferência física rende mais.`));
+      b.push(acoes, notaFiltros());
+      return resp(b, sug, { tipo: 'cenario', g });
+    }
+    b.push(P(cap(oG(g)), onde ? ' ' + onde : '', g === 'CE' ? ' somam ' : ' soma ', B(rs(v)), ` em ${plural(rows.length, 'linha', 'linhas')} de ${plural(nP, 'projeto', 'projetos')}`,
+      totAll && g !== 'CE' ? `, ${pct(v / totAll)} do impacto de todos os cenários.` : '.'));
+    if (modo !== 'oque') b.push(P(SIGNIF[g], ' ', IMPACTO[g] || ''));
+    b.push(P(top3.length > 1 ? `Os maiores são ${listaTop}. ` : `O maior é o ${listaTop}. `,
+      esc && esc.dep ? '' : porD.length > 1 ? `Por depósito, o que mais pesa é ${porD[0][0]} (${rs(porD[0][1])}). ` : porD.length ? `Está todo em ${porD[0][0]}. ` : '',
+      quem.length && ['A', 'B', 'C', 'E', 'CE'].includes(g) ? `A empresa que mais aparece é ${quem[0][0]}.` : ''));
+    if (modo === 'porque') {
+      const porA = agrupa(rows, r => String(r.periodo || '').slice(0, 4), 'valor_impacto'), porM = agrupa(rows, r => descM(r), 'valor_impacto');
+      b.push(P(porA.length ? `Pela data da última movimentação, ${porA[0][0]} concentra ${rs(porA[0][1])}${porA.length > 1 ? ` (${pct(porA[0][1] / v)})` : ''}. ` : '',
+        porM.length ? `O material que mais pesa é ${porM[0][0]} (${rs(porM[0][1])}, ${pct(porM[0][1] / v)}).` : ''));
+      const bs = D.base || {};
+      if (g === 'D2' || g === 'D') b.push(P(B('Por que pesa tanto: '), `a CJI3 cobre só ${pct(bs.cobertura)} dos projetos (${int(bs.proj_cji3)} de ${int(bs.proj_mb51)}). Sem ela, a entrada de outra empresa que explicaria a devolução não aparece, e o caso fica no D2 em vez de ir para o A. Baixar a CJI3 dos maiores projetos do D2 é o que mais reduz esse número.`));
+      if (g === 'D1') b.push(P(B('Por que acontece: '), 'o projeto já tem CJI3, mas ela não mostra a entrada que explicaria a devolução. Pode ser extração cortada, período curto ou lançamento em outro elemento PEP.'));
+      const rg = g === 'C' || g === 'CE' ? regra('Cenário C') : g.startsWith('D') ? regra('Cenário D1/D2') : '';
+      b.push(P(B('Como o painel calcula: '), rg ? rg + ' ' : '', 'O valor é a quantidade vezes o preço do material: o do documento na CJI3 ou, se ele não estiver lá, o preço médio do material.'));
+    }
+    if ((g === 'C' || g === 'CE') && /\bneoenergia\b/.test(q.txt)) b.push(P(B('Retirada da Neoenergia: '), regra('Retirada da Neoenergia')));
+    b.push(P(B('Como resolver: '), acoesCen(g, rows), ' Comece pelos projetos de maior valor.'));
+    b.push(acoes, notaFiltros());
+    return resp(b, sug, { tipo: 'cenario', g });
+  }
+  function respVariosCen(gs, q, e, esc) {
+    const cs = dados('casos', esc), b = [];
+    for (const g of gs.slice(0, 3)) {
+      const rows = doGrupo(cs, g);
+      b.push(P(B(cap(NOME_G[g]) + ': '), SIGNIF[g], rows.length ? ` Hoje soma ${rs(soma(rows, 'valor_impacto'))} em ${plural(unicos(rows, 'projeto'), 'projeto', 'projetos')}.` : ' Não há casos com os filtros de agora.'));
+    }
+    if (gs.includes('D1') && gs.includes('D2')) b.push(P('A diferença é só a CJI3: no D1 dá para procurar a entrada na CJI3 do projeto; no D2 é preciso baixar a CJI3 primeiro.'));
+    b.push(P(B('Como resolver: '), gs.slice(0, 3).map(g => `No ${g}: ${acoesCen(g).charAt(0).toLowerCase() + acoesCen(g).slice(1)}`).join(' ')));
+    b.push(notaFiltros());
+    return resp(b, gs.slice(0, 2).map(g => `Quais projetos têm ${CURTO_G[g]}?`), { tipo: 'cenario', g: gs[0] });
+  }
+
+  /* ---------- projeto ---------- */
+  const motivoTxt = m => { m = String(m || ''); const i = m.indexOf(': '); return i > 0 ? `${m.slice(0, i).toLowerCase()} a conferir (${m.slice(i + 2)})` : m.charAt(0).toLowerCase() + m.slice(1); };
+  const de_ = s => s.replace(/^o /, 'do ').replace(/^os /, 'dos ');
+  function respProjeto(num, q, e, modo) {
+    const ix = indices(), nome = ix.proj.get(num) || num;
+    const pr = linhas('projetos').find(r => numDe(r.projeto) === num) || {};
+    const cs = linhas('casos').filter(r => numDe(r.projeto) === num), csP = cs.filter(r => codCen(r.cenario) !== 'i');
+    const dp = linhas('deposito').filter(r => numDe(r.projeto) === num), dpP = dp.filter(pend);
+    const pa = linhas('padrao').filter(r => numDe(r.projeto) === num), paP = pa.filter(pend);
+    const fl = linhas('fluxo').filter(r => r.num === num);
+    const tr = linhas('transf').filter(r => r.num_o === num || r.num_d === num);
+    const su = linhas('suspeitas').filter(r => numDe(r.projeto) === num);
+    const rc = linhas('reclass').filter(r => numDe(r.projeto) === num);
+    const atu = linhas('cji3_atualizar').find(r => numDe(r.projeto) === num);
+    const cadP = linhas('cad_proj_pend').find(r => numDe(r.projeto) === num);
+    const novo = linhas('proj_novos').find(r => r.num === num);
+    const pont = pontuacaoProjetos(cs, dpP, paP, '')[0];
+    const pos = ranking().pos.get(num);
+    const resp_ = pr.responsavel || (cs[0] && cs[0].responsavel) || (dp[0] && dp[0].responsavel) || '';
+    const setor = pr.setor || (cs[0] && cs[0].setor) || '', proc = pr.processo || (cs[0] && cs[0].processo) || '';
+    const mp = MES_PROJ.get(num);
+    const porC = agrupa(csP, r => codCen(r.cenario), 'valor_impacto');
+    const mats = c => agrupa(csP.filter(r => codCen(r.cenario) === c), r => descM(r), r => Math.abs(+r.q_impacto || 0)).slice(0, 3).map(([d, qt]) => `${d} (${fmtQ(qt)})`);
+    const depsC = c => [...new Set(csP.filter(r => codCen(r.cenario) === c).map(r => ROTDEP(r.dep)))];
+    const empsC = c => [...new Set(csP.filter(r => codCen(r.cenario) === c).flatMap(r => lista(r.empresas_terceiras)))];
+    const motivosPad = juntarE([...new Set(paP.map(r => r.motivo))].map(m => m.charAt(0).toLowerCase() + m.slice(1)));
+    const matsPad = agrupa(paP, r => descM(r), r => Math.abs(+r.saldo || 0)).slice(0, 2).map(([d, qt]) => `${d} (${fmtQ(qt)})`);
+    const depsAut = pr.depositos ? juntarE(lista(pr.depositos).map(ROTDEP)) : '';
+    // como resolver
+    const pv = [], add = (v, it) => pv.push({ v, it });
+    for (const [c, vc] of porC) {
+      const push_ = it => add(vc, it);
+      const ms = juntarE(mats(c)), ds = juntarE(depsC(c)), es = juntarE(empsC(c));
+      if (c === 'E') push_([B('Cenário E: '), `solicite a 222 do saldo para o nosso depósito (${ds}): ${ms}.`]);
+      else if (c === 'A') push_([B('Cenário A: '), `confirme se o material entrou fisicamente em ${ds}${es ? ` (veio de ${es})` : ''}; se não entrou, estorne a 222 e mostre à Neoenergia a origem. Material: ${ms}.`]);
+      else if (c === 'C') push_([B('Cenário C: '), `peça ${es ? 'à ' + es : 'à empresa que retirou'} a devolução de ${ms} e regularize o saldo.`]);
+      else if (c === 'B') push_([B('Cenário B: '), `no jogo de escrita, separe o saldo de ${es || 'terceiros'}: ele não pode abater a nossa baixa.`]);
+      else if (c === 'D1') push_([B('Cenário D1: '), `reveja a CJI3 e a MB51 completas do projeto para achar a entrada que explica a devolução em ${ds} (${ms}); se não existir, estorne a 222.`]);
+      else if (c === 'D2') push_([B('Cenário D2: '), `baixe a CJI3 do projeto (ele ainda não tem) e reveja a MB51 completa para achar a entrada que explica a devolução em ${ds} (${ms}).`]);
+      else if (c === 'F') push_([B('Cenário F: '), 'mostre à Neoenergia a reclassificação, porque ela muda o saldo usado no jogo de escrita.']);
+    }
+    if (paP.length && (!pont || pont.vPad >= 0.5)) add(pont ? pont.vPad : soma(paP, 'valor_saldo'), [B('Padrão de entrada: '), `devolva ou estorne a saída fora da regra (${motivosPad}).`]);
+    if (dpP.length && (!pont || pont.vDep >= 0.5)) {
+      const saiu = dpP.filter(r => /saiu deste/.test(r.status)), voltou = dpP.filter(r => /voltou para este/.test(r.status));
+      add(pont ? pont.vDep : soma(dpP, 'valor_abs'), [B('Depósito fora do projeto: '), `confira o DEPOSITO do projeto no cadastro (${depsAut || 'está vazio'}); se estiver errado, corrija e o caso some.`,
+        saiu.length ? ` Se estiver certo, o material que saiu de ${juntarE([...new Set(saiu.map(r => r.nome_deposito || r.deposito))])} precisa voltar para lá ou ser acertado com o depósito autorizado.` : '',
+        voltou.length ? ` A devolução que foi para ${juntarE([...new Set(voltou.map(r => r.nome_deposito || r.deposito))])} sem ter saído de lá tem que ir para o depósito de onde o material saiu.` : '']);
+    }
+    pv.sort((x, y) => y.v - x.v);
+    const passos = pv.map(x => x.it);
+    if (atu) passos.unshift([B('CJI3: '), 'baixe de novo a CJI3 do projeto antes de tratar. Com ela atualizada, os cenários podem mudar.']);
+    if (cadP || novo) passos.push([B('Cadastro: '), 'complete a linha do projeto no Cadastros_MB51_CJI3 e leia a pasta de novo.']);
+    const acoes = Acoes([['Ver os casos deste projeto', filtrarProjeto(num, 'casos')], ['Filtrar o painel por este projeto', filtrarProjeto(num, 'geral')]]);
+    const sug = [];
+    if (passos.length && modo !== 'resolver') sug.push(`Como resolver o ${nome}?`);
+    if (porC.length) sug.push(`O que é o cenário ${porC[0][0]}?`);
+    sug.push('Quais projetos tratar primeiro?');
+    const ctx_ = { tipo: 'projeto', num };
+    const b = [];
+    if (modo === 'resolver') {
+      if (!passos.length) return resp([P(`O projeto ${nome} não tem pendência para resolver: nenhum cenário, padrão de entrada ou depósito fora do projeto em aberto.`)], sug, ctx_);
+      b.push(P(`Para o ${nome}${pont ? `, que soma ${rs(pont.v)} em pendências` : ''}, eu faria nesta ordem:`), Passos(passos), acoes);
+      return resp(b, sug, ctx_);
+    }
+    // quem é e o que movimentou
+    const ident = [resp_ ? `é da ${resp_}` : 'não está no cadastro',
+      [setor && setor !== resp_ ? 'setor ' + tituloSetor(setor) : '', proc ? 'processo ' + proc : ''].filter(Boolean).join(', '), mp ? 'mês do projeto ' + mesNum(mp) : ''].filter(Boolean);
+    const v221 = soma(fl.filter(r => r.tmv === '221'), 'v'), v222 = soma(fl.filter(r => r.tmv === '222'), 'v');
+    const pers = fl.map(r => r.periodo).filter(Boolean).sort();
+    b.push(P('O projeto ', B(nome), ' ', ident[0], ident.length > 1 ? ` (${ident.slice(1).join(', ')})` : '', '. ',
+      fl.length ? `Na MB51 ele teve ${rs(v221)} de saídas (221) e ${v222 >= 0.5 ? rs(v222) + ' de devoluções (222)' : 'nenhuma devolução (222)'}, ${pers[0] === pers[pers.length - 1] ? 'em ' + rotMesAno(pers[0]) : `de ${rotMesAno(pers[0])} a ${rotMesAno(pers[pers.length - 1])}`}.` : 'Ele não tem saída nem devolução (221/222) nos nossos depósitos.'));
+    // de onde vem a pendência, do maior para o menor
+    let maior = null;
+    if (pont && pont.v >= 0.5) {
+      const comp = [];
+      if (pont.vCen >= 0.5) { const [c0, v0] = porC[0]; comp.push({ k: 'cen', v: pont.vCen, c0, txt: (porC.length > 1 ? `os cenários (${rs(pont.vCen)}), puxados pelo ${c0} (${rs(v0)}), ${CURTA[c0]}` : `o cenário ${c0} (${rs(pont.vCen)}), ${CURTA[c0]}`) + `: ${juntarE(mats(c0))}` + (depsC(c0).length ? `, em ${juntarE(depsC(c0))}` : '') }); }
+      if (pont.vPad >= 0.5) comp.push({ k: 'pad', v: pont.vPad, txt: `o padrão de entrada fora da regra (${rs(pont.vPad)}): ${motivosPad}${matsPad.length ? ', ' + juntarE(matsPad) : ''}` });
+      if (pont.vDep >= 0.5) comp.push({ k: 'dep', v: pont.vDep, txt: `o depósito fora do projeto (${rs(pont.vDep)})` });
+      comp.sort((x, y) => y.v - x.v); maior = comp[0];
+      const repet = [pont.padTot >= 0.5 && pont.vPad < 0.5 ? 'o padrão de entrada' : '', pont.depTot >= 0.5 && pont.vDep < 0.5 ? 'o depósito fora do projeto' : ''].filter(Boolean);
+      b.push(P('Hoje ele soma ', B(rs(pont.v)), ' em pendências', pos ? ` e está em ${int(pos)}º na lista para tratar primeiro (sem filtros)` : '', '. ',
+        comp.length === 1 ? `Tudo vem ${de_(comp[0].txt)}.` : `A maior parte vem ${de_(comp[0].txt)}. Depois ${comp.length > 2 ? 'vêm' : 'vem'} ${juntarE(comp.slice(1).map(x => x.txt))}.`,
+        porC.length > 1 && maior.k === 'cen' ? ` Os outros cenários: ${juntarE(porC.slice(1).map(([c, x]) => `${c} (${rs(x)})`))}.` : '',
+        repet.length ? ` ${cap(juntarE(repet))} ${repet.length > 1 ? 'apontam' : 'aponta'} material já contado, por isso não ${repet.length > 1 ? 'somam' : 'soma'} de novo.` : ''));
+    } else b.push(P('Ele não tem pendência: nenhum cenário, padrão de entrada ou depósito fora do projeto em aberto.'));
+    if (modo === 'porque' && maior) {
+      if (maior.k === 'cen') b.push(P(B(`Por que é cenário ${maior.c0}: `), SIGNIF[maior.c0], ' ', IMPACTO[maior.c0] || ''));
+      else if (maior.k === 'pad') b.push(P(B('Por que é padrão de entrada: '), 'o poste de fibra saiu pelo centro errado para o processo do projeto e não houve devolução nem estorno. ', regra('Padrão de entrada / poste de fibra')));
+      else b.push(P(B('Por que é depósito fora do projeto: '), `o material saiu ou voltou por um depósito que não é o autorizado no cadastro (${depsAut || 'DEPOSITO vazio'}).`));
+    }
+    const extras = [];
+    if (tr.length) extras.push(`aparece em ${plural(tr.length, 'transferência', 'transferências')} do jogo de escrita (${int(tr.filter(r => r.status === 'Sem devolução posterior').length)} sem devolução depois)`);
+    if (su.length) extras.push(`tem ${plural(su.length, 'movimento', 'movimentos')} de outras empresas nos nossos depósitos (${juntarE([...new Set(su.map(r => r.empresa))])})`);
+    if (rc.length) extras.push(`tem ${plural(rc.length, 'reclassificação', 'reclassificações')} da Neoenergia na CJI3`);
+    if (extras.length) b.push(P('Ele também ', juntarE(extras), '.'));
+    if (atu) b.push(P(B('CJI3: '), atu.situacao === 'A CJI3 não mostra' ? `a CJI3 dele não mostra ${plural(atu.nao_linhas, 'lançamento', 'lançamentos')} da MB51 de antes de ${dataBR_(atu.cji3_ate)}.`
+      : `a CJI3 dele vai até ${dataBR_(atu.cji3_ate)} e há ${plural(atu.novo_linhas, 'lançamento novo', 'lançamentos novos')} depois disso${atu.nao_linhas ? `, além de ${plural(atu.nao_linhas, 'lançamento', 'lançamentos')} que ela não mostra` : ''}.`));
+    else if (pr.tem_cji3 === false || (cs.length && cs.every(r => !r.tem_cji3))) b.push(P(B('CJI3: '), 'o projeto ainda não tem CJI3, então a origem das entradas de outras empresas não aparece.'));
+    if (cadP || novo) b.push(P(B('Cadastro: '), cadP ? motivoTxt(cadP.motivo) + '.' : 'o projeto não está no cadastro.'));
+    if (passos.length && modo === 'porque') b.push(P(B('Para resolver: '), pv.length ? pv[0].it : passos[0]));
+    else if (passos.length) b.push(P(B('Como resolver:')), Passos(passos));
+    b.push(acoes);
+    if (descFiltros()) b.push(Sub('Mostrei o projeto inteiro, sem os filtros do painel.'));
+    return resp(b, sug, ctx_);
+  }
+
+  /* ---------- assuntos (cartões, gráficos e páginas) ---------- */
+  function numeros(esc) {
+    const fl = dados('fluxo', esc), s221 = fl.filter(r => r.tmv === '221'), s222 = fl.filter(r => r.tmv === '222');
+    return { fl, s221, s222, v221: soma(s221, 'v'), v222: soma(s222, 'v') };
+  }
+  function respGeral(q, e, esc) {
+    const n = numeros(esc), cs = dados('casos', esc), onde = descEsc(esc), b = [];
+    const somaC = cods => soma(cs.filter(r => cods.includes(codCen(r.cenario))), 'valor_impacto');
+    const dp = dados('deposito', esc).filter(pend), pa = dados('padrao', esc).filter(pend), tr = dados('transf', esc);
+    const ce = somaC(['C', 'E']), a = somaC(['A']), d = somaC(['D1', 'D2']), vdp = soma(dp, 'valor_abs'), vpa = soma(pa, 'valor_saldo');
+    b.push(P(`Resumo${onde ? ' ' + onde : ''}: saíram `, B(rs(n.v221)), ' dos nossos depósitos para os projetos e voltaram ', B(rs(n.v222)), ` (taxa de devolução de ${pct(n.v221 ? n.v222 / n.v221 : NaN)}), em ${plural(new Set(n.fl.map(r => r.num)).size, 'projeto', 'projetos')}.`));
+    b.push(P(`Nas movimentações indevidas, há ${rs(ce)} de material nosso com outras empresas (C e E), ${rs(a)} de material de outra empresa no nosso estoque (A) e ${rs(d)} devolvidos a mais do que saiu (D). O depósito fora do projeto tem ${rs(vdp)} pendentes e o padrão de entrada fora da regra, ${rs(vpa)}. O jogo de escrita soma ${plural(tr.length, 'transferência', 'transferências')} (${rs(soma(tr, 'valor'))}).`));
+    const maior = [['material nosso com outras empresas', ce], ['material de outra empresa no nosso estoque', a], ['devolvemos a mais', d], ['depósito fora do projeto', vdp], ['padrão de entrada', vpa]].sort((x, y) => y[1] - x[1])[0];
+    const p = pontuacaoProjetos(cs, dp, pa, '');
+    b.push(P(maior[1] > 0 ? `O que mais pesa é ${maior[0]} (${rs(maior[1])}). ` : '', p.length ? `Pela pontuação, ${plural(p.length, 'projeto tem', 'projetos têm')} pendência, e o primeiro a tratar é o ${p[0].projeto} (${rs(p[0].v)}).` : ''));
+    b.push(Acoes([['Abrir o Painel geral', abrir('geral')], p.length ? perguntaAcao(`Abrir o ${p[0].projeto}`, `Me fala do ${p[0].projeto}`) : null]), notaFiltros());
+    return resp(b, ['Quais projetos tratar primeiro?', 'Qual depósito tem mais problema?', 'Qual a taxa de devolução?'], { tipo: 'tema', k: 'geral' });
+  }
+  function respTaxa(q, e, esc, modo) {
+    const n = numeros(esc), onde = descEsc(esc);
+    if (!n.v221) return resp([P(`Não há saídas para projetos${onde ? ' ' + onde : ''} com os filtros de agora.`), notaFiltros()]);
+    const tx = n.v222 / n.v221, b = [];
+    b.push(P('A taxa de devolução', onde ? ' ' + onde : '', ' está em ', B(pct(tx)), `: de ${rs(n.v221)} que saíram do depósito para os projetos (221), voltaram ${rs(n.v222)} (222). De cada R$ 100 que saíram, uns R$ ${nf0.format(tx * 100)} voltaram.`));
+    const anos = [...new Set(n.fl.map(r => String(r.periodo).slice(0, 4)))].sort();
+    if (anos.length > 1) {
+      const t = anos.map(a => { const x = soma(n.s221.filter(r => r.periodo.startsWith(a)), 'v'), y = soma(n.s222.filter(r => r.periodo.startsWith(a)), 'v'); return [a, x ? y / x : NaN, x]; }).filter(x => x[2] > 0);
+      const mx = t.reduce((a, x) => x[1] > a[1] ? x : a, t[0]), mn = t.reduce((a, x) => x[1] < a[1] ? x : a, t[0]);
+      b.push(P(`Ano a ano, ela foi de ${pct(mn[1])} em ${mn[0]} a ${pct(mx[1])} em ${mx[0]}; em ${t[t.length - 1][0]} está em ${pct(t[t.length - 1][1])}.`));
+    }
+    if (!esc || !esc.dep) {
+      const porD = agrupa(n.s221, r => ROTDEP(r.deposito), 'v').filter(x => x[1] >= 1e6).map(([d, x]) => [d, soma(n.s222.filter(r => ROTDEP(r.deposito) === d), 'v') / x]);
+      if (porD.length > 1) { porD.sort((a, c) => c[1] - a[1]); b.push(P(`Por depósito, ${porD[0][0]} devolve mais (${pct(porD[0][1])}) e ${porD[porD.length - 1][0]} devolve menos (${pct(porD[porD.length - 1][1])}).`)); }
+    }
+    b.push(P('A taxa sozinha não é problema, porque devolver o material que sobrou é normal. O que pede atenção é devolver ', B('mais do que saiu'), ' (cenário D), devolver material que ', B('outra empresa colocou'), ' (cenário A) ou devolver para ', B('outro depósito'), ' (depósito fora do projeto).'));
+    if (modo === 'resolver') b.push(P(B('Como agir: '), 'trate primeiro os cenários A e D e o depósito fora do projeto, que são as devoluções que distorcem o estoque.'));
+    b.push(notaFiltros());
+    return resp(b, ['Por que o cenário D está alto?', 'Como resolver o depósito fora do projeto?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'taxa' });
+  }
+  function respSaidasDev(k, q, e, esc, modo) {
+    const n = numeros(esc), rows = k === 'saidas' ? n.s221 : n.s222, v = k === 'saidas' ? n.v221 : n.v222, onde = descEsc(esc);
+    const b = [P(k === 'saidas' ? 'As saídas para projetos (221)' : 'As devoluções ao depósito (222)', onde ? ' ' + onde : '', ' somam ', B(rs(v)), ` em ${plural(soma(rows, 'n'), 'linha', 'linhas')}.`,
+      k === 'saidas' ? ' É o material que saiu dos nossos depósitos para os projetos (elemento -SUPR).' : ` É o que voltou dos projetos para os nossos depósitos: ${pct(n.v221 ? n.v222 / n.v221 : NaN)} do que saiu.`)];
+    const porD = agrupa(rows, r => ROTDEP(r.deposito), 'v'), porM = agrupa(rows, 'periodo', 'v');
+    if (porD.length > 1) b.push(P(`O depósito com mais ${k === 'saidas' ? 'saídas' : 'devoluções'} é ${porD[0][0]} (${rs(porD[0][1])}), seguido de ${porD[1][0]} (${rs(porD[1][1])}).`));
+    if (porM.length) b.push(P(`O mês mais alto foi ${rotMesAno(porM[0][0])}, com ${rs(porM[0][1])}.`));
+    b.push(notaFiltros());
+    return resp(b, ['Qual a taxa de devolução?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k });
+  }
+  function respFluxo(q, e, esc) {
+    const n = numeros(esc), m1 = agrupa(n.s221, 'periodo', 'v'), m2 = agrupa(n.s222, 'periodo', 'v');
+    const ult = [...new Set(n.fl.map(r => r.periodo))].sort().slice(-3);
+    const b = [P('O gráfico ', B('Saídas e devoluções por mês'), ' mostra, mês a mês, o valor que saiu dos nossos depósitos para os projetos (221) e o que voltou (222).')];
+    if (m1.length) b.push(P(`O pico de saídas foi em ${rotMesAno(m1[0][0])} (${rs(m1[0][1])})${m2.length ? ` e o de devoluções em ${rotMesAno(m2[0][0])} (${rs(m2[0][1])})` : ''}. `,
+      ult.length ? `Nos últimos meses: ${juntarE(ult.map(p => `${rotMesAno(p)} com ${rs(soma(n.s221.filter(r => r.periodo === p), 'v'))} de saídas`))}.` : ''));
+    b.push(P('Os botões de ano em cima dos gráficos mostram os meses de um ano e filtram também os gráficos de baixo.'));
+    b.push(notaFiltros());
+    return resp(b, ['Qual a taxa de devolução?', 'O que é o gráfico de pendências?'], { tipo: 'tema', k: 'fluxo' });
+  }
+  function respPendencias(q, e, esc) {
+    const cs = dados('casos', esc), b = [P('O gráfico ', B('Pendências por ano da última movimentação'), ' mostra os três cartões do meio do Painel geral: material nosso com outras empresas (C e E), material de outra empresa no nosso estoque (A) e devolvemos a mais (D). Cada caso fica no ano (ou mês) da sua última movimentação.')];
+    const t = [];
+    for (const p of PEND_GERAL) {
+      const r = cs.filter(x => p.cods.includes(codCen(x.cenario))), porA = agrupa(r, x => String(x.periodo || '').slice(0, 4), 'valor_impacto');
+      if (porA.length) t.push(`${p.nome.replace(/ \(.*/, '')}: ${rs(soma(r, 'valor_impacto'))}, mais em ${porA[0][0]} (${rs(porA[0][1])})`);
+    }
+    if (t.length) b.push(P(t.join('; ') + '.'));
+    b.push(P('Clicar num nome da legenda mostra só aquela série, na escala dela. Clicar num ano (ou num mês) filtra os gráficos de baixo.'));
+    b.push(notaFiltros());
+    return resp(b, ['Por que o cenário A está alto?', 'Como resolver o cenário E?'], { tipo: 'tema', k: 'pendencias' });
+  }
+  function respCenarios(q, e, esc) {
+    const cs = dados('casos', esc), porC = ORDEM_CEN.map(c => { const r = cs.filter(x => codCen(x.cenario) === c); return [c, soma(r, 'valor_impacto'), unicos(r, 'projeto')]; }).filter(x => x[1] > 0).sort((a, c) => c[1] - a[1]);
+    if (!porC.length) return resp([P('Não há casos com os filtros de agora.'), notaFiltros()]);
+    const tot = soma(porC, 1), b = [];
+    b.push(P('Os cenários são os tipos de movimentação indevida que o painel encontra cruzando a MB51 com a CJI3. Somados', descEsc(esc) ? ' ' + descEsc(esc) : '', ', dão ', B(rs(tot)), '. O maior é o ', B(`${porC[0][0]} (${CEN_CURTO[porC[0][0]]})`), `, com ${rs(porC[0][1])} (${pct(porC[0][1] / tot)}).`));
+    b.push(Tabela(['Cenário', 'Valor', 'Projetos'], porC.map(([c, v, n]) => [`${c} · ${CEN_CURTO[c]}`, rs(v), int(n)])));
+    b.push(P('Pergunte por um deles para ver o que significa e como resolver, por exemplo: "o que é o cenário E?".'));
+    b.push(notaFiltros());
+    return resp(b, [`Como resolver o cenário ${porC[0][0]}?`, `Por que o cenário ${porC[0][0]} está alto?`], { tipo: 'tema', k: 'cenarios' });
+  }
+  function respDeposito(q, e, esc, modo) {
+    const pe = dados('deposito', esc).filter(pend), onde = descEsc(esc), b = [];
+    const v = soma(pe, 'valor_abs'), outro = pe.filter(r => r.tipo === 'Depósito de outro setor'), mesmo = pe.filter(r => r.tipo !== 'Depósito de outro setor');
+    const saiu = pe.filter(r => /saiu deste/.test(r.status)), voltou = pe.filter(r => /voltou para este/.test(r.status));
+    if (/autorizado/.test(q.txt)) b.push(P(B('Depósito autorizado: '), regra('Depósito autorizado')));
+    if (modo === 'oque' && !/autorizado/.test(q.txt)) b.push(P(B('Depósito fora do projeto: '), 'é quando o material sai (221) ou volta (222) por um depósito que não é o autorizado para o projeto. O autorizado vem da coluna DEPOSITO da aba Projetos do cadastro (cidade ou setor). Quando o movimento é só no papel, um depósito fica com sobra física e o outro com falta contábil no inventário.'));
+    if (!pe.length) return resp(b.concat(P(`Não há depósito fora do projeto pendente${onde ? ' ' + onde : ''} com os filtros de agora.`), notaFiltros()), ['Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'deposito' });
+    b.push(P('O depósito fora do projeto', onde ? ' ' + onde : '', ' está em ', B(rs(v)), ` pendentes, em ${plural(unicos(pe, 'projeto'), 'projeto', 'projetos')}: ${rs(soma(mesmo, 'valor_abs'))} em outro depósito do mesmo setor e ${rs(soma(outro, 'valor_abs'))} em depósito de outro setor.`));
+    b.push(P(`${rs(soma(saiu, 'valor_abs'))} saíram de um depósito que não é o do projeto e ficaram no projeto; ${rs(soma(voltou, 'valor_abs'))} voltaram para um depósito de onde não tinham saído.`));
+    const porD = agrupa(pe, r => r.nome_deposito || r.deposito, 'valor_abs'), porP = agrupa(pe, 'projeto', 'valor_abs');
+    if (porD.length) b.push(P(`O depósito que mais aparece é ${porD[0][0]} (${rs(porD[0][1])}), e o projeto com mais valor é o ${porP[0][0]} (${rs(porP[0][1])}).`));
+    if (modo === 'porque') b.push(P(B('Por que acontece: '), 'o mais comum é o DEPOSITO do projeto estar errado ou vazio no cadastro, ou o material sair de um depósito e voltar para outro. ', regra('Depósito autorizado')));
+    if (modo !== 'oque') b.push(P(B('Como resolver:')), Passos([[B('Cadastro: '), 'confira o DEPOSITO do projeto na aba Projetos. Se estiver errado, corrija e leia a pasta de novo: o caso some.'],
+      [B('Saiu do depósito errado: '), 'se o cadastro está certo, o material que saiu de outro depósito precisa voltar para ele, ou o saldo tem que ser acertado com o depósito autorizado.'],
+      [B('Voltou para o depósito errado: '), 'a devolução foi para um depósito de onde o material não saiu; ela tem que ir para o depósito de onde saiu.'],
+      [B('Prioridade: '), 'comece pelo depósito de outro setor, que mexe no estoque de outro setor.']]));
+    b.push(Acoes([['Abrir Depósito fora do projeto', abrir('deposito')], porP.length ? perguntaAcao(`Abrir o ${porP[0][0]}`, `Me fala do ${porP[0][0]}`) : null]), notaFiltros());
+    return resp(b, ['Qual depósito tem mais depósito fora do projeto?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'deposito' });
+  }
+  function respPadrao(q, e, esc, modo) {
+    const pa = dados('padrao', esc), pe = pa.filter(pend), onde = descEsc(esc), b = [];
+    if (modo === 'oque' || modo === 'porque') b.push(P(B('Padrão de entrada fora da regra: '), regra('Padrão de entrada / poste de fibra') || 'confere a saída dos postes de fibra pelo centro e pelo processo do projeto.', ' A saída do centro errado tira saldo do estoque que não devia (INVEST no lugar de MANUT, ou o contrário).'));
+    b.push(P('O padrão de entrada fora da regra', onde ? ' ' + onde : '', ' tem ', B(rs(soma(pe, 'valor_saldo'))), ` pendentes em ${plural(unicos(pe, 'projeto'), 'projeto', 'projetos')}, e ${plural(pa.filter(r => /^Regularizado/.test(r.status)).length, 'linha já foi regularizada', 'linhas já foram regularizadas')} (devolvidas ou estornadas).`));
+    const porMot = agrupa(pe, 'motivo', 'valor_saldo'), porP = agrupa(pe, 'projeto', 'valor_saldo');
+    if (porMot.length) b.push(P(`O motivo que mais pesa é "${porMot[0][0]}" (${rs(porMot[0][1])})${porP.length ? `, e o projeto com mais valor é o ${porP[0][0]} (${rs(porP[0][1])})` : ''}.`));
+    if (modo !== 'oque') b.push(P(B('Como resolver: '), 'devolva ou estorne os postes que saíram fora da regra. Em ODS/CLANDESTINO a saída tem que ser do centro 1700 (MANUT); em POSTINHO, do 1600 (INVEST) e só o poste de 7 m.'));
+    b.push(Acoes([['Abrir Padrão de entrada', abrir('padrao')], porP.length ? perguntaAcao(`Abrir o ${porP[0][0]}`, `Me fala do ${porP[0][0]}`) : null]), notaFiltros());
+    return resp(b, ['Quais projetos tratar primeiro?', 'O que é depósito fora do projeto?'], { tipo: 'tema', k: 'padrao' });
+  }
+  function respJogo(q, e, esc, modo) {
+    const tr = dados('transf', esc), onde = descEsc(esc), b = [];
+    const semDev = tr.filter(r => r.status === 'Sem devolução posterior'), outra = tr.filter(r => r.envolve_outra_empresa);
+    if (modo === 'oque' || modo === 'porque') b.push(P(B('Jogo de escrita: '), 'é a transferência de material de um projeto para outro só no papel: uma devolução (222) num projeto e, logo em seguida, uma saída (221) em outro, com o mesmo material, quantidade, matrícula e depósito. Pode ser direta (no documento seguinte) ou via estoque de projeto. Ela muda o saldo dos dois projetos sem o material sair do lugar.'));
+    b.push(P('São ', B(int(tr.length)), ` transferências${onde ? ' ' + onde : ''}, que movimentaram ${rs(soma(tr, 'valor'))}. ${plural(semDev.length, 'não teve', 'não tiveram')} devolução depois no projeto de destino`, outra.length ? ` e ${plural(outra.length, 'envolve', 'envolvem')} material de outra empresa.` : '.'));
+    const porU = agrupa(tr, 'usuario', () => 1), porA = agrupa(tr, r => String(r.ano || ''), () => 1);
+    if (porU.length) { const u = porU[0][0], o = indices().usu.get(String(u).toUpperCase()) || {}; b.push(P(`Quem mais lançou foi ${u}${o.nome ? ' (' + o.nome + ')' : ''}, com ${int(porU[0][1])}.`, esc && esc.per || !porA[0] ? '' : ` O ano com mais transferências foi ${porA[0][0]}.`)); }
+    if (modo !== 'oque') b.push(P(B('Como resolver: '), 'confira com quem lançou se o material foi mesmo aplicado no projeto de destino. As que tiveram devolução depois no destino já se resolveram; as "sem devolução posterior" pedem atenção, a começar pelas que envolvem material de outra empresa.'));
+    b.push(Acoes([['Abrir Jogo de escrita', abrir('jogo')]]), notaFiltros());
+    return resp(b, ['Quem mais fez transferências?', 'O que é o cenário B?'], { tipo: 'tema', k: 'jogo' });
+  }
+  function respSucata(q, e, esc) {
+    const sp = dados('sucata_proj', esc), su = dados('sucata', esc), b = [];
+    b.push(P(B('Sucata: '), regra('Sucata') || 'são os lotes SUCATA e ALIEN da MB51.'));
+    const porCat = agrupa(su, r => `${r.categoria} (${r.umb})`, 'entradas').slice(0, 2);
+    if (porCat.length) b.push(P(`No período filtrado, o que mais entrou foi ${juntarE(porCat.map(([c, x]) => `${c}: ${fmtQ(x)}`))}.`));
+    if (sp.length) b.push(P(`${plural(sp.length, 'projeto teve', 'projetos tiveram')} só saque de sucata, sem nenhuma saída nossa de suprimento: vale conferir se a sucata sacada é mesmo nossa.`));
+    b.push(Acoes([['Abrir Sucata', abrir('sucata')]]), notaFiltros());
+    return resp(b, ['Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'sucata' });
+  }
+  function respTerceiros(q, e, esc, modo) {
+    const empF = !e.empresa && esc && esc.resp ? esc.resp : '', esc2 = empF ? Object.assign({}, esc, { resp: '' }) : esc;
+    const sc = dados('suspeitas_casos', esc2).filter(r => (!e.empresa || r.grupo === e.empresa) && (!empF || r.empresa === empF)), b = [], quemTxt = e.empresa ? 'da ' + e.empresa : empF ? 'da ' + empF : 'de outras empresas';
+    if (modo === 'oque') b.push(P(B('Outras empresas no depósito: '), 'são as linhas da MB51 nos nossos depósitos lançadas por matrícula que não é da CENEGED. Cada caso junta a mesma empresa, depósito e material, e entrada e saída se compensam: quando zera, não tem impacto.'));
+    if (!sc.length) return resp(b.concat(P(`Não há movimentações ${quemTxt} nos nossos depósitos com os filtros de agora.`), notaFiltros()), [], { tipo: 'tema', k: 'terceiros' });
+    const imp = sc.filter(r => !r.zerado), zer = sc.filter(r => r.zerado);
+    const grupos = (e.empresa ? [e.empresa] : ['Neoenergia', 'AMARA', 'Outras empresas']).map(g => [g, imp.filter(r => r.grupo === g)]).filter(x => x[1].length);
+    b.push(P(`Nas movimentações ${quemTxt} nos nossos depósitos, os casos com saldo somam `, B(rs(soma(imp, 'impacto_abs'))), ` (${plural(imp.length, 'caso', 'casos')}${grupos.length > 1 ? ': ' + juntarE(grupos.map(([g, r]) => `${g} ${rs(soma(r, 'impacto_abs'))}`)) : ''}). ${plural(zer.length, 'caso zerou', 'casos zeraram')} (entrou e saiu), sem pendência.`));
+    const ent = imp.filter(r => r.saldo > 0), sai = imp.filter(r => r.saldo < 0);
+    b.push(P(`Entrou e não saiu: ${rs(soma(ent, 'impacto_abs'))}. O saldo virtual do nosso depósito aumentou, e se o material não está lá, é ${MULTA}. Saiu e não voltou: ${rs(soma(sai, 'impacto_abs'))}. O saldo diminuiu, e se o material ainda está lá, é sobra física, que é acrescentada ao saldo do depósito.`));
+    const porU = agrupa(imp, r => r.quem || r.usuario, 'impacto_abs');
+    if (porU.length) b.push(P(`Quem mais deixou saldo foi ${porU[0][0]} (${rs(porU[0][1])}).`));
+    if (modo !== 'oque') b.push(P(B('Como resolver: '), 'no "entrou e não saiu", peça à empresa a saída ou a transferência do material, ou o estorno da entrada; no "saiu e não voltou", peça a devolução para o nosso depósito.'));
+    b.push(Acoes([['Abrir Outras empresas no depósito', abrir('terceiros', { terGrupo: e.empresa || '', terUsuario: '' })]]), notaFiltros());
+    return resp(b, [e.empresa === 'Neoenergia' ? 'E a AMARA?' : 'Quem da Neoenergia mais movimentou?', 'O que é o cenário A?'], { tipo: 'tema', k: 'terceiros' });
+  }
+  function respPontuacao(q, e, esc, modo) {
+    const cs = dados('casos', esc), dp = dados('deposito', esc).filter(pend), pa = dados('padrao', esc).filter(pend);
+    const g = e.cens[0] && GRUPO[e.cens[0]] && e.cens[0] !== 'i' ? e.cens[0] : '';
+    const p = g ? agrupa(doGrupo(cs, g), 'projeto', 'valor_impacto').map(([projeto, v]) => ({ projeto, v, vCen: v, vPad: 0, vDep: 0 })) : pontuacaoProjetos(cs, dp, pa, '');
+    if (!p.length) return resp([P(`Não há projetos com ${g ? CURTO_G[g] : 'pendência'}${descEsc(esc) ? ' ' + descEsc(esc) : ''} com os filtros de agora.`), notaFiltros()]);
+    const top = p.slice(0, 5), b = [];
+    if (!g && (modo === 'oque' || modo === 'porque')) b.push(P(B('Pontuação: '), regra('Pontuação dos projetos') || 'soma os cenários, o padrão de entrada e o depósito fora do projeto de cada projeto, contando cada material uma vez só.', ' Por isso ela pode ser menor que a soma dos três.'),
+      P('Ao clicar num projeto do gráfico, o gráfico de cenários ao lado mostra só a parte dos cenários; o padrão de entrada e o depósito fora do projeto aparecem como barras à parte, sem repetir material. As barras somadas dão a pontuação.'));
+    const ondeP = descEsc(Object.assign({}, esc, { resp: '' }));
+    b.push(P(g ? `Os projetos${esc.resp ? ' da ' + esc.resp : ''} com mais ${CURTO_G[g]}` : `Os projetos${esc.resp ? ' da ' + esc.resp : ''} para tratar primeiro`, ondeP ? ' ' + ondeP : '', ' são estes', g ? '' : ' (pela pontuação: cenários, padrão de entrada e depósito fora do projeto, cada material contado uma vez)', ':'));
+    const depDe = pj => { const t = agrupa(doGrupo(cs, g).filter(r => r.projeto === pj), r => ROTDEP(r.dep), 'valor_impacto'); return t.length ? t[0][0] + (t.length > 1 ? ' e outros' : '') : ''; };
+    const ultDe = pj => rotMesAno(doGrupo(cs, g).filter(r => r.projeto === pj).map(r => r.periodo).filter(Boolean).sort().pop() || '');
+    const col3 = g ? (esc.dep ? 'Última mov.' : 'Depósito') : 'De onde vem';
+    b.push(Tabela(['Projeto', 'Valor', col3], top.map(o => [o.projeto, rs(o.v), g ? (esc.dep ? ultDe(o.projeto) : depDe(o.projeto)) : juntarE([o.vCen >= 0.5 ? 'cenários' : '', o.vPad >= 0.5 ? 'padrão' : '', o.vDep >= 0.5 ? 'depósito' : ''])])));
+    b.push(P(`O primeiro, ${top[0].projeto}, responde por ${pct(top[0].v / soma(p, 'v'))} do total de ${plural(p.length, 'projeto', 'projetos')}. Pergunte por ele para ver o que tem e como resolver.`));
+    b.push(Acoes([perguntaAcao(`Abrir o ${top[0].projeto}`, `Me fala do ${top[0].projeto}`), ['Abrir o Painel geral', abrir('geral')]]), notaFiltros());
+    return resp(b, [`Me fala do ${top[0].projeto}`, `Como resolver o ${top[0].projeto}?`, 'Qual depósito tem mais problema?'], { tipo: 'ranking', dim: 'projeto' });
+  }
+  function respCji3(q, e, esc, modo) {
+    const base = (D && D.base) || {}, fila = dados('fila', esc), atu = dados('cji3_atualizar', esc), b = [];
+    if (modo === 'oque' || modo === 'porque') b.push(P(B('CJI3: '), 'é a extração do SAP com os lançamentos de cada projeto, inclusive os de outras empresas. O painel usa a classe de custo Material no objeto Suprimento. Sem ela, não dá para ver de onde veio uma entrada no projeto.'));
+    b.push(P('A CJI3 cobre ', B(`${int(base.proj_cji3)} de ${int(base.proj_mb51)} projetos`), ` da MB51 (${pct(base.cobertura)}). Na fila de extração, que lista os projetos sem CJI3 com algum risco, há ${plural(fila.length, 'projeto', 'projetos')}${fila.length ? `, a começar pelo ${fila[0].projeto}` : ''}.`));
+    if (D && D.cji3_atualizar) {
+      const nv = atu.filter(r => r.novo_linhas > 0), nm = atu.filter(r => r.nao_linhas > 0);
+      b.push(P(`Dos que já têm CJI3, ${plural(atu.length, 'projeto precisa', 'projetos precisam')} dela de novo: ${int(nv.length)} com lançamento novo depois da CJI3 e ${int(nm.length)} em que a CJI3 não mostra parte dos lançamentos.`, atu.length ? ` O primeiro da lista é o ${atu[0].projeto}.` : ''));
+      if (modo === 'porque') b.push(P(B('Por que acontece: '), regra('Atualização da CJI3')));
+    } else b.push(P('A lista de projetos para atualizar a CJI3 aparece depois de ler a pasta de novo em Atualizar dados.'));
+    if (base.cji3_cortada) b.push(P(`${plural(base.cji3_cortada, 'arquivo da CJI3 pode ter sido cortado', 'arquivos da CJI3 podem ter sido cortados')} pelo limite de linhas: divida a extração.`));
+    b.push(P(B('Como resolver: '), 'baixe a CJI3 dos projetos da fila, a começar pelo topo, e baixe de novo a dos projetos da lista de atualização. Depois, leia a pasta em Atualizar dados.'));
+    b.push(Acoes([['Ver a lista em Bases e regras', () => { irPara('bases'); setTimeout(() => irParaCartao('#cartao-cji3-atualizar'), 150); }], atu.length ? perguntaAcao(`Abrir o ${atu[0].projeto}`, `Me fala do ${atu[0].projeto}`) : null]), notaFiltros());
+    return resp(b, ['Quando os dados foram atualizados?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'cji3' });
+  }
+  function respCadastro() {
+    const cp = linhas('cad_proj_pend'), pn = linhas('proj_novos'), mn = linhas('mat_novas'), b = [];
+    b.push(P('No cadastro estão pendentes ', B(plural(pn.length, 'projeto novo', 'projetos novos')), ' (aparecem nas bases e não estão na aba Projetos), ', B(plural(mn.length, 'matrícula nova', 'matrículas novas')), ` e ${plural(cp.length, 'projeto com informação a conferir', 'projetos com informação a conferir')} (mês do projeto, depósito ou projeto próprio da Neoenergia).`));
+    const porMot = agrupa(cp, r => String(r.motivo).split(':')[0].split(',')[0], () => 1);
+    if (porMot.length) b.push(P(`O que mais aparece para conferir: "${porMot[0][0]}" (${int(porMot[0][1])}).`));
+    if (mn.length) { const ult = mn.slice().sort((a, c) => String(c.ultima).localeCompare(String(a.ultima)))[0]; b.push(P(`A matrícula nova mais recente é ${ult.usuario} (sugestão: ${ult.empresa_sugerida}, último lançamento em ${dataBR_(ult.ultima)}).`)); }
+    b.push(P(B('Como resolver: '), 'complete as linhas no Cadastros_MB51_CJI3.xlsx (ou use o arquivo "Cadastro para atualizar" da página Atualizar dados) e leia a pasta de novo.'));
+    b.push(Acoes([['Abrir Cadastro pendente', abrir('cadastro')]]));
+    return resp(b, ['O que é mês do projeto?', 'Quando os dados foram atualizados?'], { tipo: 'tema', k: 'cadastro' });
+  }
+  function respMesProj() {
+    const pm = linhas('proj_mes'), porF = agrupa(pm, 'forma', () => 1).slice(0, 3);
+    const b = [P(B('Mês do projeto: '), regra('Mês do projeto') || 'sai da Descrição Projeto da aba Projetos do cadastro.')];
+    if (porF.length) b.push(P(`Hoje ${int(pm.length)} projetos têm mês; os mais comuns: ${juntarE(porF.map(([f, n]) => `"${f}" (${int(n)})`))}.`));
+    b.push(P('O filtro "Mês do projeto" fica na gaveta de Filtros, no formato AAAA/MM.'));
+    return resp(b, ['O que é cadastro pendente?'], { tipo: 'tema', k: 'mesproj' });
+  }
+  function respDados() {
+    const base = D.base || {}, arq = linhas('arquivos').filter(r => r.aviso && r.base !== 'Cadastro'), atu = linhas('cji3_atualizar');
+    const b = [P('Os dados foram gerados em ', B(D.gerado_em || '—'), `, pela versão ${D.versao_motor || '—'} do motor. A MB51 vai de ${(base.periodo_mb51 || [])[0] || '—'} a ${(base.periodo_mb51 || [])[1] || '—'} (${int(base.linhas_mb51)} linhas), e a CJI3 tem ${int(base.proj_cji3)} projetos.`)];
+    b.push(P(arq.length ? `${plural(arq.length, 'arquivo teve aviso', 'arquivos tiveram aviso')} na leitura (a lista está em Atualizar dados).` : 'Nenhum arquivo teve aviso na leitura.', D.cji3_atualizar ? ` ${plural(atu.length, 'projeto precisa', 'projetos precisam')} da CJI3 de novo.` : ''));
+    b.push(Acoes([['Abrir Atualizar dados', abrir('atualizar')]]));
+    return resp(b, ['Tem projeto para atualizar a CJI3?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'dados' });
+  }
+  function respPlano(q, e, esc) {
+    const cs = dados('casos', esc), csP = cs.filter(r => codCen(r.cenario) !== 'i'), dp = dados('deposito', esc).filter(pend), pa = dados('padrao', esc).filter(pend);
+    const sc = dados('suspeitas_casos', Object.assign({}, esc, { resp: '' })).filter(r => !r.zerado), tr = dados('transf', esc).filter(r => r.status === 'Sem devolução posterior');
+    const fila = dados('fila', esc), atu = dados('cji3_atualizar', esc), onde = descEsc(esc), b = [];
+    const vC = cods => soma(csP.filter(r => cods.includes(codCen(r.cenario))), 'valor_impacto');
+    const top = (rows, k, val) => { const t = agrupa(rows, k, val); return t.length ? t[0][0] : ''; };
+    const vD2 = vC(['D2']), vD1 = vC(['D1']), vCE = vC(['C', 'E']), vA = vC(['A']), vB = vC(['B']), vF = vC(['F']);
+    const vDep = soma(dp, 'valor_abs'), vPad = soma(pa, 'valor_saldo'), vTer = soma(sc, 'impacto_abs'), it = [];
+    if (vD2 >= 0.5) it.push({ v: vD2, t: [B('Baixar a CJI3: '), `o D2 (${rs(vD2)}) só se confirma ou se desfaz com a CJI3 do projeto. Comece pela fila de extração${fila.length ? `, a partir do ${fila[0].projeto}` : ''}${atu.length ? `, e baixe de novo a dos ${plural(atu.length, 'projeto', 'projetos')} da lista de atualização` : ''}.`] });
+    if (vDep >= 0.5) it.push({ v: vDep, t: [B('Acertar o depósito do cadastro: '), `o depósito fora do projeto soma ${rs(vDep)}. Confira a coluna DEPOSITO da aba Projetos: quando ela está errada, basta corrigir e o caso some. O maior é o ${top(dp, 'projeto', 'valor_abs')}.`] });
+    if (vPad >= 0.5) it.push({ v: vPad, t: [B('Estornar os postes fora da regra: '), `o padrão de entrada soma ${rs(vPad)}. Devolva ou estorne as saídas do centro errado, a começar pelo ${top(pa, 'projeto', 'valor_saldo')}.`] });
+    if (vCE >= 0.5) it.push({ v: vCE, t: [B('Recuperar o material nosso com outras empresas: '), `${rs(vCE)} nos cenários C e E. Peça a devolução (222) ou a regularização, a começar pelo ${top(doGrupo(csP, 'CE'), 'projeto', 'valor_impacto')}.`] });
+    if (vA + vD1 >= 0.5) it.push({ v: vA + vD1, t: [B('Conferir fisicamente as devoluções a mais: '), `${rs(vA)} de material de outra empresa no nosso estoque (A)${vD1 >= 0.5 ? ` e ${rs(vD1)} no D1` : ''}. O que não entrou fisicamente precisa ter a 222 estornada, senão vira falta contábil e multa.`] });
+    if (vTer >= 0.5) it.push({ v: vTer, t: [B('Cobrar as outras empresas: '), `elas deixaram ${rs(vTer)} de saldo nos nossos depósitos, mais a ${top(sc, 'empresa', 'impacto_abs')}. Peça a saída, a devolução ou o estorno.`] });
+    if (vB + vF >= 0.5) it.push({ v: vB + vF, t: [B('Separar o saldo de terceiros no jogo de escrita: '), `${rs(vB)} no cenário B${vF >= 0.5 ? ` e ${rs(vF)} de reclassificação da Neoenergia (F)` : ''}.`] });
+    it.sort((x, y) => y.v - x.v);
+    if (tr.length) it.push({ v: 0, t: [B('Revisar o jogo de escrita: '), `${plural(tr.length, 'transferência ficou', 'transferências ficaram')} sem devolução depois no destino; confira com quem lançou se o material foi mesmo aplicado.`] });
+    if (!it.length) return resp([P(`Não há pendência${onde ? ' ' + onde : ''} com os filtros de agora.`), notaFiltros()]);
+    b.push(P(`Para diminuir as pendências${onde ? ' ' + onde : ''}, eu seguiria esta ordem, do que mais pesa para o que menos pesa:`), Passos(it.map(x => x.t)));
+    const p = pontuacaoProjetos(cs, dp, pa, '');
+    if (p.length) b.push(P(`Se for tratar projeto a projeto, comece pelo ${p[0].projeto} (${rs(p[0].v)}), o primeiro da pontuação.`), Acoes([perguntaAcao(`Abrir o ${p[0].projeto}`, `Me fala do ${p[0].projeto}`), ['Abrir o Painel geral', abrir('geral')]]));
+    b.push(notaFiltros());
+    return resp(b, ['Quais projetos tratar primeiro?', 'Por que o cenário D2 está alto?', 'Como resolver o depósito fora do projeto?'], { tipo: 'tema', k: 'geral' });
+  }
+  const TEMA_FN = { taxa: respTaxa, saidas: (q, e, esc, m) => respSaidasDev('saidas', q, e, esc, m), devolucoes: (q, e, esc, m) => respSaidasDev('devolucoes', q, e, esc, m), fluxo: respFluxo,
+    pendencias: respPendencias, cenarios: respCenarios, deposito: respDeposito, padrao: respPadrao, jogo: respJogo, sucata: respSucata, terceiros: respTerceiros,
+    pontuacao: respPontuacao, cji3: respCji3, cadastro: respCadastro, mesproj: respMesProj, dados: respDados, geral: respGeral };
+
+  /* ---------- rankings por dimensão ---------- */
+  const SING = { deposito: 'Depósito', setor: 'Setor', material: 'Material', responsavel: 'Responsável', empresa: 'Empresa', processo: 'Processo', projeto: 'Projeto', matricula: 'Matrícula' };
+  const PLUR = { deposito: 'depósitos', setor: 'setores', material: 'materiais', responsavel: 'responsáveis', empresa: 'empresas', processo: 'processos', projeto: 'projetos', matricula: 'matrículas' };
+  function respRanking(dim, tema, q, e, esc) {
+    let rows, val, fonte;
+    const g = e.cens[0] && GRUPO[e.cens[0]] && e.cens[0] !== 'i' ? e.cens[0] : '';
+    if (tema === 'deposito') { rows = dados('deposito', esc).filter(pend); val = 'valor_abs'; fonte = 'depósito fora do projeto'; }
+    else if (tema === 'padrao') { rows = dados('padrao', esc).filter(pend); val = 'valor_saldo'; fonte = 'padrão de entrada fora da regra'; }
+    else if (tema === 'jogo') { rows = dados('transf', esc); val = () => 1; fonte = 'transferências no jogo de escrita'; }
+    else if (tema === 'terceiros') { rows = dados('suspeitas_casos', Object.assign({}, esc, { resp: '' })).filter(r => !r.zerado && (!e.empresa || r.grupo === e.empresa) && (!esc.resp || r.empresa === esc.resp)); val = 'impacto_abs'; fonte = `saldo deixado ${e.empresa ? 'pela ' + e.empresa : 'por outras empresas'} nos nossos depósitos`; }
+    else { rows = dados('casos', esc).filter(r => codCen(r.cenario) !== 'i'); if (g) rows = doGrupo(rows, g); val = 'valor_impacto'; fonte = g ? CURTO_G[g] : 'impacto nos cenários'; }
+    const depK = ['deposito', 'padrao', 'jogo', 'terceiros'].includes(tema) ? 'deposito' : 'dep';
+    const chave = {
+      deposito: r => ROTDEP(r[depK]), setor: r => tituloSetor(infoDep(r[depK]).setor || r.setor || r.setor_d || '—'), material: r => descM(r) || r.material,
+      responsavel: r => r.responsavel || r.responsavel_d || '—', processo: r => r.processo || r.processo_d || '—', projeto: r => r.projeto || NOME_PROJ.get(r.num_d) || r.num_d,
+      empresa: r => tema === 'terceiros' ? r.empresa : (lista(r.empresas_terceiras)[0] || r.responsavel || '—'),
+      matricula: r => tema === 'terceiros' ? (r.quem || r.usuario) : tema === 'jogo' ? r.usuario : (lista(r.usuarios_terceiros)[0] || lista(r.usuarios)[0] || lista(r.usuarios_nos)[0] || ''),
+    }[dim];
+    const todos = agrupa(rows, chave, val), top = todos.slice(0, 6), tot = soma(todos, 1);
+    if (!top.length) return resp([P(`Não achei ${fonte} para listar${descEsc(esc) ? ' ' + descEsc(esc) : ''} com os filtros de agora.`), notaFiltros()], [], { tipo: 'ranking', dim, tema });
+    const fmt = tema === 'jogo' ? int : rs;
+    const b = [P(`${dim === 'matricula' ? 'As' : 'Os'} ${PLUR[dim]} com mais ${fonte}${descEsc(esc) ? ' ' + descEsc(esc) : ''}:`), Tabela([SING[dim], tema === 'jogo' ? 'Quantidade' : 'Valor', '%'], top.map(([k, v]) => [k, fmt(v), pct(tot ? v / tot : NaN)]))];
+    b.push(P(`${top[0][0]} lidera, com ${pct(tot ? top[0][1] / tot : NaN)} do total.`));
+    if (dim === 'deposito' && !tema) {
+      const tDep = agrupa(dados('deposito', esc).filter(pend), r => ROTDEP(r.deposito), 'valor_abs')[0], tPad = agrupa(dados('padrao', esc).filter(pend), r => ROTDEP(r.deposito), 'valor_saldo')[0];
+      if (tDep || tPad) b.push(P('Nas outras regras: ', tDep ? `no depósito fora do projeto lidera ${tDep[0]} (${rs(tDep[1])})` : '', tDep && tPad ? '; ' : '', tPad ? `no padrão de entrada, ${tPad[0]} (${rs(tPad[1])})` : '', '.'));
+    }
+    const c = dim === 'deposito' ? CIDADES.find(x => x.nome === top[0][0]) : null;
+    b.push(Acoes([c ? [`Filtrar o painel por ${c.nome}`, filtrarDep({ tipo: 'cidade', chave: c.chave, rotulo: c.nome, setor: c.setor, cods: c.cods })] : null,
+      dim === 'projeto' ? perguntaAcao(`Abrir o ${top[0][0]}`, `Me fala do ${top[0][0]}`) : null, dim === 'matricula' && /^[A-Z]{1,4}\d{4,8}/.test(top[0][0]) ? perguntaAcao(`Ver ${top[0][0].split(' ')[0]}`, top[0][0].split(' ')[0]) : null]));
+    b.push(notaFiltros());
+    return resp(b, dim === 'projeto' ? [`Me fala do ${top[0][0]}`] : c ? [`Como está ${c.nome}?`, 'Quais projetos tratar primeiro?'] : ['Quais projetos tratar primeiro?'], { tipo: 'ranking', dim, tema });
+  }
+
+  /* ---------- depósito, matrícula, material e período ---------- */
+  function respLocal(d, q, e) {
+    const esc = { dep: d }, cs = dados('casos', esc).filter(r => codCen(r.cenario) !== 'i'), pe = dados('deposito', esc).filter(pend), pa = dados('padrao', esc).filter(pend);
+    const sc = dados('suspeitas_casos', esc).filter(r => !r.zerado), n = numeros(esc), b = [];
+    const porC = agrupa(cs, r => codCen(r.cenario), 'valor_impacto');
+    b.push(P(`${cap(d.tipo === 'setor' ? 'o ' + d.rotulo : d.rotulo)}: saíram `, B(rs(n.v221)), ` para projetos e voltaram ${rs(n.v222)} (taxa de devolução de ${pct(n.v221 ? n.v222 / n.v221 : NaN)}).`));
+    b.push(P(`Nos cenários, ${d.tipo === 'setor' ? 'o setor' : 'o depósito'} soma `, B(rs(soma(cs, 'valor_impacto'))), porC.length ? `, puxado pelo ${juntarE(porC.slice(0, 2).map(([c, v]) => `${c} (${rs(v)})`))}` : '',
+      `. O depósito fora do projeto tem ${rs(soma(pe, 'valor_abs'))} pendentes, o padrão de entrada ${rs(soma(pa, 'valor_saldo'))}, e as outras empresas deixaram ${rs(soma(sc, 'impacto_abs'))} de saldo.`));
+    const p = pontuacaoProjetos(dados('casos', esc), pe, pa, '');
+    if (p.length) b.push(P(`O projeto para tratar primeiro aqui é o ${p[0].projeto} (${rs(p[0].v)}).`));
+    b.push(Acoes([[`Filtrar o painel por ${d.tipo === 'setor' ? tituloSetor(d.setor) : d.rotulo}`, filtrarDep(d)], p.length ? perguntaAcao(`Abrir o ${p[0].projeto}`, `Me fala do ${p[0].projeto}`) : null]), notaFiltros());
+    return resp(b, [porC.length ? `Como resolver o cenário ${porC[0][0]}?` : 'Quais são os cenários?', p.length ? `Me fala do ${p[0].projeto}` : 'Quais projetos tratar primeiro?'], { tipo: 'local', d });
+  }
+  function respResp(rp, q, e) {
+    const esc = { resp: rp }, cs = dados('casos', esc).filter(r => codCen(r.cenario) !== 'i'), pe = dados('deposito', esc).filter(pend), pa = dados('padrao', esc).filter(pend), n = numeros(esc), b = [];
+    const porC = agrupa(cs, r => codCen(r.cenario), 'valor_impacto'), nP = new Set(n.fl.map(r => r.num)).size;
+    b.push(P(`Nos projetos da ${rp} (${plural(nP, 'projeto', 'projetos')} com movimento), saíram `, B(rs(n.v221)), ` dos nossos depósitos e voltaram ${rs(n.v222)} (taxa de devolução de ${pct(n.v221 ? n.v222 / n.v221 : NaN)}).`));
+    b.push(P('Nos cenários eles somam ', B(rs(soma(cs, 'valor_impacto'))), porC.length ? `, puxados pelo ${juntarE(porC.slice(0, 2).map(([c, v]) => `${c} (${rs(v)})`))}` : '',
+      `. O depósito fora do projeto tem ${rs(soma(pe, 'valor_abs'))} pendentes e o padrão de entrada, ${rs(soma(pa, 'valor_saldo'))}.`));
+    if (rp !== 'CENEGED' && rp !== 'NEOENERGIA') b.push(P(`Como são projetos de outra empresa, tudo o que saiu do nosso depósito tem que voltar (saldo nosso = 0). O que não voltou aparece no cenário E.`));
+    const p = pontuacaoProjetos(dados('casos', esc), pe, pa, '');
+    if (p.length) b.push(P(`O projeto para tratar primeiro é o ${p[0].projeto} (${rs(p[0].v)}).`));
+    b.push(Acoes([[`Filtrar o painel pela ${rp}`, () => { F.resp = rp; sincronizarControles(); aposFiltro(); irPara('geral'); }], p.length ? perguntaAcao(`Abrir o ${p[0].projeto}`, `Me fala do ${p[0].projeto}`) : null]), notaFiltros());
+    return resp(b, [porC.length ? `Como resolver o cenário ${porC[0][0]}?` : 'Quais são os cenários?', p.length ? `Me fala do ${p[0].projeto}` : 'Quais projetos tratar primeiro?'], { tipo: 'resp', rp });
+  }
+  function respUsuario(u, q, e) {
+    const ix = indices(), o = ix.usu.get(u) || {}, b = [];
+    const mats = r => String(r.matriculas || '').split(',').map(x => x.trim().split(' ')[0]).filter(Boolean);
+    const su = linhas('suspeitas').filter(r => String(r.usuario).toUpperCase() === u), sc = linhas('suspeitas_casos').filter(r => r.usuario === u || mats(r).includes(u));
+    const tr = linhas('transf').filter(r => String(r.usuario).toUpperCase() === u), cs = linhas('casos').filter(r => lista(r.usuarios_terceiros).includes(u) || lista(r.usuarios_nos).includes(u));
+    const dp = linhas('deposito').filter(r => lista(r.usuarios).includes(u) && pend(r)), mn = linhas('mat_novas').find(r => r.usuario === u);
+    if (mn) b.push(P('A matrícula ', B(u), ' ainda não está no cadastro. Pelo prefixo, a empresa sugerida é ', mn.empresa_sugerida, '.'));
+    else b.push(P('A matrícula ', B(u), o.nome ? ` é de ${o.nome}${o.empresa ? ` (${o.empresa})` : ''}` : o.empresa ? ` é da ${o.empresa}` : '', '.'));
+    const partes = [];
+    if (su.length) { const imp = sc.filter(r => !r.zerado), semPreco = imp.length && imp.every(r => r.impacto_abs == null); partes.push(`lançou ${plural(su.length, 'movimento', 'movimentos')} nos nossos depósitos, que formam ${plural(sc.length, 'caso', 'casos')}; ${imp.length ? `${plural(imp.length, 'ainda tem', 'ainda têm')} saldo (${semPreco ? 'sem preço na CJI3 para calcular o valor' : rs(soma(imp, 'impacto_abs'))})` : 'todos zerados'}`); }
+    if (tr.length) partes.push(`aparece em ${plural(tr.length, 'transferência', 'transferências')} do jogo de escrita (${int(tr.filter(r => r.status === 'Sem devolução posterior').length)} sem devolução depois)`);
+    if (cs.length) partes.push(`está em ${plural(unicos(cs, 'projeto'), 'projeto', 'projetos')} com cenário (${rs(soma(cs.filter(r => codCen(r.cenario) !== 'i'), 'valor_impacto'))})`);
+    if (dp.length) partes.push(`movimentou ${rs(soma(dp, 'valor_abs'))} de depósito fora do projeto`);
+    b.push(P(partes.length ? cap(juntarE(partes)) + '.' : 'Ela não aparece nas movimentações que o painel sinaliza.'));
+    if (mn) b.push(P('Complete a aba Usuarios do cadastro com a empresa certa e leia a pasta de novo.'));
+    b.push(Acoes([su.length ? ['Ver na página Outras empresas', abrir('terceiros', { terUsuario: u, terGrupo: '' })] : null, tr.length ? ['Abrir Jogo de escrita', abrir('jogo')] : null]));
+    return resp(b, ['Quem mais movimentou nos nossos depósitos?', 'O que é jogo de escrita?'], { tipo: 'usuario', u });
+  }
+  function respMaterial(m, q, e) {
+    const ix = indices(), desc = ix.mat.get(m) || '', b = [];
+    const ig = r => String(r.material ?? '').replace(/^0+/, '') === m;
+    const cs = linhas('casos').filter(r => ig(r) && codCen(r.cenario) !== 'i'), pa = linhas('padrao').filter(r => ig(r) && pend(r)), dp = linhas('deposito').filter(r => ig(r) && pend(r)), sc = linhas('suspeitas_casos').filter(r => ig(r) && !r.zerado);
+    b.push(P('O material ', B(m), desc ? ` é ${desc}` : '', '.'));
+    const porC = agrupa(cs, r => codCen(r.cenario), 'valor_impacto'), porP = agrupa(cs, 'projeto', 'valor_impacto');
+    const partes = [];
+    if (cs.length) partes.push(`está em ${plural(unicos(cs, 'projeto'), 'projeto', 'projetos')} com cenário, somando ${rs(soma(cs, 'valor_impacto'))}${porC.length ? ` (mais no ${porC[0][0]})` : ''}`);
+    if (pa.length) partes.push(`tem ${rs(soma(pa, 'valor_saldo'))} de padrão de entrada pendente`);
+    if (dp.length) partes.push(`tem ${rs(soma(dp, 'valor_abs'))} de depósito fora do projeto`);
+    if (sc.length) partes.push(`tem ${rs(soma(sc, 'impacto_abs'))} de saldo deixado por outras empresas nos nossos depósitos`);
+    b.push(P(partes.length ? cap(juntarE(partes)) + '.' : 'Ele não aparece nas pendências do painel.'));
+    if (porP.length) b.push(P(`O projeto em que ele mais pesa é o ${porP[0][0]} (${rs(porP[0][1])}).`), Acoes([perguntaAcao(`Abrir o ${porP[0][0]}`, `Me fala do ${porP[0][0]}`)]));
+    b.push(Sub('Mostrei o material em todos os dados, sem os filtros do painel.'));
+    return resp(b, ['Quais materiais têm mais impacto?'], { tipo: 'material', m });
+  }
+  function respPeriodo(per, q, e, esc0, comparar) {
+    const pers = comparar && e.periodos.length >= 2 ? e.periodos.slice(0, 2) : [per];
+    const resumo = p => {
+      const esc = Object.assign({}, esc0, { per: p }), n = numeros(esc), cs = dados('casos', esc).filter(r => codCen(r.cenario) !== 'i');
+      return { p, v221: n.v221, v222: n.v222, cen: soma(cs, 'valor_impacto'), porC: agrupa(cs, r => codCen(r.cenario), 'valor_impacto'), dep: soma(dados('deposito', esc).filter(pend), 'valor_abs'), tr: dados('transf', esc).length };
+    };
+    const rs_ = pers.map(resumo), b = [], onde = descEsc(esc0);
+    if (rs_.length === 2) {
+      const [a, c] = rs_, var_ = (x, y) => x ? (y >= x ? '+' : '') + pct((y - x) / x) : '–';
+      b.push(P(`Comparando ${perTxt(a.p.v)} com ${perTxt(c.p.v)}${onde ? ' ' + onde : ''}: as saídas foram de ${rs(a.v221)} para ${rs(c.v221)} (${var_(a.v221, c.v221)}) e as devoluções, de ${rs(a.v222)} para ${rs(c.v222)} (${var_(a.v222, c.v222)}).`));
+      b.push(P(`Nos cenários (pela data da última movimentação), ${rs(a.cen)} contra ${rs(c.cen)}; no depósito fora do projeto, ${rs(a.dep)} contra ${rs(c.dep)}; no jogo de escrita, ${int(a.tr)} contra ${int(c.tr)} transferências.`));
+    } else {
+      const a = rs_[0];
+      b.push(P(`Em ${perTxt(a.p.v)}${onde ? ' ' + onde : ''}, saíram `, B(rs(a.v221)), ` para projetos e voltaram ${rs(a.v222)} (${pct(a.v221 ? a.v222 / a.v221 : NaN)}).`));
+      b.push(P(a.cen >= 0.5 ? [`Os casos com última movimentação nesse período somam ${rs(a.cen)}`, a.porC.length ? `, mais no cenário ${a.porC[0][0]} (${rs(a.porC[0][1])})` : '', '. '] : 'Nenhum caso dos cenários tem a última movimentação nesse período. ',
+        `O depósito fora do projeto tem ${rs(a.dep)} pendentes, e houve ${plural(a.tr, 'transferência', 'transferências')} no jogo de escrita.`));
+      if (a.p.v === ultimoMes() || a.p.v === ultimoMes().slice(0, 4)) b.push(Sub(`A MB51 vai até ${((D.base || {}).periodo_mb51 || [])[1] || '—'}, então esse período ainda não fechou.`));
+      if (a.p.tipo === 'ano') b.push(Acoes([[`Mostrar ${a.p.v} nos gráficos`, () => { estado.anoFluxo = a.p.v; estado.geralMes = ''; irPara('geral'); }]]));
+    }
+    b.push(notaFiltros());
+    return resp(b, ['Quais projetos tratar primeiro?', 'Qual a taxa de devolução?'], { tipo: 'periodo', per });
+  }
+
+  /* ---------- glossário ---------- */
+  const GLOSS = [
+    [['tmv 221', 'movimento 221', '221'], () => 'O TMv 221 é a saída do material do nosso depósito para o projeto (elemento PEP -SUPR).'],
+    [['tmv 222', 'movimento 222', '222'], () => 'O TMv 222 é a devolução do material do projeto para o nosso depósito.'],
+    [['mb51'], () => 'A MB51 é a lista de movimentos de material do SAP. ' + regra('Escopo MB51')],
+    [['elemento pep', 'supr', 'pep'], () => 'O elemento PEP -SUPR é o suprimento do projeto: é nele que o material sai (221) e volta (222).'],
+    [['letra do projeto', 'a e c', 'aberto e concluido'], () => regra('Chave do projeto'), 'Chave do projeto'],
+    [['valores', 'preco medio', 'preco', 'como e o valor', 'valor do material', 'como calcula o valor', 'valor e calculado', 'calculo do valor', 'como e calculado o valor', 'de onde vem o valor', 'como chega no valor', 'como chegou no valor'], () => regra('Valores'), 'Valor'],
+    [['empresa da matricula', 'de que empresa'], () => regra('Empresa da matrícula'), 'Empresa da matrícula'],
+    [['mesma pessoa'], () => regra('Mesma pessoa'), 'Mesma pessoa'],
+    [['retirada da neoenergia', 'neoenergia retirou'], () => regra('Retirada da Neoenergia'), 'Retirada da Neoenergia'],
+    [['cji3 cortada', 'cortada', 'limite de linhas'], () => regra('CJI3 cortada'), 'CJI3 cortada'],
+    [['projeto proprio', 'prop'], () => regra('Projeto próprio da Neo'), 'Projeto próprio da Neoenergia'],
+    [['responsavel pelo projeto', 'responsavel do projeto'], () => regra('Responsável pelo projeto'), 'Responsável pelo projeto'],
+    [['inventario', 'multa', 'multas', 'falta contabil', 'sobra fisica', 'objetivo do painel', 'para que serve', 'distorcao', 'distorce', 'estoque virtual'], () => 'O objetivo do painel é mostrar as movimentações indevidas que distorcem o estoque virtual e causam problema no inventário. Falta contábil é multada, com o valor do material corrigido em 5% ou 10% a mais, e sobra física (estoque físico maior que o virtual) é acrescentada ao saldo do nosso depósito.'],
+  ];
+  function respGlossario(q) {
+    for (const [termos, fn, tit] of GLOSS) if (algum(q, termos)) { const t = fn(); if (t) return resp([tit ? P(B(tit + ': '), t) : P(t)], ['Quais são os cenários?', 'Quais projetos tratar primeiro?'], { tipo: 'glossario' }); }
+    return null;
+  }
+
+  /* ---------- conversa ---------- */
+  let ctx = null;
+  function respAjuda() {
+    return resp([P('Eu respondo com os dados do painel. Pode perguntar do seu jeito, por exemplo:'),
+      Passos([['um projeto: "me fala do A-0399621" ou só "0399621";'], ['um cenário: "o que é o cenário E?" ou "por que o A está alto?";'],
+        ['um cartão ou gráfico: "qual a taxa de devolução?", "o que é jogo de escrita?";'], ['quem e onde: "qual depósito tem mais problema?", "quem da Neo mais mexeu no nosso depósito?";'],
+        ['como resolver: "como resolvo o depósito fora do projeto?", "e como resolver esse projeto?";'], ['período: "como foi 2025?", "compara 2024 com 2025".']]),
+      Sub('Os números seguem os filtros ligados no painel. Funciono por regras, sem IA: se eu não entender, tente com outras palavras.')], sugestoesIniciais());
+  }
+  function sugestoesIniciais() {
+    if (!D) return [];
+    const cs = filtrar('casos').filter(r => codCen(r.cenario) !== 'i'), porC = agrupa(cs, r => codCen(r.cenario), 'valor_impacto');
+    const porCid = agrupa(cs, r => ROTDEP(r.dep), 'valor_impacto').filter(([k]) => CIDADES.some(c => c.nome === k));
+    return ['Quais projetos tratar primeiro?', porC.length ? `Por que o cenário ${porC[0][0]} está alto?` : 'Quais são os cenários?', 'Como resolver o depósito fora do projeto?',
+      'O que é jogo de escrita?', 'Tem projeto para atualizar a CJI3?', porCid.length ? `Como está ${porCid[0][0]}?` : 'Qual a taxa de devolução?'];
+  }
+  function modoDe(q) {
+    if (algum(q, RESOLVER)) return 'resolver';
+    if (algum(q, PORQUE)) return 'porque';
+    if (algum(q, OQUE)) return 'oque';
+    return 'resumo';
+  }
+  function dimDe(q) {
+    const t = q.txt, qual = '\\b(?:qual|quais|que|em que|de que|qual e o|qual e a|quais sao os|quais sao as)\\s+(?:o\\s+|a\\s+|os\\s+|as\\s+)?(?:(?:pior|piores|maior|maiores|principal|principais|melhor|melhores)\\s+)?';
+    const tem_ = (pal, extra) => new RegExp(qual + '(?:' + pal + ')\\b').test(t) || new RegExp('\\bpor (?:' + pal + ')\\b').test(t)
+      || new RegExp('\\b(?:o|a|os|as)\\s+(?:' + pal + ')\\s+(?:com|que|de|tem)\\s+(?:mais|maior)\\b').test(t) || (extra && extra.test(t));
+    if (tem_('matricula|matriculas|usuario|usuarios|pessoa|pessoas|funcionario|funcionarios|colaborador|colaboradores', /\bquem\b/)) return 'matricula';
+    if (tem_('material|materiais|item|itens|codigo|codigos')) return 'material';
+    if (tem_('setor|setores')) return 'setor';
+    if (tem_('deposito|depositos|cidade|cidades|base|bases', /\bonde\b/)) return 'deposito';
+    if (tem_('empresa|empresas')) return 'empresa';
+    if (tem_('responsavel|responsaveis')) return 'responsavel';
+    if (tem_('processo|processos')) return 'processo';
+    if (tem_('projeto|projetos', /\bprojetos com mais\b|\bmaiores projetos\b/)) return 'projeto';
+    return '';
+  }
+  function temaDe(q) {
+    if (/%|\bpercent|\bporcent|\btaxa\b|\bindice\b/.test(q.txt) && /devol/.test(q.txt)) return 'taxa';
+    for (const [k, frases] of TEMAS) if (algum(q, frases)) return k;
+    return '';
+  }
+  const SAUDACAO = { 'bom dia': 'Bom dia!', 'boa tarde': 'Boa tarde!', 'boa noite': 'Boa noite!' };
+
+  const RANKAVEL = ['deposito', 'padrao', 'jogo', 'terceiros'];
+  // junta o recorte da pergunta anterior (lugar, período, responsável) com o da pergunta de agora
+  const juntarEsc = (velho, novo) => ({ dep: novo.dep || (velho && velho.dep) || null, per: novo.per || (velho && velho.per) || null, resp: novo.resp || (velho && velho.resp) || '' });
+  function responder(texto) {
+    const txt = norm(texto);
+    const q = { txt, toks: txt.split(/[\s,.\/]+/).filter(Boolean) };
+    if (!txt) return null;
+    if (!D) return resp([P('Os dados ainda não carregaram. Espere o painel abrir ou leia a pasta em Atualizar dados.')]);
+    if (/^(limpar|limpa|nova conversa|recomecar|apagar conversa|reiniciar)$/.test(txt)) { limpar(); return null; }
+    const e = entidades(texto, q), modo = modoDe(q), tema = temaDe(q), dim = dimDe(q), comparar = algum(q, COMPARAR);
+    const ranking_ = algum(q, RANKING) || /\b(quem|qual|quais|onde)\b.*\bmais\b/.test(txt);
+    const nada = !e.projetos.length && !e.projDesconhecidos.length && !e.mats.length && !e.usuarios.length && !e.deps.length && !e.cens.length && !e.periodos.length && !tema && !e.empresa && !e.resp;
+    const curto = q.toks.length <= 4;
+    const remete = /\b(isso|esse|essa|esses|essas|ele|ela|eles|elas|nisso|nesse|nessa|dele|dela|disso|desse|dessa|aquele|aquilo|ai)\b/.test(txt) || /^(e|entao|mas|tambem)\b/.test(txt);
+    const assuntoNovo = /\bprojetos?\b/.test(txt) && !!e.resp && !/^e\b/.test(txt);
+    const continua = !!ctx && (curto || remete) && !assuntoNovo;
+    let esc = { dep: e.deps[0] || null, per: e.periodos.length === 1 && !comparar ? e.periodos[0] : null, resp: e.resp || '' };
+    const r = (() => {
+      if (nada && algum(q, AJUDA)) return respAjuda();
+      const saud = SAUDA.find(s => (' ' + txt + ' ').includes(' ' + s + ' '));
+      const resto = txt.replace(/\b(oi+|ola|bom dia|boa tarde|boa noite|e ai|eai|opa|salve|fala|hey|prezado|prezada|tudo bem|tudo bom|tudo certo|beleza|como vai|como voce esta|claude|assistente|amigo|chefe)\b/g, ' ').trim();
+      if (nada && saud && resto.split(/\s+/).filter(Boolean).length <= 1) return resp([P(SAUDACAO[saud] || 'Olá!', ' Pode perguntar sobre um projeto, um cenário ou um número do painel.')], sugestoesIniciais());
+      if (nada && OBRIGADO.some(s => (' ' + txt + ' ').includes(' ' + s + ' ')) && q.toks.length <= 6) return resp([P('Por nada! Se precisar de mais alguma coisa, é só perguntar.')]);
+      // 1) projeto, matrícula e material citados
+      if (e.projetos.length) return respProjeto(e.projetos[0], q, e, modo);
+      if (e.projDesconhecidos.length && !e.mats.length && !e.usuarios.length) {
+        const bs = D.base || {};
+        return resp([P(`Não achei o projeto ${e.projDesconhecidos[0]} nas bases: ele não tem saída, devolução, caso nem cadastro nos dados lidos (MB51 de ${(bs.periodo_mb51 || [])[0] || '—'} a ${(bs.periodo_mb51 || [])[1] || '—'}). Confira o número.`)], ['Quais projetos tratar primeiro?']);
+      }
+      if (e.usuarios.length && !(ranking_ && tema)) return respUsuario(e.usuarios[0], q, e);
+      if (e.mats.length && !tema && !e.cens.length) return respMaterial(e.mats[0], q, e);
+      if (e.matsDesconhecidos.length && !e.mats.length && !tema) return resp([P(`Não achei o material ${e.matsDesconhecidos[0]} nas pendências do painel (cenários, padrão de entrada, depósito fora do projeto, outras empresas e jogo de escrita). Confira o código.`)], ['Quais materiais têm mais impacto?']);
+      // 2) continuação curta ("e em 2025?", "e Petrolina?", "quais os maiores?", "por quê?", "como resolvo isso?")
+      if (continua && !e.cens.length && !tema && !(e.deps.length && !/^e\b/.test(txt) && !curto)) {
+        const escF = juntarEsc(ctx.esc, esc);
+        if (ctx.tipo === 'cenario') {
+          esc = escF; e.cens = [ctx.g];
+          if (ranking_ && (!dim || dim === 'projeto')) return respPontuacao(q, e, esc, modo);
+          if (ranking_ && dim) return respRanking(dim, '', q, e, esc);
+          return respCenario(ctx.g, q, e, esc, modo);
+        }
+        if (ctx.tipo === 'tema' && TEMA_FN[ctx.k] && !(['cadastro', 'mesproj', 'dados'].includes(ctx.k) && (e.periodos.length || e.deps.length || e.resp || e.empresa))) {
+          esc = escF; if (!e.empresa && ctx.empresa) e.empresa = ctx.empresa;
+          if (ranking_ && RANKAVEL.includes(ctx.k)) return respRanking(dim || (ctx.k === 'jogo' || ctx.k === 'terceiros' ? 'matricula' : 'projeto'), ctx.k, q, e, esc);
+          if (ranking_ && ['geral', 'cenarios', 'pontuacao', 'pendencias'].includes(ctx.k)) return dim && dim !== 'projeto' ? respRanking(dim, '', q, e, esc) : respPontuacao(q, e, esc, modo);
+          return TEMA_FN[ctx.k](q, e, esc, modo);
+        }
+        if (ctx.tipo === 'ranking') {
+          esc = escF; if (!e.empresa && ctx.empresa) e.empresa = ctx.empresa; if (ctx.g && !e.cens.length) e.cens = [ctx.g];
+          if (modo !== 'resumo' && ctx.tema && TEMA_FN[ctx.tema]) return TEMA_FN[ctx.tema](q, e, esc, modo);
+          if (modo === 'resolver' && !ctx.g) return respPlano(q, e, esc);
+          if (modo !== 'resumo' && ctx.g) return respCenario(ctx.g, q, e, esc, modo);
+          return ctx.dim === 'projeto' ? respPontuacao(q, e, esc, modo) : respRanking(dim && ranking_ ? dim : ctx.dim, ctx.tema || '', q, e, esc);
+        }
+        if (!e.periodos.length && !e.deps.length && !e.resp && !e.empresa) {
+          if (ctx.tipo === 'projeto') return respProjeto(ctx.num, q, e, modo);
+          if (ctx.tipo === 'local') return respLocal(ctx.d, q, e);
+          if (ctx.tipo === 'resp') return respResp(ctx.rp, q, e);
+          if (ctx.tipo === 'usuario') return respUsuario(ctx.u, q, e);
+          if (ctx.tipo === 'material') return respMaterial(ctx.m, q, e);
+        }
+      }
+      // 3) cenário
+      if (e.cens.length) {
+        const listaProj = /\b(quais|lista|liste|listar|mostra|mostre)\b(?:\s+\S+){0,3}\s+projetos?\b|\bque projetos?\b|\bprojetos?\s+(?:que\s+)?(?:tem|tenham|com)\b.*\bcenario/.test(txt);
+        if (e.cens.length >= 2 && !ranking_ && !listaProj) return respVariosCen(e.cens, q, e, esc);
+        if ((listaProj || (ranking_ && (dim === 'projeto' || !dim))) && modo !== 'porque' && modo !== 'oque') return respPontuacao(q, e, esc, modo);
+        if (ranking_ && dim && dim !== 'projeto' && modo !== 'porque') return respRanking(dim, '', q, e, esc);
+        return respCenario(e.cens[0], q, e, esc, modo);
+      }
+      // 4) assunto (cartão, gráfico, página), com ranking quando pedido
+      if (tema) {
+        if (ranking_ && dim && dim !== 'projeto' && (RANKAVEL.includes(tema) || tema === 'pontuacao')) return respRanking(dim, tema === 'pontuacao' ? '' : tema, q, e, esc);
+        if (ranking_ && dim === 'projeto' && RANKAVEL.includes(tema)) return respRanking('projeto', tema, q, e, esc);
+        if (['cenarios', 'geral', 'pendencias'].includes(tema) && modo === 'resolver') return respPlano(q, e, esc);
+        if ((tema === 'saidas' || tema === 'devolucoes') && modo === 'oque') { const g = respGlossario(q); if (g) return g; }
+        return TEMA_FN[tema](q, e, esc, modo);
+      }
+      if (e.empresa && !e.deps.length && !e.periodos.length && !ranking_) return respTerceiros(q, e, esc, modo);
+      // 5) ranking sem assunto
+      if (ranking_ && dim && dim !== 'projeto') return respRanking(dim, dim === 'matricula' || (dim === 'empresa' && e.empresa) ? 'terceiros' : '', q, e, esc);
+      if (ranking_ && (dim === 'projeto' || /\bprojetos?\b/.test(txt))) return respPontuacao(q, e, esc, modo);
+      // 6) período, lugar e responsável
+      if (e.periodos.length) return respPeriodo(e.periodos[0], q, e, { dep: esc.dep, resp: esc.resp }, comparar);
+      if (e.deps.length) return respLocal(e.deps[0], q, e);
+      if (e.resp) return respResp(e.resp, q, e);
+      // 7) glossário
+      const g = respGlossario(q); if (g) return g;
+      if (modo === 'resolver' && !ranking_) return respPlano(q, e, esc);
+      if (ranking_ || modo === 'resolver') return respPontuacao(q, e, esc, modo);
+      if (/\bprojetos?\b/.test(txt) && !curto) return respGeral(q, e, esc);
+      return resp([P('Não entendi bem a pergunta. Você pode citar um projeto (como A-0399621), um cenário (A a F), um depósito, uma matrícula, um cartão do painel ou um período.')], sugestoesIniciais());
+    })();
+    if (r && r.ctx) { r.ctx.esc = esc; if (e.empresa) r.ctx.empresa = e.empresa; if (e.cens[0] && GRUPO[e.cens[0]] && !r.ctx.g) r.ctx.g = e.cens[0]; }
+    return r;
+  }
+
+  /* ---------- tela ---------- */
+  let ui = null;
+  function montar() {
+    if (ui) return ui;
+    const bt = el('button', 'chat-botao'); bt.type = 'button'; bt.title = 'Assistente do painel'; bt.setAttribute('aria-label', 'Abrir o assistente do painel'); bt.setAttribute('aria-expanded', 'false');
+    bt.innerHTML = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>';
+    const cx = el('section', 'chat-caixa'); cx.hidden = true; cx.id = 'chat-caixa'; cx.setAttribute('role', 'dialog'); cx.setAttribute('aria-label', 'Assistente do painel');
+    bt.setAttribute('aria-controls', 'chat-caixa');
+    const cab = el('div', 'chat-cab'); cab.appendChild(el('strong', null, 'Assistente do painel'));
+    const fe = el('button', 'chat-fechar', '×'); fe.type = 'button'; fe.title = 'Fechar'; fe.setAttribute('aria-label', 'Fechar o assistente'); cab.appendChild(fe);
+    const msgs = el('div', 'chat-msgs'); msgs.setAttribute('aria-live', 'polite');
+    const sug = el('div', 'chat-sugest'); sug.setAttribute('aria-label', 'Sugestões de perguntas');
+    const form = el('form', 'chat-rodape'); form.setAttribute('autocomplete', 'off');
+    const ent = el('input', 'chat-entrada'); ent.type = 'text'; ent.placeholder = 'Faça sua pergunta sobre o painel…'; ent.setAttribute('aria-label', 'Sua pergunta'); ent.maxLength = 400;
+    const env = el('button', 'chat-enviar', 'Enviar'); env.type = 'submit';
+    form.append(ent, env); cx.append(cab, msgs, sug, form);
+    document.body.append(cx, bt);
+    bt.addEventListener('click', () => cx.hidden ? abrirC() : fechar());
+    fe.addEventListener('click', fechar);
+    cx.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fechar(); } });
+    form.addEventListener('submit', ev => { ev.preventDefault(); const t = ent.value.trim(); if (!t) return; ent.value = ''; perguntar(t); });
+    ui = { bt, cx, msgs, sug, ent };
+    return ui;
+  }
+  function abrirC() {
+    montar();
+    ui.cx.hidden = false; ui.bt.classList.add('ativo'); ui.bt.setAttribute('aria-expanded', 'true'); ui.bt.setAttribute('aria-label', 'Fechar o assistente do painel');
+    if (!ui.msgs.childElementCount) { adicionar('bot', [P('Olá, o que deseja?')]); chips(sugestoesIniciais()); }
+    setTimeout(() => ui.ent.focus(), 30);
+  }
+  function fechar() {
+    if (!ui) return;
+    ui.cx.hidden = true; ui.bt.classList.remove('ativo'); ui.bt.setAttribute('aria-expanded', 'false'); ui.bt.setAttribute('aria-label', 'Abrir o assistente do painel'); ui.bt.focus();
+  }
+  function adicionar(quem, blocos) {
+    const m = el('div', 'chat-msg ' + quem);
+    for (const b of blocos) if (b) m.appendChild(b);
+    ui.msgs.appendChild(m);
+    if (quem === 'bot' && m.offsetHeight > ui.msgs.clientHeight - 40) ui.msgs.scrollTop = m.offsetTop - ui.msgs.offsetTop - 8;
+    else ui.msgs.scrollTop = ui.msgs.scrollHeight;
+    return m;
+  }
+  function chips(lista_) {
+    ui.sug.replaceChildren();
+    for (const t of [...new Set(lista_ || [])].slice(0, 6)) { const c = el('button', 'chat-chip', t); c.type = 'button'; c.addEventListener('click', () => perguntar(t)); ui.sug.appendChild(c); }
+    ui.sug.hidden = !ui.sug.childElementCount;
+  }
+  function limpar() { if (!ui) return; ui.msgs.replaceChildren(); ctx = null; adicionar('bot', [P('Olá, o que deseja?')]); chips(sugestoesIniciais()); }
+  let ocupado = false;
+  function perguntar(t) {
+    montar(); if (ui.cx.hidden) abrirC();
+    if (ocupado) return;
+    ocupado = true;
+    adicionar('eu', [P(t)]);
+    const pp = el('p', 'chat-pensando'); pp.append('Pensando', el('span', null, '.'), el('span', null, '.'), el('span', null, '.'));
+    const pensando = adicionar('bot', [pp]);
+    setTimeout(() => {
+      let r;
+      try { r = responder(t); } catch (err) { console.error(err); r = resp([P('Tive um problema para montar essa resposta. Tente perguntar de outro jeito.')]); }
+      pensando.remove(); ocupado = false;
+      if (!r) return;
+      const saud = SAUDA.find(s => SAUDACAO[s] && (' ' + norm(t) + ' ').includes(' ' + s + ' '));
+      if (saud && r.blocos[0] && r.blocos[0].tagName === 'P' && !r.blocos[0].textContent.startsWith(SAUDACAO[saud])) r.blocos[0].prepend(SAUDACAO[saud] + ' ');
+      adicionar('bot', r.blocos);
+      if (r.ctx) ctx = r.ctx;
+      chips(r.sug && r.sug.length ? r.sug : sugestoesIniciais());
+    }, 260);
+  }
+  // texto puro da resposta (para os testes)
+  function respostaTexto(t) {
+    const r = responder(t); if (!r) return '';
+    if (r.ctx) ctx = r.ctx;
+    const d = document.createElement('div'); for (const b of r.blocos) d.appendChild(b);
+    return [...d.childNodes].map(n => n.tagName === 'DIV' && n.classList.contains('chat-acoes') ? '[' + [...n.children].map(x => x.textContent).join(' | ') + ']'
+      : n.tagName === 'OL' ? [...n.children].map((li, i) => `${i + 1}. ${li.textContent}`).join('\n') : n.querySelector && n.querySelector('table') ? [...n.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent).join(' | ')).join('\n') : n.textContent).join('\n');
+  }
+  return { montar, abrir: abrirC, fechar, perguntar, respostaTexto, limpar, _norm: norm, _ent: t => { const x = norm(t); return entidades(t, { txt: x, toks: x.split(/[\s,.\/]+/).filter(Boolean) }); }, _ctx: () => ctx, _zerarCtx: () => { ctx = null; } };
+})();
+
 /* ---------- início ---------- */
 (async function iniciar() {
   iniciarTopo();
   ligarFiltros();
   ligarAtualizar();
+  ASSIST.montar();
   addEventListener('hashchange', renderizar);
   temPastaGuardada = !!(await pastaGuardada());
   const aviso = $('#carregando');
