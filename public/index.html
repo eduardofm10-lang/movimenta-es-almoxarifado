@@ -580,7 +580,7 @@ a.botao[hidden] { display: none; }
         <div class="grafico"></div>
       </article>
     </div>
-    <p class="aviso"><b>Empresa do caso:</b> A e B = quem colocou o material; C = quem retirou; E e i = a dona do projeto; F = Neoenergia. D1 e D2 ficam <b>a identificar</b> até a CJI3 mostrar quem colocou o material. <b>Depósito afetado:</b> A e D no que recebeu a devolução (222); C, E e i no da nossa saída (221); B e F no DEPOSITO do projeto no cadastro. Caso com mais de uma empresa ou mais de um depósito aparece uma vez para cada, com o impacto dividido pela quantidade (coluna Parte), e a soma fecha com o total. <span id="txt-so-cji3" hidden><b>Só na CJI3:</b> o que nós lançamos e a MB51 da pasta não tem, quase sempre de antes do primeiro mês baixado; entra no saldo nosso.</span> <b>Ida e volta (i):</b> <span id="txt-ida"></span></p>
+    <p class="aviso"><b>Empresa do caso:</b> A e B = quem colocou o material; C = quem retirou; E e i = a dona do projeto; F = Neoenergia. D1 e D2 ficam <b>a identificar</b> até a CJI3 mostrar quem colocou o material. <b>Depósito afetado:</b> A e D no que recebeu a devolução (222); C, E e i no da nossa saída (221); B e F no DEPOSITO do projeto no cadastro. Caso com mais de uma empresa ou mais de um depósito aparece uma vez para cada, com o impacto dividido pela quantidade (coluna Parte), e a soma fecha com o total. <span id="txt-anterior" hidden></span> <b>Ida e volta (i):</b> <span id="txt-ida"></span></p>
     <article class="cartao">
       <header class="banda"><h3><svg class="icone"><use href="#i-tabela"/></svg>Casos por projeto e material</h3><span class="nota-cab" id="sel-casos"></span></header>
       <div id="tab-casos"></div>
@@ -804,7 +804,8 @@ a.botao[hidden] { display: none; }
    aplica as regras e devolve os dados do painel já compactados (gzip).
    ===================================================================================== */
 'use strict';
-const VERSAO_MOTOR = '3.8.0';
+const VERSAO_MOTOR = '3.9.0';
+const ANO_PAINEL = 2021; // o painel mostra os movimentos de 01/01 deste ano em diante; o que é de antes só serve para justificar
 const EMPRESA_RETIRADA_IGNORADA = 'NEOENERGIA';
 const TMV_PROJETO = new Set(['221', '222']);
 // SM/DM para projeto-concreto (postes): também vai do depósito para o projeto e volta; conta só no saldo dos cenários
@@ -823,6 +824,9 @@ const MATERIAIS_PADRAO = { '3341027': '5 m', '3341028': '7 m', '3341064': '5 m',
 const PREFIXO_EMPRESA = { CNG: 'CENEGED', CLP: 'NEOENERGIA', NEO: 'NEOENERGIA', AMA: 'AMARA', DIN: 'DINAMO', GVB: 'CGB ENGENHARIA', EFZ: 'EFICAZ ENGENHARIA' };
 const SEP = '\u0001';
 const DIA_MS = 86400000;
+const DIA_INICIO = Math.round(Date.UTC(ANO_PAINEL, 0, 1) / DIA_MS), deAntes = r => r.dia < DIA_INICIO;
+// Saldo de antes do início do painel: só abate. Leva o saldo do período em direção a zero, sem passar dele; nunca cria nem aumenta pendência.
+const abate = (per, ant) => per < -TOL && ant > TOL ? Math.min(-per, ant) : per > TOL && ant < -TOL ? -Math.min(per, -ant) : 0;
 
 const COLS_MB51 = {
   centro: ['Cen.', 'Centro'], deposito: ['Dep.', 'Depósito'],
@@ -859,6 +863,8 @@ const OBRIG_CJI3 = ['projeto', 'doc_ref', 'material', 'qtd'];
 
 const REGRAS = [
   ['Pastas lidas', "MB51: pasta 'MB51 - Comercial'. CJI3: pasta 'CJI3 - Projetos Comercial 2'. Cadastro: arquivo Cadastros_MB51_CJI3.xlsx dentro da pasta escolhida (por exemplo, em Nova pasta). Arquivos .XLS que o SAP exporta como texto (ANSI ou Unicode), .xlsx, .xls, .csv e .txt. Linha repetida entre arquivos conta uma vez (vale o arquivo mais recente)."],
+  ['Período do painel', `O painel mostra só os movimentos de 01/01/${ANO_PAINEL} em diante, pela data do lançamento (Dt.lçto.), não pelo mês do projeto. O que é de antes, na MB51 e na CJI3, fica fora de todas as páginas, do Excel e do Cadastro pendente e serve só para justificar (regra Saldo anterior). Projeto que só se movimentou antes de ${ANO_PAINEL} não aparece.`],
+  ['Saldo anterior', `O que ficou do nosso lado antes de ${ANO_PAINEL}: saídas menos devoluções da MB51, mais o que só a CJI3 mostra. Ele só abate, nunca cria nem aumenta pendência: se de ${ANO_PAINEL} em diante voltou mais do que saiu, o que tinha saído antes justifica até zerar; se saiu mais do que voltou, o que tinha voltado a mais antes justifica até zerar. A coluna Saldo anterior mostra só a parte usada, para a conta fechar: saída menos devolução mais saldo anterior = saldo. Vale nos cenários (por projeto e material), no padrão de entrada, no depósito fora do projeto (por depósito) e nas outras empresas no depósito (por empresa, depósito e material). No cenário C ele entra inteiro, porque é ele que mostra que o material retirado pela outra empresa era nosso. Nos cenários B, C e F, o que a outra empresa ou a Neoenergia fez antes de ${ANO_PAINEL} também só abate.`],
   ['Chave do projeto', 'O número de 7 dígitos. A-0450650 e C-0450650 são o mesmo projeto (A = aberto, C = concluído/unitizado). O status mostra C se alguma base já trouxe a letra C.'],
   ['Ligação MB51 x CJI3', 'Nº doc.ref + ExRf (CJI3) = Doc.mat. + AnoDM (MB51).'],
   ['Valores', 'Valor do próprio documento na CJI3 quando o documento está nela; senão, quantidade x preço médio (mediana) do material na CJI3; a aba Precos do cadastro tem prioridade.'],
@@ -868,11 +874,11 @@ const REGRAS = [
   ['Empresa da matrícula', 'Pela aba Usuarios do cadastro. Sem cadastro: prefixo (CNG, CLP, NEO, AMA, DIN, GVB, EFZ) ou presença na MB51 do contrato; e a matrícula aparece em Cadastro pendente > Matrículas.'],
   ['Mesma pessoa', "Nome igual no cadastro, sem o sufixo da outra empresa (ex.: 'VICTOR SMITH - AMARA')."],
   ['Responsável pelo projeto', 'Pela aba Projetos do cadastro. Projeto de outra empresa: tudo o que saiu do nosso depósito tem que voltar (saldo nosso = 0).'],
-  ['Cenário A', 'Outra empresa deixou saldo positivo e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito.'],
+  ['Cenário A', `Outra empresa deixou saldo positivo e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito. A nossa devolução é de ${ANO_PAINEL} em diante; a entrada da outra empresa pode ser anterior, e aí a coluna Marcadores avisa.`],
   ['Cenário B', 'Outra empresa deixou saldo positivo em projeto da CENEGED: no jogo de escrita esse saldo abate a nossa baixa. Quando nós não movimentamos o material, o caso fica no mês da última movimentação da outra empresa na CJI3.'],
   ['Cenário C', 'Outra empresa retirou mais do que colocou e nós tínhamos colocado: o nosso material foi para o estoque dela. Em projeto da CENEGED, a retirada da Neoenergia não entra.'],
-  ['Cenário D1/D2', 'Por projeto e material, o painel compara o que saiu do nosso depósito com o que voltou, somando a MB51 e o que só a CJI3 mostra (regra Só na CJI3). Se voltou mais do que saiu, a diferença não foi colocada no projeto por nós, e a CJI3 é que diz de onde ela veio. D1: o projeto tem CJI3, mas ela não mostra entrada de outra empresa que explique. D2: o projeto ainda não tem CJI3; quando ela entrar, o caso some (se a saída foi nossa, de antes da MB51), vira A (outra empresa colocou) ou D1. Quando a entrada de outra empresa explica só parte da devolução (cenário A), a sobra aparece como D1 no mesmo projeto e material. Projeto mais antigo do que a base tem aviso na coluna Marcadores: no D2, projeto de antes do primeiro mês da MB51; no D1, projeto de antes do primeiro lançamento da CJI3.'],
-  ['Só na CJI3', 'A MB51 da pasta começa no primeiro mês baixado de cada depósito, e a CJI3 mostra a vida do projeto. O que nós lançamos no projeto (matrícula da CENEGED, movimento físico) e a MB51 da pasta não tem entra pela CJI3 no nosso saldo dos cenários, na coluna Só na CJI3. Lançamento que já está na MB51 (mesmo documento e material) não conta de novo, nem quando o SAP gravou com outro número (mesmo projeto, material, quantidade, sentido, dia e matrícula). Material que passa pelo estoque do projeto tem dois lançamentos: o Estorno proj.->próp. (412 Q), que a CJI3 mostra, e depois o SM proj.para projeto (221 Q), que a MB51 mostra, às vezes em outro dia ou em partes: do Estorno conta só o que passar do 221 Q. Vale só para os cenários: os cartões e o gráfico de saídas e devoluções, o depósito fora do projeto e o padrão de entrada usam só a MB51, porque a CJI3 não mostra o depósito. Material que só aparece na CJI3 não vira caso D, E nem i. Com a CJI3 do projeto na pasta, o saldo não depende de a MB51 ter todos os meses; sem a CJI3, projeto de antes da MB51 pode aparecer em D2 por falta da saída.'],
+  ['Cenário D1/D2', `Por projeto e material, o painel compara o que saiu do nosso depósito com o que voltou de ${ANO_PAINEL} em diante, somando a MB51 e o que só a CJI3 mostra, e desconta o saldo anterior. Se ainda assim voltou mais do que saiu, a diferença não foi colocada no projeto por nós, e a CJI3 é que diz de onde ela veio. D1: o projeto tem CJI3, mas ela não mostra entrada de outra empresa que explique. D2: o projeto ainda não tem CJI3; quando ela entrar, o caso some (se a saída foi nossa, de antes da MB51), vira A (outra empresa colocou) ou D1. Quando a entrada de outra empresa explica só parte da devolução (cenário A), a sobra aparece como D1 no mesmo projeto e material. Projeto mais antigo do que a base tem aviso na coluna Marcadores: no D2, projeto de antes do primeiro mês da MB51 da pasta; no D1, projeto de antes do primeiro lançamento da CJI3.`],
+  ['Só na CJI3', `O que nós lançamos no projeto (matrícula da CENEGED, movimento físico) e a MB51 da pasta não tem entra pela CJI3, só nos cenários: o que é de antes de ${ANO_PAINEL} vai para o saldo anterior, e o que é de ${ANO_PAINEL} em diante entra na saída ou na devolução nossa do caso, com aviso na coluna Marcadores. Lançamento que já está na MB51 (mesmo documento e material) não conta de novo, nem quando o SAP gravou com outro número (mesmo projeto, material, quantidade, sentido, dia e matrícula). Material que passa pelo estoque do projeto tem dois lançamentos: o Estorno proj.->próp. (412 Q), que a CJI3 mostra, e depois o SM proj.para projeto (221 Q), que a MB51 mostra, às vezes em outro dia ou em partes: do Estorno conta só o que passar do 221 Q. Os cartões e o gráfico de saídas e devoluções, o depósito fora do projeto e o padrão de entrada usam só a MB51, porque a CJI3 não mostra o depósito. Material que só aparece na CJI3 não vira caso D, E nem i.`],
   ['Cenário E', 'Projeto de outra empresa (cadastro) com saldo nosso positivo: material que saiu do nosso depósito e não voltou.'],
   ['Cenário F', 'Reclassificação contábil da Neoenergia mexeu no saldo de material que nós movimentamos. Como o jogo de escrita usa o saldo do projeto, isso pode gerar nova saída (quando tira) ou devolução de material inexistente (quando coloca).'],
   ['Empresa do caso', 'Nas movimentações suspeitas, cada caso fica com a empresa do outro lado: A e B = quem colocou o material no projeto; C = quem retirou; E e i = a dona do projeto (Responsável no cadastro); F = Neoenergia, que reclassificou. Quando há mais de uma empresa no mesmo caso, ele vira uma linha por empresa, com o impacto dividido pela quantidade de cada uma. D1 e D2 ficam A identificar até a CJI3 mostrar quem colocou o material.'],
@@ -890,8 +896,8 @@ const REGRAS = [
   ['Projeto próprio da Neo', 'PROP, PRÓP. ou PRÓPRIA na Descrição Projeto indicam projeto próprio da Neoenergia: se o Responsável no cadastro for outro, o projeto vai para Cadastro pendente. LN EQ e LN EQP são da equipe própria da Neoenergia: marcados como CENEGED, entram na lista de projetos repetidos no cadastro.'],
   ['Projetos repetidos no cadastro', 'Dois ou mais projetos da CENEGED com o mesmo PROCESSO, DEPOSITO, Urbano / Rural e mês do projeto: costumam ser o mesmo serviço, e um deles pode ser de outra empresa ou estar com uma coluna errada. Não contam a parte 2 do mesmo mês (PT.2, P2), EXTENSÃO DE REDE POSTINHO, NORMALIZAÇÃO e MAF. A coluna O que conferir mostra a pista: sigla da descrição, depósito que mais movimentou na MB51 e empresa que mais lançou na CJI3. Se a combinação for normal, escreva OK na coluna Observação dos projetos dela e ela sai da lista. Um projeto novo na mesma combinação volta a avisar.'],
   ['Transferência entre projetos', "222 de um projeto e 221 em outro com o mesmo material, quantidade, matrícula e depósito, em qualquer ano: (a) via estoque de projeto: 221 'SM proj.para projeto' até 65 min depois; (b) direta: 221 no documento seguinte (até 3 números) em até 2 min. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
-  ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início da base, não é o estoque contábil.'],
-  ['Projeto só com saque de sucata', 'Projeto em que entramos só para sacar sucata (222 lote SUCATA/ALIEN) sem nenhuma saída nossa de suprimento, nem na MB51 nem na CJI3.'],
+  ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início do painel, não é o estoque contábil.'],
+  ['Projeto só com saque de sucata', 'Projeto em que entramos só para sacar sucata (222 lote SUCATA/ALIEN) sem nenhuma saída nossa de suprimento, em qualquer data, nem na MB51 nem na CJI3.'],
   ['Cadastro', "Matrícula, projeto ou material (sem grupo) que aparece nas bases e não está no cadastro vai para Cadastro pendente e para o arquivo 'Cadastro para atualizar' (botão na página Atualizar dados)."],
   ['CJI3 cortada', `Arquivo da CJI3 com ${LIMITE_LINHAS_CJI3} linhas ou mais pode ter sido cortado pelo limite da transação.`],
 ];
@@ -1525,6 +1531,13 @@ function regraOutrasEmpresas(mb, cad, ativos, pu) {
   return out.sort((a, b) => b.t - a.t);
 }
 
+// O que a mesma empresa deixou ou tirou do mesmo depósito e material antes do início do painel (só para justificar o que aparece)
+function saldoOutrasAntes(susAntes, sus) {
+  const k = r => r.empresa + SEP + r.deposito + SEP + r.material, tem = new Set(sus.map(k)), g = new Map();
+  for (const r of susAntes) { const c = k(r); if (!tem.has(c) || !Number.isFinite(r.qtd)) continue; let o = g.get(c); if (!o) g.set(c, o = { empresa: r.empresa, deposito: r.deposito, material: r.material, q: 0 }); o.q += r.qtd; }
+  return [...g.values()].filter(o => Math.abs(o.q) > TOL);
+}
+
 /* ---------------------------------- regras ---------------------------------- */
 // Projetos que já têm CJI3, mas com saída ou devolução (221/222 no elemento -SUPR) na MB51 que a CJI3 do projeto não mostra.
 // Um lançamento da MB51 está na CJI3 quando o número e o ano do documento e o material batem. Se não batem, ainda conta como achado quando a
@@ -1572,7 +1585,7 @@ function regraAtualizarCJI3(mv, cj, cm, proj, cortados, datas) {
     if (d && d.has(r.doc + SEP + r.ano + SEP + r.material)) return false;
     if (Number.isFinite(r.qtd) && r.qtd) {
       const x = livres.get([r.num, r.material, kq(r.qtd), r.qtd < 0 ? 'S' : 'E', r.dia, r.usuario].join(SEP));
-      if (x && x.length) { x.pop(); outroNumero++; return false; }
+      if (x && x.length) { x.pop(); if (!deAntes(r)) outroNumero++; return false; }
     }
     return true;
   });
@@ -1581,7 +1594,8 @@ function regraAtualizarCJI3(mv, cj, cm, proj, cortados, datas) {
   for (const x of livres.values()) for (const r of x) if (ehEstornoQ(r)) { const k = r.num + SEP + r.material; estoque.set(k, (estoque.get(k) || 0) + r.qtd); }
   for (const r of resto.sort((x, y) => x.t - y.t)) {
     const kE = r.num + SEP + r.material, disp = estoque.get(kE) || 0;
-    if (eh221Q(r) && r.q_projeto > 0 && disp >= r.q_projeto - TOL) { estoque.set(kE, disp - r.q_projeto); outroNumero++; continue; }
+    if (eh221Q(r) && r.q_projeto > 0 && disp >= r.q_projeto - TOL) { estoque.set(kE, disp - r.q_projeto); if (!deAntes(r)) outroNumero++; continue; }
+    if (deAntes(r)) continue; // de antes do início do painel: não é listado
     if (r.dia < inicio) { antesCJI3++; continue; } // de antes da CJI3 baixada: ela não teria como mostrar
     const c = corte.get(r.num), novo = c === undefined || r.dia > c;
     let o = g.get(r.num);
@@ -1706,8 +1720,7 @@ function classificarCJI3(cj, mb, usu, ativos, pu) {
   return out;
 }
 // Lançamento nosso que só a CJI3 mostra: movimento físico de matrícula da CENEGED que a MB51 da pasta não tem, nem com o mesmo número de
-// documento nem com outro. Quase sempre é de antes do primeiro mês baixado. Entra no nosso saldo dos cenários; sem ele, a devolução
-// de material que saiu antes da MB51 pareceria devolução a mais.
+// documento nem com outro. O que é de antes do início do painel vai para o saldo anterior; o resto entra na saída ou na devolução do caso.
 function soNaCJI3(cm, mb, mv, proj, dep, datas) {
   const cidadeDe = new Map(dep.map(d => [d.deposito, d.cidade])), cidades = new Set(cidadeDe.values()), cobre = new Map(), doProj = new Map(), porDep = new Map();
   let inicio = null;
@@ -1729,30 +1742,34 @@ function soNaCJI3(cm, mb, mv, proj, dep, datas) {
   const cand = cm.filter(r => r.grupo === 'CENEGED' && !itens.has(item(r)) && Number.isFinite(r.qtd) && r.qtd && Number.isFinite(r.dia) && !erroQtdCodigo(r));
   // 1º: o mesmo lançamento com outro número (projeto, material, quantidade, sentido, dia e matrícula). 2º: o que passou pelo estoque do projeto:
   // do Estorno proj.->próp. que ficou sem par, conta só o que passar do que a MB51 mostra em 221 Q no mesmo projeto e material.
-  const nums = new Set(cand.map(r => r.num)), docs = new Set(), livres = new Map(), q221 = new Map(), est = new Map(), kMat = r => r.num + SEP + r.material;
+  const nums = new Set(cand.map(r => r.num)), docs = new Set(), livres = new Map(), q221 = new Map(), est = new Map(), peso = new Map(), kMat = r => r.num + SEP + r.material;
   const kLin = (r, entra) => [r.num, r.material, entra ? 'S' : 'E', r.dia, Math.round(Math.abs(r.qtd) * 1000), r.usuario].join(SEP), mais = (m, k, n) => m.set(k, (m.get(k) || 0) + n);
   for (const r of cm) if (nums.has(r.num)) docs.add(r.num + SEP + item(r));
   for (const r of mv) if (nums.has(r.num) && r.supr && !docs.has(r.num + SEP + r.doc + SEP + r.ano + SEP + r.material)) { const k = kLin(r, r.q_projeto > 0), x = livres.get(k); if (x) x.push(r); else livres.set(k, [r]); }
   const semPar = cand.filter(r => { const x = livres.get(kLin(r, r.qtd > 0)); if (!x || !x.length) return true; x.pop(); return false; });
   for (const x of livres.values()) for (const r of x) if (eh221Q(r) && !(r.dia > datas.corte.get(r.num))) mais(q221, kMat(r), r.q_projeto); // 221 Q depois da CJI3 ainda não tem o Estorno nela
-  for (const r of semPar) if (ehEstornoQ(r)) mais(est, kMat(r), r.qtd);
-  const parte = r => { const e = ehEstornoQ(r) ? est.get(kMat(r)) : 0; return e > TOL ? Math.max(e - Math.max(q221.get(kMat(r)) || 0, 0), 0) / e : 1; };
-  const g = new Map(), projs = new Set(), projSaida = new Set();
-  let linhas = 0, valor = 0, antes = 0;
+  for (const r of semPar) if (ehEstornoQ(r)) { const k = kMat(r), x = est.get(k); if (x) x.push(r); else est.set(k, [r]); }
+  for (const [k, x] of est) { // o 221 Q cobre primeiro os Estornos mais novos: o que sobra é o mais antigo
+    const e = x.reduce((a, r) => a + r.qtd, 0);
+    let c = e > TOL ? Math.min(Math.max(q221.get(k) || 0, 0), e) : 0;
+    for (const r of x.filter(r => r.qtd > 0).sort((a, b) => b.dia - a.dia)) { if (!(c > TOL)) break; const u = Math.min(c, r.qtd); peso.set(r, (r.qtd - u) / r.qtd); c -= u; }
+  }
+  const g = new Map(), gAnt = new Map(), projs = new Set(), projSaida = new Set();
+  let linhas = 0, valor = 0, linhasAnt = 0;
   for (const r of semPar) {
-    const w = parte(r); if (!(Math.abs(r.qtd) * w > TOL)) continue;
-    const k = r.num + SEP + r.material, m = periodoDia(r.dia), cs = [...cidadesDe(r.num)];
-    let o = g.get(k);
-    if (!o) g.set(k, o = { ent: 0, sai: 0, net: 0, valor_net: 0, linhas: 0, ult: NaN, usr: new Set(), desc: r.desc_material });
+    const w = peso.has(r) ? peso.get(r) : 1; if (!(Math.abs(r.qtd) * w > TOL)) continue;
+    const k = kMat(r), m = deAntes(r) ? gAnt : g;
+    let o = m.get(k);
+    if (!o) m.set(k, o = { ent: 0, sai: 0, net: 0, valor_net: 0, linhas: 0, ult: NaN, usr: new Set(), desc: r.desc_material });
     if (r.qtd > 0) { o.ent += r.qtd * w; projSaida.add(r.num); } else o.sai += -r.qtd * w;
     somaV(o, 'valor_net', r.valor * w); o.linhas++; o.ult = maxD(o.ult, r.dia); o.usr.add(r.usuario);
+    if (m === gAnt) { linhasAnt++; continue; }
     linhas++; if (Number.isFinite(r.valor)) valor += Math.abs(r.valor) * w; projs.add(r.num);
-    if (m < inicio || (cs.length && !cs.some(c => (cobre.get(c) || new Set()).has(m)))) antes++;
   }
-  for (const o of g.values()) o.net = o.ent - o.sai;
+  for (const m of [g, gAnt]) for (const o of m.values()) o.net = o.ent - o.sai;
   const principal = n => { const x = porDep.get(n); return x ? [...x].sort((a, b) => (b[1] - a[1]) || cmp(a[0], b[0]))[0][0] : ''; };
   const inicios = [...cobre].map(([c, x]) => [c, [...x].sort()[0]]).sort((a, b) => cmp(a[1], b[1]) || cmp(a[0], b[0]));
-  return { porChave: g, linhas, valor, antes, projetos: projs, projSaida, primeiroMes, principal, inicios, inicioCJI3: Number.isFinite(datas.inicio) ? periodoDia(datas.inicio) : '' };
+  return { porChave: g, porChaveAnt: gAnt, linhas, valor, linhasAnt, projetos: projs, projSaida, primeiroMes, principal, inicios, inicioCJI3: Number.isFinite(datas.inicio) ? periodoDia(datas.inicio) : '' };
 }
 const mesAno = m => m ? `${m.slice(5)}/${m.slice(0, 4)}` : '';
 const ROT_CEN = {
@@ -1775,6 +1792,7 @@ const ACAO = {
 };
 // Movimentos físicos de outras empresas por projeto e material (CJI3). Em projeto da CENEGED, a retirada
 // líquida da Neoenergia (ela tirou mais do que colocou) fica de fora: não é sinalizada no painel.
+// nets = saldo de sempre (de quem veio o material: cenário A); netsJ = saldo do período do painel, abatido do que é de antes (cenários B e C).
 function terceirosPorChave(cm, proj) {
   const daCeneged = num => { const p = proj && proj.get(num); return !!p && p.responsavel === 'CENEGED'; };
   const g = new Map();
@@ -1784,34 +1802,41 @@ function terceirosPorChave(cm, proj) {
     let por = g.get(k);
     if (!por) g.set(k, por = { desc: r.desc_material, emp: new Map() });
     let e = por.emp.get(r.empresa);
-    if (!e) por.emp.set(r.empresa, e = { ent: 0, sai: 0, usr: new Set(), pes: new Set(), ult: NaN });
-    e.ult = maxD(e.ult, r.dia);
+    if (!e) por.emp.set(r.empresa, e = { ent: 0, sai: 0, entJ: 0, saiJ: 0, usr: new Set(), usrJ: new Set(), pes: new Set(), ultJ: NaN });
     if (r.qtd > 0) e.ent += r.qtd; else if (r.qtd < 0) e.sai += -r.qtd;
     e.usr.add(r.usuario); e.pes.add(r.pessoa);
+    if (deAntes(r)) continue;
+    if (r.qtd > 0) e.entJ += r.qtd; else if (r.qtd < 0) e.saiJ += -r.qtd;
+    e.usrJ.add(r.usuario); e.ultJ = maxD(e.ultJ, r.dia);
   }
-  const terc = new Map(), neo = new Map();
+  const terc = new Map(), neo = new Map(), neoJ = new Map();
   for (const [k, por] of g) {
-    const o = { ent: 0, sai: 0, net_sem_neo: 0, so_neo: true, emp: new Set(), usr: new Set(), pes: new Set(), desc: por.desc, nets: new Map(), ult: NaN };
+    const o = { ent: 0, sai: 0, entJ: 0, saiJ: 0, netJ: 0, netJ_sem_neo: 0, so_neo: true, emp: new Set(), empJ: new Set(), usr: new Set(), usrJ: new Set(), pes: new Set(), desc: por.desc, nets: new Map(), netsJ: new Map(), ultJ: NaN }, nossa = daCeneged(k.split(SEP)[0]);
     for (const [emp, e] of por.emp) {
-      o.ent += e.ent; o.sai += e.sai; o.emp.add(emp); o.ult = maxD(o.ult, e.ult);
+      const net = e.ent - e.sai, per = e.entJ - e.saiJ, netJ = per + abate(per, net - per), neoFora = emp === EMPRESA_RETIRADA_IGNORADA && nossa;
+      o.ent += e.ent; o.sai += e.sai; o.entJ += e.entJ; o.saiJ += e.saiJ; o.netJ += netJ; o.emp.add(emp); if (e.usrJ.size) o.empJ.add(emp); o.ultJ = maxD(o.ultJ, e.ultJ);
       for (const u of e.usr) o.usr.add(u);
+      for (const u of e.usrJ) o.usrJ.add(u);
       for (const p of e.pes) o.pes.add(p);
-      if (emp === EMPRESA_RETIRADA_IGNORADA && e.ent - e.sai < -TOL && daCeneged(k.split(SEP)[0])) { neo.set(k, e.sai - e.ent); continue; }
-      o.net_sem_neo += e.ent - e.sai; o.so_neo = false; o.nets.set(emp, e.ent - e.sai);
+      if (neoFora && netJ < -TOL) neoJ.set(k, -netJ); else { o.netJ_sem_neo += netJ; o.netsJ.set(emp, netJ); }
+      if (neoFora && net < -TOL) { neo.set(k, -net); continue; }
+      o.so_neo = false; o.nets.set(emp, net);
     }
     terc.set(k, o);
   }
-  return { terc, neo };
+  return { terc, neo, neoJ };
 }
-function cenarios(sal, cm, proj, mv, usu, pu, so) {
-  const projCJI3 = new Set(cm.map(r => r.num)), { terc, neo } = terceirosPorChave(cm, proj), rc = new Map();
+// O que conta é o período do painel (de DIA_INICIO em diante). O saldo nosso de antes só abate; no cenário C ele entra inteiro, porque mostra
+// que o material retirado pela outra empresa era nosso.
+function cenarios(sal, salAnt, cm, proj, mv, usu, pu, so) {
+  const projCJI3 = new Set(cm.map(r => r.num)), { terc, neo, neoJ } = terceirosPorChave(cm, proj), rc = new Map();
   for (const r of cm) {
+    if (r.grupo !== 'Reclassificação') continue;
     const k = r.num + SEP + r.material;
-    if (r.grupo === 'Reclassificação') {
-      let o = rc.get(k);
-      if (!o) rc.set(k, o = { q: 0, v: 0, usr: new Set(), desc: r.desc_material });
-      somaV(o, 'q', r.qtd); somaV(o, 'v', r.valor); o.usr.add(r.usuario);
-    }
+    let o = rc.get(k);
+    if (!o) rc.set(k, o = { q: 0, v: 0, qAnt: 0, usr: new Set(), desc: r.desc_material });
+    if (deAntes(r)) { somaV(o, 'qAnt', r.qtd); continue; }
+    somaV(o, 'q', r.qtd); somaV(o, 'v', r.valor); o.usr.add(r.usuario);
   }
   const pesNos = new Map();
   for (const r of mv) {
@@ -1821,62 +1846,72 @@ function cenarios(sal, cm, proj, mv, usu, pu, so) {
     const c = usu.get(r.usuario);
     s.add(c ? c.pessoa : r.usuario);
   }
-  const chaves = [...new Set([...sal.keys(), ...terc.keys(), ...rc.keys()])].sort(), out = [];
+  const chaves = [...new Set([...sal.keys(), ...terc.keys(), ...rc.keys()])].sort(), out = [], q0 = (o, k) => o ? o[k] : 0;
   for (const k of chaves) {
-    const s = sal.get(k), t = terc.get(k), r = rc.get(k), a = so.porChave.get(k), [numP, material] = k.split(SEP), p = proj.get(numP);
-    const o = {
-      num: numP, material, desc_material: s ? s.desc_material : t ? t.desc : r ? r.desc : '',
-      q221_nos: s ? s.q221_nos : 0, q222_nos: s ? s.q222_nos : 0, q_so_cji3: a ? a.net : 0, net_nos: (s ? s.net_nos : 0) + (a ? a.net : 0), valor_net: (s ? s.valor_net : 0) + (a ? a.valor_net : 0),
-      dep_saida: s ? s.dep_saida : '', dep_devolucao: s ? s.dep_devolucao : '', ultima_mov: s ? s.ultima_mov : NaN, usuarios_nos: a ? juntar([...(s ? s.usuarios_nos.split(', ') : []), ...a.usr].filter(Boolean), ', ') : s ? s.usuarios_nos : '',
-      ent_terc: t ? t.ent : 0, sai_terc: t ? t.sai : 0, empresas_terceiras: t ? juntar(t.emp, ', ') : '', usuarios_terceiros: t ? juntar(t.usr, ', ') : '',
-      q_reclass: r ? r.q : 0, valor_reclass: r ? r.v : 0, usuarios_reclass: r ? juntar(r.usr, ', ') : '',
-    };
-    o.net_terc = o.ent_terc - o.sai_terc;
+    const s = sal.get(k), t = terc.get(k), r = rc.get(k), a = so.porChave.get(k), sA = salAnt.get(k), aA = so.porChaveAnt.get(k), [numP, material] = k.split(SEP), p = proj.get(numP);
+    const sai = q0(s, 'q221_nos') + q0(a, 'ent'), dev = q0(s, 'q222_nos') + q0(a, 'sai'), per = sai - dev; // MB51 + o que só a CJI3 mostra
+    const ant = q0(sA, 'net_nos') + q0(aA, 'net'), vAnt = q0(sA, 'valor_net') + q0(aA, 'valor_net'), saiuAntes = q0(sA, 'q221_nos') > TOL || q0(aA, 'ent') > TOL;
+    const responsavel = p ? p.responsavel : 'NÃO CADASTRADO', nosso = responsavel === 'CENEGED', outro = !nosso && responsavel !== 'NÃO CADASTRADO' && responsavel !== 'NÃO INFORMADO';
+    const o = { num: numP, material, desc_material: s ? s.desc_material : t ? t.desc : r ? r.desc : '', q221_nos: sai, q222_nos: dev, q_anterior: abate(per, ant),
+      dep_saida: s ? s.dep_saida : '', dep_devolucao: s ? s.dep_devolucao : '', ultima_mov: s ? s.ultima_mov : NaN };
+    o.net_nos = per + o.q_anterior;
     const pm = pu.med.get(material);
     o.preco = pm === undefined ? NaN : pm;
     o.tem_cji3 = projCJI3.has(numP);
-    o.responsavel = p ? p.responsavel : 'NÃO CADASTRADO'; o.setor = p ? p.setor : ''; o.processo = p ? p.processo : ''; o.urbano_rural = p ? p.urbano_rural : '';
-    const nosso = o.responsavel === 'CENEGED', outro = !nosso && o.responsavel !== 'NÃO CADASTRADO' && o.responsavel !== 'NÃO INFORMADO';
-    const temTerc = o.ent_terc > TOL || o.sai_terc > TOL, temNos = o.q221_nos > TOL || o.q222_nos > TOL || !!a;
-    o.q_retirada_neo = neo.get(k) || 0;
-    // o que a Neoenergia tirou do projeto voltou para a dona do material: sai do nosso saldo pendente
-    const resto = Math.max(o.net_nos - o.q_retirada_neo, 0);
-    const A = temTerc && o.net_terc > TOL && o.net_nos < -TOL;
-    const netC = t ? t.net_sem_neo : 0;
-    const C = temTerc && netC < -TOL && resto > TOL;
-    const E = !C && !!s && outro && resto > TOL; // D, E e i: só material que movimentamos na MB51
-    const B = temTerc && !A && o.net_terc > TOL && o.net_nos >= -TOL && nosso;
+    o.responsavel = responsavel; o.setor = p ? p.setor : ''; o.processo = p ? p.processo : ''; o.urbano_rural = p ? p.urbano_rural : '';
+    const temTerc = !!t && (t.ent > TOL || t.sai > TOL), temNos = sai > TOL || dev > TOL || !!a;
+    // A: de quem veio o excedente. Vale o saldo de sempre da outra empresa, menos o que já tínhamos devolvido a mais antes do período
+    const origem = temTerc ? Math.max(t.ent - t.sai - Math.max(-ant, 0), 0) : 0, A = origem > TOL && o.net_nos < -TOL;
+    // C: a outra empresa retirou no período o nosso material, que pode ter sido colocado antes. O que a Neoenergia tirou do projeto voltou
+    // para a dona do material: sai do nosso saldo pendente
+    const netC = t ? t.netJ_sem_neo : 0, neoFora = neo.get(k) || 0, restoC = Math.max(per + ant - neoFora, 0);
+    const C = temTerc && netC < -TOL && restoC > TOL;
+    if (C) { o.q_anterior = ant; o.net_nos = per + ant; }
+    const resto = Math.max(o.net_nos - neoFora, 0);
+    const E = !C && !!s && outro && resto > TOL; // D, E e i: só material que movimentamos na MB51 do período
+    const B = temTerc && !A && t.netJ > TOL && o.net_nos >= -TOL && nosso;
     const D1 = !!s && o.net_nos < -TOL && !A && o.tem_cji3;
     const D2 = o.net_nos < -TOL && !o.tem_cji3;
-    const F = !A && !B && !C && !D1 && !D2 && !E && Math.abs(o.q_reclass) > TOL && temNos;
-    const IV = outro && !!s && (o.q221_nos > TOL || (a && a.ent > TOL)) && Math.abs(o.net_nos) <= TOL;
+    const qRec = r ? r.q + abate(r.q, r.qAnt) : 0, vRec = r ? r.v * (Math.abs(r.q) > TOL ? qRec / r.q : 1) : 0;
+    const F = !A && !B && !C && !D1 && !D2 && !E && Math.abs(qRec) > TOL && temNos;
+    const IV = outro && !!s && (sai > TOL || saiuAntes) && Math.abs(o.net_nos) <= TOL;
     o.cenario = A ? ROT_CEN.A : C ? ROT_CEN.C : E ? ROT_CEN.E : B ? ROT_CEN.B : D1 ? ROT_CEN.D1 : D2 ? ROT_CEN.D2 : F ? ROT_CEN.F : IV ? ROT_CEN.i
       : (temNos && !temTerc) ? '0. Somente CENEGED' : (!temNos && temTerc) ? '0. Somente outra empresa' : '0. Sem saldo a tratar';
-    o.q_impacto = A ? Math.min(o.net_terc, -o.net_nos) : C ? Math.min(-netC, resto) : E ? resto : B ? o.net_terc : (D1 || D2) ? -o.net_nos : F ? -o.q_reclass : 0;
+    // outra empresa: no A, tudo o que ela movimentou (é a origem do material); nos outros, só o período do painel
+    Object.assign(o, { ent_terc: t ? (A ? t.ent : t.entJ) : 0, sai_terc: t ? (A ? t.sai : t.saiJ) : 0, net_terc: t ? (A ? t.ent - t.sai : t.netJ) : 0,
+      empresas_terceiras: t ? juntar(A ? t.emp : t.empJ, ', ') : '', usuarios_terceiros: t ? juntar(A ? t.usr : t.usrJ, ', ') : '',
+      q_reclass: qRec, valor_reclass: vRec, usuarios_reclass: r ? juntar(r.usr, ', ') : '', q_retirada_neo: neoJ.get(k) || 0,
+      valor_net: q0(s, 'valor_net') + q0(a, 'valor_net') + (Math.abs(ant) > TOL ? vAnt * o.q_anterior / ant : 0) });
+    const usrs = [s ? s.usuarios_nos.split(', ') : [], a ? [...a.usr] : []].flat();
+    o.usuarios_nos = juntar((usrs.length || !C ? usrs : [sA ? sA.usuarios_nos.split(', ') : [], aA ? [...aA.usr] : []].flat()).filter(Boolean), ', ');
+    o.q_impacto = A ? Math.min(origem, -o.net_nos) : C ? Math.min(-netC, resto) : E ? resto : B ? t.netJ : (D1 || D2) ? -o.net_nos : F ? -qRec : 0;
     const precoE = Math.abs(o.net_nos) > TOL ? Math.abs(o.valor_net / o.net_nos) : NaN;
-    o.valor_impacto = F ? -o.valor_reclass : o.q_impacto * (E ? (Number.isNaN(precoE) ? o.preco : precoE) : o.preco);
+    o.valor_impacto = F ? -vRec : o.q_impacto * (E ? (Number.isNaN(precoE) ? o.preco : precoE) : o.preco);
     o.acao_sugerida = A ? ACAO.A : C ? ACAO.C : E ? ACAO.E : B ? ACAO.B : (D1 || D2) ? ACAO.D : F ? ACAO.F : '';
     const pn = pesNos.get(k), pt = t ? t.pes : null;
     const mesma = !!(pn && pt && [...pn].some(x => pt.has(x)));
     const medAmara = o.empresas_terceiras.includes('AMARA') && /MED\.?\s|MEDIDOR|MED ELET/.test(o.desc_material || '');
     const neoTxt = o.q_retirada_neo && !o.cenario.startsWith('0') ? `Neoenergia retirou ${nfQ.format(o.q_retirada_neo)} do projeto (fora da conta); ` : '';
     const caso = !o.cenario.startsWith('0');
-    const soTxt = caso && Math.abs(o.q_so_cji3) > TOL ? `Saldo nosso inclui ${o.q_so_cji3 > 0 ? '+' : ''}${nfQ.format(o.q_so_cji3)} que só a CJI3 mostra; ` : '';
+    const soE = q0(a, 'ent'), soS = q0(a, 'sai'), soTxt = !caso || !(soE > TOL || soS > TOL) ? '' : soE > TOL && soS > TOL ? `Saída nossa inclui ${nfQ.format(soE)} e devolução nossa inclui ${nfQ.format(soS)} que só a CJI3 mostra; ` : `${soE > TOL ? 'Saída' : 'Devolução'} nossa inclui ${nfQ.format(soE > TOL ? soE : soS)} que só a CJI3 mostra; `;
     const concTxt = caso && s && s.q_conc > TOL ? `Saldo nosso inclui ${nfQ.format(s.q_conc)} em TMv 921/922 (projeto-concreto); ` : '';
+    const antesTxt = A && t.entJ < o.q_impacto - TOL ? `${t.entJ > TOL ? 'Parte do material' : 'O material'} da outra empresa entrou no projeto antes de ${ANO_PAINEL}; ` : '';
+    const qTercAntes = t && (B || C) ? Math.abs(t.netJ - (t.entJ - t.saiJ)) : 0, tercTxt = qTercAntes > TOL ? `Saldo da outra empresa já desconta ${nfQ.format(qTercAntes)} de antes de ${ANO_PAINEL}; ` : '';
     // projeto mais antigo do que a base: a saída que explicaria a devolução pode ser de antes dela
     const velhoD1 = p && p.mes_projeto && so.inicioCJI3 && p.mes_projeto < so.inicioCJI3 ? `Projeto de ${mesAno(p.mes_projeto)}, e a CJI3 baixada só tem lançamentos a partir de ${mesAno(so.inicioCJI3)}: a saída pode ser anterior; ` : '';
     const velhoTxt = o.cenario === ROT_CEN.D1 ? velhoD1 : D2 && p && p.mes_projeto && p.mes_projeto < so.primeiroMes(numP) ? `Projeto de ${mesAno(p.mes_projeto)}, de antes da MB51: baixe a CJI3, porque a saída pode ser anterior; ` : '';
     const semFim = t => t.replace(/[; ]+$/, '');
-    o.marcadores = semFim(soTxt + concTxt + velhoTxt + (medAmara && A ? 'Medidores da AMARA sacados para o nosso estoque; ' : '') + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '') + neoTxt);
-    // caso A, B ou C sem movimento nosso na MB51: vale a data da última movimentação da outra empresa na CJI3
-    o.periodo = Number.isFinite(o.ultima_mov) ? periodoDia(o.ultima_mov) : ((A || B || C) && t && periodoDia(t.ult)) || '';
+    o.marcadores = semFim(antesTxt + tercTxt + soTxt + concTxt + velhoTxt + (medAmara && A ? 'Medidores da AMARA sacados para o nosso estoque; ' : '') + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '') + neoTxt);
+    // sem movimento nosso no período, vale a data da outra empresa
+    o.dia_caso = [o.ultima_mov, a ? a.ult : NaN, t && (B || C) ? t.ultJ : NaN].find(Number.isFinite) ?? NaN;
+    o.periodo = periodoDia(o.dia_caso) || '';
     o.depositos = juntar((o.dep_saida + ',' + o.dep_devolucao).split(',').filter(Boolean), ',');
     const linhasCaso = [o];
     // A explica só o que a outra empresa colocou; o que devolvemos além disso continua sem origem (D1)
     const sobra = A ? -o.net_nos - o.q_impacto : 0;
     if (sobra > TOL) linhasCaso.push(Object.assign({}, o, { cenario: ROT_CEN.D1, q_impacto: sobra, valor_impacto: sobra * o.preco, acao_sugerida: ACAO.D,
       marcadores: semFim(`Sobra da devolução depois do que ${o.empresas_terceiras || 'a outra empresa'} colocou; ` + soTxt + concTxt + velhoD1) }));
-    for (const x of linhasCaso) for (const z of repartirEmpresa(x, t)) for (const y of repartirCaso(z, s, p, so.principal(numP))) out.push(y);
+    for (const x of linhasCaso) for (const z of repartirEmpresa(x, t)) for (const y of repartirCaso(z, s, p, so.principal(numP), sA)) out.push(y);
   }
   return out;
 }
@@ -1890,17 +1925,17 @@ function repartirEmpresa(x, t) {
   if (c === 'F') return uma('NEOENERGIA');
   if (c === 'D1' || c === 'D2') return uma(SEM_ORIGEM);
   if (c !== 'A' && c !== 'B' && c !== 'C') return uma('');
-  const sinal = c === 'C' ? -1 : 1, ent = [...(t ? t.nets : [])].map(([e, n]) => [e, sinal * n]).filter(e => e[1] > TOL).sort((a, b) => (b[1] - a[1]) || cmp(a[0], b[0]));
+  const sinal = c === 'C' ? -1 : 1, ent = [...(t ? (c === 'A' ? t.nets : t.netsJ) : [])].map(([e, n]) => [e, sinal * n]).filter(e => e[1] > TOL).sort((a, b) => (b[1] - a[1]) || cmp(a[0], b[0]));
   if (ent.length < 2) return uma(ent.length ? ent[0][0] : SEM_ORIGEM);
   const tot = ent.reduce((a, e) => a + e[1], 0);
   return ent.map(([e, q]) => { const w = q / tot; return Object.assign({}, x, { empresa_caso: e, emp_parte: 100 * w, q_impacto: x.q_impacto * w, valor_impacto: x.valor_impacto * w }); });
 }
 // Depósito afetado pelo caso: A e D (devolução a mais) = depósito que recebeu a 222; C, E e i = depósito da nossa 221;
-// B e F = DEPOSITO do projeto no cadastro. Se só a CJI3 mostra o lado que vale (ela não traz o depósito), o caso fica no depósito que mais movimentou o
-// projeto. Com mais de um depósito, uma linha por depósito, com o impacto dividido pela quantidade.
-function repartirCaso(x, s, p, principal) {
+// B e F = DEPOSITO do projeto no cadastro. Se a nossa 221 é de antes do período (cenário C), vale o depósito dela; se só a CJI3 mostra o lado que
+// vale (ela não traz o depósito), o caso fica no depósito que mais movimentou o projeto. Com mais de um depósito, uma linha por depósito, com o impacto dividido pela quantidade.
+function repartirCaso(x, s, p, principal, sA) {
   const c = x.cenario.split('.')[0], depProj = p ? (p.deposito_aut || '') : '';
-  const base = (c === 'A' || c === 'D1' || c === 'D2') ? (s && s.q222_dep) : (c === 'C' || c === 'E' || c === 'i') ? (s && s.q221_dep) : null;
+  const base = (c === 'A' || c === 'D1' || c === 'D2') ? (s && s.q222_dep) : (c === 'C' || c === 'E' || c === 'i') ? (s && s.q221_nos > TOL ? s.q221_dep : sA && sA.q221_dep) : null;
   const ent = base ? Object.entries(base).filter(e => e[1] > TOL).sort((a, b) => (b[1] - a[1]) || cmp(a[0], b[0])) : [];
   const tot = ent.reduce((a, e) => a + e[1], 0);
   if (ent.length < 2 || !(tot > TOL)) return [Object.assign(x, { dep: ent.length ? ent[0][0] : (c !== 'B' && c !== 'F' && principal) || depProj, dep_parte: 100 })];
@@ -1916,7 +1951,13 @@ function addSaida(o, r) {
   somaV(o, 'valor_saldo', r.valor); o.deps.add(r.deposito);
   o.primeira = Math.min(o.primeira, r.dia); o.ultima = Math.max(o.ultima, r.dia);
 }
-function regraPadrao(mv) {
+// saldo de antes do período, pela mesma chave da regra
+function saldosAntes(linhas, chaveDe) {
+  const g = new Map();
+  for (const r of linhas) { const k = chaveDe(r); if (k == null) continue; let o = g.get(k); if (!o) g.set(k, o = { q: 0, v: 0 }); somaV(o, 'q', r.q_projeto); somaV(o, 'v', r.valor); }
+  return (k, per) => { const o = g.get(k), u = o ? abate(per, o.q) : 0; return u ? { q: u, v: o.v * u / o.q } : { q: 0, v: 0 }; };
+}
+function regraPadrao(mv, mvAnt) {
   const motivoDe = r => {
     const comp = MATERIAIS_PADRAO[r.material], ods = r.processo.includes(PROCESSO_ODS), post = r.processo.includes(PROCESSO_POSTINHO), c17 = r.centro === '1700';
     if (c17 && ods) return '';
@@ -1926,45 +1967,47 @@ function regraPadrao(mv) {
     if (ods) return 'Centro 1600 em projeto ODS/CLANDESTINO (deveria ser do 1700)';
     return 'Centro 1600 fora de POSTINHO';
   };
-  const g = agruparMov(mv.filter(r => r.supr && Object.prototype.hasOwnProperty.call(MATERIAIS_PADRAO, r.material)),
-    r => { const m = motivoDe(r); return m ? [r.num, r.material, r.centro, m].join(SEP) : null; },
+  const daRegra = r => r.supr && Object.prototype.hasOwnProperty.call(MATERIAIS_PADRAO, r.material), chave = r => { const m = motivoDe(r); return m ? [r.num, r.material, r.centro, m].join(SEP) : null; };
+  const antes = saldosAntes(mvAnt.filter(daRegra), chave), g = agruparMov(mv.filter(daRegra), chave,
     r => ({ num: r.num, material: r.material, centro: r.centro, motivo: motivoDe(r), desc_material: r.desc_material, comprimento: MATERIAIS_PADRAO[r.material],
       q_saida: 0, q_devolvida: 0, valor_saldo: 0, deps: new Set(), primeira: r.dia, ultima: r.dia, processo: r.processo, setor: r.setor, responsavel: r.responsavel, urbano_rural: r.urbano_rural,
       qs_dep: {}, qd_dep: {} }),
     (o, r) => { addSaida(o, r); if (r.q_projeto > 0) o.qs_dep[r.deposito] = (o.qs_dep[r.deposito] || 0) + r.q_projeto; else if (r.q_projeto < 0) o.qd_dep[r.deposito] = (o.qd_dep[r.deposito] || 0) - r.q_projeto; });
   const out = [];
-  for (const o of g.values()) {
-    const saldo = o.q_saida - o.q_devolvida, { deps, qs_dep, qd_dep, ...x } = o;
-    const base = { ...x, depositos: juntar(deps, ','), saldo, status: saldo > TOL ? 'Pendente (sem estorno/devolução)' : 'Regularizado (devolvido/estornado)', periodo: periodoDia(o.ultima) };
+  for (const [k, o] of g) {
+    const per = o.q_saida - o.q_devolvida, a = antes(k, per), saldo = per + a.q, { deps, qs_dep, qd_dep, ...x } = o;
+    const base = { ...x, depositos: juntar(deps, ','), q_anterior: a.q, saldo, valor_saldo: x.valor_saldo + a.v, status: saldo > TOL ? 'Pendente (sem estorno/devolução)' : 'Regularizado (devolvido/estornado)', periodo: periodoDia(o.ultima) };
     let ent = Object.entries(qs_dep).filter(e => e[1] > TOL);
     if (!ent.length) ent = Object.entries(qd_dep).filter(e => e[1] > TOL);
     const tot = ent.reduce((a, e) => a + e[1], 0);
     if (ent.length < 2 || !(tot > TOL)) { out.push({ ...base, deposito: ent.length ? ent[0][0] : ([...deps][0] || ''), dep_parte: 100 }); continue; }
     for (const [d, q] of ent.sort((a, b) => (b[1] - a[1]) || cmp(a[0], b[0]))) {
       const w = q / tot;
-      out.push({ ...base, deposito: d, dep_parte: 100 * w, q_saida: base.q_saida * w, q_devolvida: base.q_devolvida * w, saldo: saldo * w, valor_saldo: base.valor_saldo * w });
+      out.push({ ...base, deposito: d, dep_parte: 100 * w, q_saida: base.q_saida * w, q_devolvida: base.q_devolvida * w, q_anterior: a.q * w, saldo: saldo * w, valor_saldo: base.valor_saldo * w });
     }
   }
   out.sort((a, b) => cmp(a.status, b.status) || (b.valor_saldo - a.valor_saldo));
   return out;
 }
-function regraCentro1700(mv) {
-  const g = agruparMov(mv.filter(r => r.supr && r.f_centro_1700 && !r.processo.includes(PROCESSO_ODS)), r => r.num + SEP + r.material,
+function regraCentro1700(mv, mvAnt) {
+  const daRegra = r => r.supr && r.f_centro_1700 && !r.processo.includes(PROCESSO_ODS), chave = r => r.num + SEP + r.material, antes = saldosAntes(mvAnt.filter(daRegra), chave), g = agruparMov(mv.filter(daRegra), chave,
     r => ({ num: r.num, material: r.material, desc_material: r.desc_material, q_saida: 0, q_devolvida: 0, valor_saldo: 0, deps: new Set(), primeira: r.dia, ultima: r.dia, processo: r.processo }), addSaida);
-  return [...g.keys()].sort().map(k => { const { deps, ...o } = g.get(k), saldo = o.q_saida - o.q_devolvida; return { ...o, depositos: juntar(deps, ','), saldo, status: saldo > TOL ? 'Pendente' : 'Regularizado' }; });
+  return [...g.keys()].sort().map(k => { const { deps, ...o } = g.get(k), per = o.q_saida - o.q_devolvida, a = antes(k, per), saldo = per + a.q;
+    return { ...o, depositos: juntar(deps, ','), q_anterior: a.q, saldo, valor_saldo: o.valor_saldo + a.v, status: saldo > TOL ? 'Pendente' : 'Regularizado' }; });
 }
-function regraDeposito(mv) {
-  const g = agruparMov(mv.filter(r => r.supr && r.f_dep_nao_autorizado && r.responsavel === 'CENEGED'), r => r.num + SEP + r.deposito + SEP + r.material,
+function regraDeposito(mv, mvAnt) {
+  const daRegra = r => r.supr && r.f_dep_nao_autorizado && r.responsavel === 'CENEGED', chave = r => r.num + SEP + r.deposito + SEP + r.material, antes = saldosAntes(mvAnt.filter(daRegra), chave);
+  const g = agruparMov(mv.filter(daRegra), chave,
     r => ({ num: r.num, deposito: r.deposito, material: r.material, desc_material: r.desc_material, nome_deposito: r.nome_deposito, setor_deposito: r.setor_deposito, setor: r.setor,
       deposito_aut: r.deposito_aut, processo: r.processo, urbano_rural: r.urbano_rural, responsavel: r.responsavel, linhas: 0, q_saida: 0, q_devolvida: 0, valor_saldo: 0,
       deps: new Set(), usr: new Set(), primeira: r.dia, ultima: r.dia }),
     (o, r) => { o.linhas++; o.usr.add(r.usuario); addSaida(o, r); });
   return [...g.keys()].sort().map(k => {
-    const { deps, usr, ...o } = g.get(k), saldo = o.q_saida - o.q_devolvida;
-    return { ...o, usuarios: juntar(usr, ', '), saldo,
+    const { deps, usr, ...o } = g.get(k), per = o.q_saida - o.q_devolvida, a = antes(k, per), saldo = per + a.q, valor = o.valor_saldo + a.v;
+    return { ...o, usuarios: juntar(usr, ', '), q_anterior: a.q, saldo, valor_saldo: valor,
       tipo: (o.setor_deposito && o.setor_deposito === o.setor) ? 'Outro depósito do mesmo setor' : 'Depósito de outro setor',
       status: saldo > TOL ? 'Pendente: saiu deste depósito e ficou no projeto' : saldo < -TOL ? 'Pendente: voltou para este depósito sem ter saído dele' : 'Zerado (saiu e voltou)',
-      valor_abs: Math.abs(o.valor_saldo), periodo: periodoDia(o.ultima) };
+      valor_abs: Math.abs(valor), periodo: periodoDia(o.ultima) };
   });
 }
 function regraTransferencias(mv, proj, cm) {
@@ -2018,7 +2061,7 @@ function regraTransferencias(mv, proj, cm) {
     };
   });
 }
-function regraSucata(mb, depMap, proj, saidaSoCJI3) {
+function regraSucata(mb, mbAnt, depMap, proj, saidaSoCJI3) {
   const g = new Map();
   for (const r of mb) {
     if (r.lote !== 'SUCATA' && r.lote !== 'ALIEN') continue;
@@ -2041,7 +2084,7 @@ function regraSucata(mb, depMap, proj, saidaSoCJI3) {
       entradas, remessa_amara: remessa, outros_mov: outros, movimento_liquido: mov, saldo_acumulado: saldo });
   }
   const temSupr = new Set(saidaSoCJI3), sq = new Map();
-  for (const r of mb) if ((r.tmv === '221' || r.tmv === '921') && r.num && r.elemento.startsWith('SUPR')) temSupr.add(r.num);
+  for (const base of [mb, mbAnt]) for (const r of base) if ((r.tmv === '221' || r.tmv === '921') && r.num && r.elemento.startsWith('SUPR')) temSupr.add(r.num);
   for (const r of mb) {
     if (r.tmv !== '222' || !r.num || (r.lote !== 'SUCATA' && r.lote !== 'ALIEN') || erroQtdCodigo(r)) continue;
     const kq = r.num + SEP + r.deposito;
@@ -2064,15 +2107,16 @@ function regraCadastro(mb, cj, usu, proj, ativos) {
     let o = nu.get(u);
     if (!o) nu.set(u, o = { usuario: u, fontes: new Set(), linhas: 0, locais: new Set(), primeira: NaN, ultima: NaN });
     o.fontes.add(fonte); o.linhas++; if (local) o.locais.add(local);
-    o.primeira = minD(o.primeira, dia); o.ultima = maxD(o.ultima, dia);
+    if (dia >= DIA_INICIO) { o.primeira = minD(o.primeira, dia); o.ultima = maxD(o.ultima, dia); }
   };
+  const noPainel = new Set(mb.map(r => r.num).filter(Boolean));
   for (const r of mb) reg(r.usuario, 'MB51', r.deposito, r.dia);
-  for (const r of cj) reg(r.usuario, 'CJI3', r.centro, r.dia);
+  for (const r of cj) if (!deAntes(r) || noPainel.has(r.num)) reg(r.usuario, 'CJI3', r.centro, r.dia);
   const matNovas = [...nu.keys()].sort().map(u => { const o = nu.get(u); return { usuario: u, fontes: juntar(o.fontes, ', '), linhas: o.linhas, locais: juntar(o.locais, ',').slice(0, 60), primeira: o.primeira, ultima: o.ultima, empresa_sugerida: empresaDe(u, null, ativos) }; });
   const pn = new Map();
   const regP = (n, ex, dia) => { if (!n || proj.has(n)) return; let o = pn.get(n); if (!o) pn.set(n, o = { num: n, exemplo: ex, linhas: 0, ultima: NaN }); o.linhas++; o.ultima = maxD(o.ultima, dia); };
   for (const r of mb) regP(r.num, r.pep, r.dia);
-  for (const r of cj) regP(r.num, r.projeto, r.dia);
+  for (const r of cj) if (!deAntes(r)) regP(r.num, r.projeto, r.dia);
   const projNovos = [...pn.keys()].sort().map(n => pn.get(n));
   const porPessoa = new Map();
   for (const u of usu.values()) { if (!u.pessoa) continue; let a = porPessoa.get(u.pessoa); if (!a) porPessoa.set(u.pessoa, a = []); a.push(u); }
@@ -2092,7 +2136,7 @@ function regraCadastro(mb, cj, usu, proj, ativos) {
     o.emp.add(c.empresa); o.mat.add(u);
   };
   for (const r of mb) regPP(r.num, r.usuario);
-  for (const r of cj) regPP(r.num, r.usuario);
+  for (const r of cj) if (!deAntes(r)) regPP(r.num, r.usuario);
   const pp = [...grupos.keys()].sort().map(k => grupos.get(k)).filter(o => o.emp.size > 1).map(o => {
     const p = proj.get(o.num);
     return { num: o.num, pessoa: o.pessoa, empresas: juntar(o.emp, ', '), matriculas: juntar(o.mat, ', '), responsavel: p ? p.responsavel : null, setor: p ? p.setor : null, processo: p ? p.processo : null };
@@ -2104,7 +2148,7 @@ function regraReclassificacao(cm, mv, proj) {
   for (const r of mv) if (r.supr) { const k = r.num + SEP + r.material; let a = nos.get(k); if (!a) nos.set(k, a = []); a.push(r); }
   const out = [];
   for (const r of cm) {
-    if (r.grupo !== 'Reclassificação' || !(Math.abs(r.qtd) > TOL)) continue;
+    if (r.grupo !== 'Reclassificação' || !(Math.abs(r.qtd) > TOL) || deAntes(r)) continue;
     const k = r.num + SEP + r.material, g = nos.get(k);
     let ev = '';
     if (g && Number.isFinite(r.dia)) {
@@ -2127,6 +2171,12 @@ function visaoProjetos(mv, cen, cm, proj, pad, depr, tr) {
     let o = g.get(r.num);
     if (!o) g.set(r.num, o = { num: r.num, primeira_mov: r.dia, ultima_mov: r.dia, deps: new Set(), pref: new Set() });
     o.primeira_mov = Math.min(o.primeira_mov, r.dia); o.ultima_mov = Math.max(o.ultima_mov, r.dia); o.deps.add(r.deposito); o.pref.add(r.prefixo);
+  }
+  for (const x of cen) { // projeto com caso e sem movimento nosso no período: vale a data do caso
+    if (x.cenario.startsWith('0') || !Number.isFinite(x.dia_caso)) continue;
+    let o = g.get(x.num); if (o && !o.so_caso) continue;
+    if (!o) g.set(x.num, o = { num: x.num, primeira_mov: x.dia_caso, ultima_mov: x.dia_caso, deps: new Set(), pref: new Set(), so_caso: true });
+    o.primeira_mov = Math.min(o.primeira_mov, x.dia_caso); o.ultima_mov = Math.max(o.ultima_mov, x.dia_caso); if (/^\d{4}$/.test(x.dep || '')) o.deps.add(x.dep);
   }
   const preCJ = new Map(), temCJ = new Set();
   for (const r of cm) { temCJ.add(r.num); let s = preCJ.get(r.num); if (!s) preCJ.set(r.num, s = new Set()); s.add(r.prefixo); }
@@ -2169,15 +2219,16 @@ function visaoProjetos(mv, cen, cm, proj, pad, depr, tr) {
   return { projetos: out, colsCen };
 }
 function resumo(ctx) {
-  const { mb, mv, cm, cj, cen, pad, depr, tr, sucp, cad2, fila, log, rec, sus, pendProj, atu, repet, semGrupo, so } = ctx, L = [];
+  const { mb, mv, cm, cj, cen, pad, depr, tr, sucp, cad2, fila, log, rec, sus, pendProj, atu, repet, semGrupo, so, mbAnt } = ctx, L = [];
   const add = (b, i, q = null, v = null, o = null) => L.push({ Bloco: b, Indicador: i, Quantidade: q, 'Valor (R$)': v, 'Observação': o });
   const s = mv.filter(r => r.supr && !r.f_erro && !r.f_outra_empresa);
   const dMB = mb.map(r => r.dia), dCM = cm.map(r => r.dia).filter(Number.isFinite);
   const minA = a => a.reduce((x, y) => (y < x ? y : x), Infinity), maxA = a => a.reduce((x, y) => (y > x ? y : x), -Infinity);
   const nProjMv = new Set(mv.map(r => r.num)).size, nProjCj = new Set(cj.map(r => r.num)).size, nProjCm = new Set(cm.map(r => r.num)).size;
   add('Base', 'Período da MB51', null, null, `${brDia(minA(dMB))} a ${brDia(maxA(dMB))}`);
-  add('Base', 'Período da CJI3 (material)', null, null, dCM.length ? `${brDia(minA(dCM))} a ${brDia(maxA(dCM))}` : '');
-  add('Base', 'Linhas MB51', mb.length);
+  add('Base', 'Período da CJI3 (material)', null, null, dCM.length ? `${brDia(minA(dCM))} a ${brDia(maxA(dCM))}` + (minA(dCM) < DIA_INICIO ? `; o que é de antes de ${ANO_PAINEL} só justifica` : '') : '');
+  add('Base', 'Linhas MB51', mb.length, null, `de ${ANO_PAINEL} em diante`);
+  if (mbAnt.length) add('Base', `Linhas MB51 de antes de ${ANO_PAINEL}, lidas só para justificar`, mbAnt.length, null, `${brDia(minA(mbAnt.map(r => r.dia)))} a ${brDia(maxA(mbAnt.map(r => r.dia)))}; não aparecem no painel`);
   add('Base', 'Linhas MB51 ignoradas (depósito fora do contrato)', log.filter(x => x.base === 'MB51').reduce((a, x) => a + (x.fora || 0), 0), null, 'veja os avisos dos arquivos');
   add('Base', 'Arquivos da MB51 com aviso', log.filter(x => x.base === 'MB51' && x.aviso).length);
   add('Base', 'Projetos com 221/222 na MB51', nProjMv);
@@ -2185,7 +2236,8 @@ function resumo(ctx) {
   add('Base', 'Projetos com Material no Suprimento na CJI3', nProjCm, null, `cobertura ${pctBR(nProjCm / Math.max(nProjMv, 1))}; é o que conta como "Tem CJI3"`);
   add('Base', 'Linhas 221/222 com valor da própria CJI3 (documento)', mv.filter(r => r.valor_fonte === 'CJI3 (documento)').length);
   add('Base', 'Primeiro mês da MB51 em cada depósito', null, null, so.inicios.map(([c, m]) => `${c} ${mesAno(m)}`).join('; '));
-  add('Base', 'Lançamentos nossos que só a CJI3 mostra', so.linhas, so.valor, `${nfQ.format(so.projetos.size)} ${so.projetos.size === 1 ? 'projeto' : 'projetos'}; ${nfQ.format(so.antes)} de antes do primeiro mês da MB51 e ${nfQ.format(so.linhas - so.antes)} em mês que ela cobre (se forem muitos, falta arquivo da MB51 ou o material saiu de outro depósito). Entram só no saldo dos cenários`);
+  if (so.linhasAnt) add('Base', `Lançamentos nossos de antes de ${ANO_PAINEL} que só a CJI3 mostra`, so.linhasAnt, null, 'entram só no saldo anterior dos cenários');
+  add('Base', `Lançamentos nossos de ${ANO_PAINEL} em diante que só a CJI3 mostra`, so.linhas, so.valor, `${nfQ.format(so.projetos.size)} ${so.projetos.size === 1 ? 'projeto' : 'projetos'}; entram só nos cenários. Se forem muitos, falta arquivo da MB51 ou o material saiu de outro depósito`);
   add('Base', 'Arquivos da CJI3 que podem ter sido cortados', log.filter(x => (x.aviso || '').includes('cortado')).length);
   const sv = (a, f) => a.reduce((x, r) => x + (Number.isFinite(f(r)) ? f(r) : 0), 0);
   const ent = s.filter(r => r.q_projeto > 0), sai = s.filter(r => r.q_projeto < 0), v221 = sv(ent, r => r.valor), v222 = -sv(sai, r => r.valor);
@@ -2198,6 +2250,8 @@ function resumo(ctx) {
   { const emp = new Map();
     for (const g of cen) { const c = g.cenario.split('.')[0]; if (c === '0' || c === 'i') continue; const k = grupoEmpresa(g.empresa_caso); let o = emp.get(k); if (!o) emp.set(k, o = { k: new Set(), pj: new Set(), v: 0 }); o.k.add(g.num + SEP + g.material); o.pj.add(g.num); if (Number.isFinite(g.valor_impacto)) o.v += g.valor_impacto; }
     for (const e of ['Neoenergia', 'AMARA', 'Outras empresas', SEM_ORIGEM]) { const o = emp.get(e); if (o) add('Cenários por empresa', e === SEM_ORIGEM ? 'A identificar (D1 e D2)' : e, o.k.size, o.v, `${o.pj.size} projetos (quantidade = projeto e material)`); } }
+  const uAnt = cen.filter(g => Math.abs(g.q_anterior) > TOL);
+  add('Cenários', 'Saldo anterior usado (projeto e material)', new Set(uAnt.map(g => g.num + SEP + g.material)).size, null, `${new Set(uAnt.map(g => g.num)).size} projetos; o que ficou de antes de ${ANO_PAINEL} justificou a saída ou a devolução`);
   const rNeo = cen.filter(g => g.q_retirada_neo > 0);
   add('Cenários', 'Retiradas da Neoenergia fora da conta (projeto e material)', rNeo.length, null, `${new Set(rNeo.map(g => g.num)).size} projetos; não são sinalizadas`);
   if (pad.length) {
@@ -2306,7 +2360,11 @@ async function processar(msg, avisar) {
   avisar({ etapa: 'calc', texto: 'Padronizando as bases e tirando linhas repetidas' });
   const pm = prepararMB51(mbRaw), pc = prepararCJI3(cjRaw);
   mbRaw.length = 0; cjRaw.length = 0;
-  const mb = pm.linhas, cj = pc.linhas;
+  const mbTudo = pm.linhas, cj = pc.linhas;
+  // o painel mostra do ANO_PAINEL em diante; o que é de antes só justifica
+  const mb = mbTudo.filter(r => !deAntes(r)), mbAnt = mbTudo.filter(deAntes), antPorArq = new Map(), linPorArq = new Map();
+  if (!mb.length && mbAnt.length) throw new Error(`A MB51 da pasta só tem movimento de antes de ${ANO_PAINEL}, e o painel mostra de ${ANO_PAINEL} em diante.`);
+  for (const r of mbTudo) { linPorArq.set(r._arquivo, (linPorArq.get(r._arquivo) || 0) + 1); if (deAntes(r)) antPorArq.set(r._arquivo, (antPorArq.get(r._arquivo) || 0) + 1); }
   for (const x of log) {
     if (x.base !== 'MB51' && x.base !== 'CJI3') continue;
     const rep = (x.base === 'MB51' ? pm : pc).porArq.get(x.caminho) || 0;
@@ -2314,6 +2372,8 @@ async function processar(msg, avisar) {
     const fmtTxt = x.br ? 'números no formato 1.234,56' : 'números com ponto decimal';
     if (x.base === 'MB51') {
       const partes = [x.fora ? `${nfQ.format(x.fora)} linhas de depósitos fora do contrato ignoradas` : '', repTxt].filter(Boolean);
+      const na = antPorArq.get(x.caminho) || 0;
+      if (na) partes.unshift(na === linPorArq.get(x.caminho) ? `Só para justificar: movimento de antes de ${ANO_PAINEL} não aparece no painel` : `${nfQ.format(na)} linhas de antes de ${ANO_PAINEL} só para justificar`);
       x.uso = (partes.join(' · ') || 'Todas as linhas usadas') + ' · ' + fmtTxt; continue;
     }
     const u = pc.uso.get(x.caminho), nMat = u ? u.linhas : 0, nProj = u ? u.projetos.size : 0;
@@ -2324,23 +2384,27 @@ async function processar(msg, avisar) {
   const comGrupo = cad.grupos.size;
   if (comGrupo) for (const base of [mb, cj]) for (const r of base) if (r.material && !cad.grupos.has(r.material) && /^SUCATA\b/.test(maiusc(r.desc_material))) cad.grupos.set(r.material, 'SUCATA');
   const cont = new Map();
-  for (const r of mb) cont.set(r.usuario, (cont.get(r.usuario) || 0) + 1);
+  for (const r of mbTudo) cont.set(r.usuario, (cont.get(r.usuario) || 0) + 1);
   const ativos = new Set([...cont].filter(([, n]) => n >= MIN_LINHAS_USUARIO_ATIVO).map(([u]) => u));
   avisar({ etapa: 'calc', texto: 'Valores e movimentos da MB51' });
   const pu = precosCJI3(cj, cad.precos), permitidos = depositosPermitidos(cad.proj, cad.dep);
-  const mv = classificarMB51(mb, cad.depMap, cad.proj, pu, permitidos, cad.usu, ativos);
+  const classificar = (linhas, tmvs) => classificarMB51(linhas, cad.depMap, cad.proj, pu, permitidos, cad.usu, ativos, tmvs);
+  const mv = classificar(mb), mvAnt = classificar(mbAnt), mvTudo = mvAnt.concat(mv);
   const primeira = new Map();
-  for (const r of mv) { const v = primeira.get(r.num); if (v === undefined || r.dia < v) primeira.set(r.num, r.dia); }
+  for (const r of mvTudo) { const v = primeira.get(r.num); if (v === undefined || r.dia < v) primeira.set(r.num, r.dia); }
   mesesDosProjetos(cad.proj, primeira);
-  const mvSaldo = mv.concat(classificarMB51(mb, cad.depMap, cad.proj, pu, permitidos, cad.usu, ativos, TMV_CONCRETO)), sal = saldoCeneged(mvSaldo);
+  const mvSaldo = mv.concat(classificar(mb, TMV_CONCRETO)), mvSaldoAnt = mvAnt.concat(classificar(mbAnt, TMV_CONCRETO)), sal = saldoCeneged(mvSaldo), salAnt = saldoCeneged(mvSaldoAnt);
   avisar({ etapa: 'calc', texto: 'CJI3 e cenários por projeto e material' });
-  const cm = classificarCJI3(cj, mb, cad.usu, ativos, pu);
-  const datas = datasCJI3(cj), so = soNaCJI3(cm, mb, mvSaldo, cad.proj, cad.dep, datas);
-  const cen = cenarios(sal, cm, cad.proj, mvSaldo, cad.usu, pu, so);
+  const cm = classificarCJI3(cj, mbTudo, cad.usu, ativos, pu);
+  const datas = datasCJI3(cj), so = soNaCJI3(cm, mbTudo, mvSaldoAnt.concat(mvSaldo), cad.proj, cad.dep, datas);
+  const cen = cenarios(sal, salAnt, cm, cad.proj, mvSaldo, cad.usu, pu, so);
+  // projetos que aparecem no painel: com movimento nosso no período ou com caso
+  const noPainel = new Set(mv.map(r => r.num)); for (const x of cen) if (!x.cenario.startsWith('0')) noPainel.add(x.num);
+  const projPainel = new Map([...cad.proj].filter(([n]) => noPainel.has(n)));
   avisar({ etapa: 'calc', texto: 'Padrão de entrada, depósito, transferências, sucata e cadastro' });
-  const pad = regraPadrao(mv), c17 = regraCentro1700(mv), depr = regraDeposito(mv);
+  const pad = regraPadrao(mv, mvAnt), c17 = regraCentro1700(mv, mvAnt), depr = regraDeposito(mv, mvAnt);
   const tr = regraTransferencias(mv, cad.proj, cm);
-  const { suc, sucp } = regraSucata(mb, cad.depMap, cad.proj, so.projSaida);
+  const { suc, sucp } = regraSucata(mb, mbAnt, cad.depMap, cad.proj, so.projSaida);
   const cad2 = regraCadastro(mb, cj, cad.usu, cad.proj, ativos);
   const foraLugar = projetosForaDoLugar(cad.wb, new Set(cad2.projNovos.map(x => x.num)));
   for (const x of cad2.projNovos) x.obs = foraLugar.get(x.num) || '';
@@ -2353,7 +2417,7 @@ async function processar(msg, avisar) {
     if (lc && av.length) lc.aviso = av.join('. ') + '.'; }
   const rec = regraReclassificacao(cm, mv, cad.proj);
   const cortados = new Set(log.filter(x => x.base === 'CJI3' && (x.aviso || '').includes('cortado')).map(x => x.caminho));
-  const atu = regraAtualizarCJI3(mv, cj, cm, cad.proj, cortados, datas), stAtu = new Map(atu.map(r => [r.num, r]));
+  const atu = regraAtualizarCJI3(mvTudo, cj, cm, cad.proj, cortados, datas), stAtu = new Map(atu.map(r => [r.num, r]));
   for (const x of cen) {
     const a = stAtu.get(x.num); if (!a || x.cenario.startsWith('0') || x.cenario.startsWith('i')) continue;
     const m = a.acao === ACAO_CJI3.baixar ? 'CJI3 do projeto desatualizada (tem lançamento novo): baixe de novo antes de tratar'
@@ -2361,13 +2425,13 @@ async function processar(msg, avisar) {
       : 'A CJI3 do projeto não mostra parte dos lançamentos: confira no SAP antes de tratar';
     x.marcadores = [x.marcadores, m].filter(Boolean).join('; ');
   }
-  const sus = regraOutrasEmpresas(mb, cad, ativos, pu), pendProj = pendenciasProjetos(cad.proj);
-  const repet = projetosRepetidos(cad, mv, cm), semGrupo = materiaisSemGrupo(cad, mv, sus, cen);
+  const sus = regraOutrasEmpresas(mb, cad, ativos, pu), susAnt = saldoOutrasAntes(regraOutrasEmpresas(mbAnt, cad, ativos, pu), sus), pendProj = pendenciasProjetos(projPainel);
+  const repet = projetosRepetidos({ ...cad, proj: projPainel }, mv, cm), semGrupo = materiaisSemGrupo(cad, mv, sus, cen);
   const { projetos, colsCen } = visaoProjetos(mv, cen, cm, cad.proj, pad, depr, tr);
   const fila = projetos.filter(p => !p.tem_cji3 && p.score_risco > 0).sort((a, b) => b.score_risco - a.score_risco).map((p, i) => ({ prioridade: i + 1, ...p }));
-  const res = resumo({ mb, mv, cm, cj, cen, pad, depr, tr, sucp, cad2, fila, log, rec, sus, pendProj, atu, repet, semGrupo, so });
+  const res = resumo({ mb, mv, cm, cj, cen, pad, depr, tr, sucp, cad2, fila, log, rec, sus, pendProj, atu, repet, semGrupo, so, mbAnt });
   avisar({ etapa: 'calc', texto: 'Montando o painel' });
-  const nome = new Map(projetos.map(p => [p.num, p.projeto]));
+  const nome = new Map([...projPainel].map(([n, p]) => [n, p.projeto_cad || n]).concat(projetos.map(p => [p.num, p.projeto])));
   const comNome = lista => lista.map(x => ({ projeto: nome.get(x.num) || x.num, ...x }));
   const casos = comNome(cen.filter(g => !g.cenario.startsWith('0')))
     .sort((a, b) => cmp(a.cenario, b.cenario) || ((Number.isFinite(b.valor_impacto) ? b.valor_impacto : -Infinity) - (Number.isFinite(a.valor_impacto) ? a.valor_impacto : -Infinity)) || 0);
@@ -2386,7 +2450,8 @@ async function processar(msg, avisar) {
   const depsMv = new Set(mv.map(r => r.deposito));
   const deps = cad.dep.filter(d => depsMv.has(d.deposito) || d.contrato === 'S').map(d => ({ deposito: d.deposito, nome: d.nome_deposito, setor: d.setor, centro: d.centro }));
   const prRisco = projetos.filter(p => p.score_risco > 0).sort((a, b) => b.score_risco - a.score_risco).map(p => ({ ...p, periodo: periodoDia(p.ultima_mov) }));
-  const nPMv = new Set(mv.map(r => r.num)).size, nPCj = new Set(cm.map(r => r.num)).size, nPCjArq = new Set(cj.map(r => r.num)).size;
+  const comMes = new Set([...noPainel, ...[rec, sus, sucp, atu].flatMap(a => a.map(r => r.num))]); // todo projeto que aparece em alguma lista
+  const nPMv = new Set(mv.map(r => r.num)).size, nPCj = new Set(cm.map(r => r.num).filter(n => noPainel.has(n))).size, nPCjArq = new Set(cj.map(r => r.num)).size;
   const dMB = mb.reduce((a, r) => [Math.min(a[0], r.dia), Math.max(a[1], r.dia)], [Infinity, -Infinity]);
   const D = {
     versao_motor: VERSAO_MOTOR, gerado_em: agora(),
@@ -2395,18 +2460,18 @@ async function processar(msg, avisar) {
       cobertura: Math.round(nPCj / Math.max(nPMv, 1) * 10000) / 10000, cji3_cortada: log.filter(x => (x.aviso || '').includes('cortado')).length,
       linhas_doc_cji3: mv.filter(r => r.valor_fonte === 'CJI3 (documento)').length, linhas_sem_preco: mv.filter(r => r.valor_fonte === 'sem preço').length,
       repetidas_mb51: pm.removidas, repetidas_cji3: pc.removidas, mb51_fora_contrato: foraContrato, materiais_com_grupo: comGrupo, linhas_outras_empresas: mv.filter(r => r.supr && !r.f_erro && r.f_outra_empresa).length,
-      so_cji3_linhas: so.linhas, so_cji3_projetos: so.projetos.size, so_cji3_antes: so.antes, mb51_inicios: so.inicios.map(([c, m]) => `${c} ${m}`).join('; ') },
+      inicio_painel: `${ANO_PAINEL}-01`, ant_linhas_mb51: mbAnt.length, ant_linhas_cji3: so.linhasAnt, so_cji3_linhas: so.linhas, so_cji3_projetos: so.projetos.size, mb51_inicios: so.inicios.map(([c, m]) => `${c} ${m}`).join('; ') },
     depositos: tabela(deps, ['deposito', 'nome', 'setor', 'centro']),
     resumo: tabela(res, ['Bloco', 'Indicador', 'Quantidade', 'Valor (R$)', 'Observação']),
     fluxo: tabela(fl, ['periodo', 'deposito', 'setor_deposito', 'tmv', 'setor', 'processo', 'responsavel', 'urbano_rural', 'num', 'grupo', 'n', 'v']),
-    casos: tabela(casos, ['projeto', 'cenario', 'empresa_caso', 'emp_parte', 'responsavel', 'setor', 'processo', 'urbano_rural', 'dep', 'dep_parte', 'depositos', 'material', 'desc_material', 'q221_nos', 'q222_nos', 'q_so_cji3',
+    casos: tabela(casos, ['projeto', 'cenario', 'empresa_caso', 'emp_parte', 'responsavel', 'setor', 'processo', 'urbano_rural', 'dep', 'dep_parte', 'depositos', 'material', 'desc_material', 'q221_nos', 'q222_nos', 'q_anterior',
       'net_nos', 'net_terc', 'empresas_terceiras', 'q_impacto', 'valor_impacto', 'marcadores', 'acao_sugerida', 'tem_cji3', 'periodo',
       'ent_terc', 'sai_terc', 'usuarios_terceiros', 'usuarios_nos', 'preco', 'q_reclass', 'valor_reclass']),
     padrao: tabela(comNome(pad), ['projeto', 'material', 'desc_material', 'centro', 'comprimento', 'motivo', 'processo', 'setor', 'responsavel', 'urbano_rural',
-      'q_saida', 'q_devolvida', 'saldo', 'valor_saldo', 'deposito', 'dep_parte', 'depositos', 'status', 'periodo']),
-    centro1700: tabela(comNome(c17), ['projeto', 'material', 'desc_material', 'processo', 'q_saida', 'q_devolvida', 'saldo', 'valor_saldo', 'depositos', 'status', 'ultima']),
+      'q_saida', 'q_devolvida', 'q_anterior', 'saldo', 'valor_saldo', 'deposito', 'dep_parte', 'depositos', 'status', 'periodo']),
+    centro1700: tabela(comNome(c17), ['projeto', 'material', 'desc_material', 'processo', 'q_saida', 'q_devolvida', 'q_anterior', 'saldo', 'valor_saldo', 'depositos', 'status', 'ultima']),
     deposito: tabela(comNome(depr), ['projeto', 'deposito', 'nome_deposito', 'setor_deposito', 'tipo', 'setor', 'deposito_aut', 'processo', 'urbano_rural', 'responsavel',
-      'material', 'desc_material', 'q_saida', 'q_devolvida', 'saldo', 'valor_saldo', 'valor_abs', 'usuarios', 'status', 'periodo']),
+      'material', 'desc_material', 'q_saida', 'q_devolvida', 'q_anterior', 'saldo', 'valor_saldo', 'valor_abs', 'usuarios', 'status', 'periodo']),
     transf: tabela(trN, ['data', 'periodo', 'ano', 'tipo', 'num_o', 'num_d', 'material', 'desc_material', 'q', 'valor', 'deposito', 'usuario', 'responsavel_o', 'responsavel_d',
       'processo_o', 'processo_d', 'setor_o', 'setor_d', 'urbano_rural_d', 'envolve_outra_empresa', 'status', 'texto_cab_d', 'doc_o', 'doc_d', 'texto_cab_o']),
     sucata: tabela(suc, ['periodo', 'deposito', 'setor_deposito', 'lote', 'categoria', 'umb', 'entradas', 'remessa_amara', 'outros_mov', 'movimento_liquido', 'saldo_acumulado']),
@@ -2426,7 +2491,8 @@ async function processar(msg, avisar) {
       'nao_linhas', 'nao_valor', 'nao_primeiro', 'nao_ultimo', 'linhas', 'valor', 'depositos', 'ultimo', 'periodo']),
     suspeitas: tabela(sus, ['data', 'periodo', 'deposito', 'nome_deposito', 'setor_deposito', 'tmv', 'txt_tmv', 'sentido', 'usuario', 'nome', 'empresa', 'grupo',
       'projeto', 'responsavel', 'setor', 'processo', 'urbano_rural', 'material', 'desc_material', 'qtd', 'umb', 'valor', 'valor_fonte', 'doc', 'texto_cab', 'lote']),
-    proj_mes: tabela([...cad.proj.values()].sort((a, b) => cmp(a.num, b.num)).map(p => ({ num: p.num, projeto: p.projeto_cad || p.num, mes: p.mes_projeto, forma: p.mes_forma })),
+    suspeitas_antes: tabela(susAnt, ['empresa', 'deposito', 'material', 'q']),
+    proj_mes: tabela([...cad.proj.values()].filter(p => comMes.has(p.num)).sort((a, b) => cmp(a.num, b.num)).map(p => ({ num: p.num, projeto: p.projeto_cad || p.num, mes: p.mes_projeto, forma: p.mes_forma })),
       ['num', 'projeto', 'mes', 'forma']),
     materiais: tabela(matUsados.map(m => ({ material: m, grupo: grupoDe(m) })), ['material', 'grupo']),
     mat_sem_grupo: tabela(semGrupo, ['material', 'desc_material', 'grupo_sugerido', 'linhas', 'valor', 'ultima', 'fontes']),
@@ -2439,7 +2505,7 @@ async function processar(msg, avisar) {
   let cadastroXlsx = null;
   try { cadastroXlsx = cadastroParaAtualizar(cad.wb, cad2.matNovas, cad2.projNovos, matNovos); } catch (e) { /* o download do cadastro é opcional */ }
   return { json, pacote, cadastroXlsx, novos: { matriculas: cad2.matNovas.length, projetos: cad2.projNovos.length, materiais: matNovos.length },
-    linhas: { mb51: mb.length, cji3: cj.length }, repetidas: { mb51: pm.removidas, cji3: pc.removidas }, log, segundos: (Date.now() - t0) / 1000 };
+    linhas: { mb51: mbTudo.length, cji3: cj.length }, repetidas: { mb51: pm.removidas, cji3: pc.removidas }, log, segundos: (Date.now() - t0) / 1000 };
 }
 
 /* ---------------------------------- Web Worker ---------------------------------- */
@@ -2484,8 +2550,8 @@ const CEN_REGRA = {
   A: 'Outra empresa deixou material no projeto e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito.',
   B: 'Outra empresa deixou saldo em projeto da CENEGED: no jogo de escrita, esse saldo abate a nossa baixa.',
   C: 'Outra empresa retirou do projeto mais do que colocou: o nosso material foi para o estoque dela. Em projeto da CENEGED, a retirada da Neoenergia não entra.',
-  D1: 'Devolvemos mais do que colocamos, já contando o que só a CJI3 mostra, e nela não há entrada de outra empresa que explique.',
-  D2: 'Devolvemos mais do que colocamos, e o projeto ainda não tem CJI3 para mostrar de onde veio. Se ele é de antes da MB51, a saída pode ser anterior.',
+  D1: 'Devolvemos mais do que colocamos, já descontado o que tinha saído antes de 2021, e a CJI3 não mostra entrada de outra empresa que explique.',
+  D2: 'Devolvemos mais do que colocamos, já descontado o que tinha saído antes de 2021, e o projeto ainda não tem CJI3 para mostrar de onde veio.',
   E: 'Projeto de outra empresa que ficou com material nosso: saiu do nosso depósito e não voltou.',
   F: 'Reclassificação contábil da Neoenergia mexeu no saldo de material que nós movimentamos.' };
 // mesmas cores dos cartões e do gráfico de pendências do Painel geral; B e F não estão neles
@@ -2536,7 +2602,13 @@ function linhas(nome) {
   t._rows = out;
   return out;
 }
-const temSoCJI3 = () => !!(D && D.casos && D.casos.c && D.casos.c.includes('q_so_cji3')); // desde a versão 3.8 do motor
+const colCasos = k => !!(D && D.casos && D.casos.c && D.casos.c.includes(k));
+const temSoCJI3 = () => colCasos('q_so_cji3'); // só na versão 3.8 do motor
+// desde a versão 3.9 o painel mostra os movimentos de 2021 em diante; o que é de antes só justifica (coluna Saldo anterior)
+const temAnterior = () => colCasos('q_anterior'), anoPainel = () => String((D && D.base && D.base.inicio_painel) || '2021').slice(0, 4);
+const usaAnterior = rows => rows.some(r => Math.abs(+r.q_anterior || 0) > 0.001);
+const colAnterior = () => ({ k: 'q_anterior', t: 'Saldo anterior', tipo: 'qtd', dica: `O que ficou de antes de ${anoPainel()} e justifica parte da saída ou da devolução. Só abate, nunca cria nem aumenta pendência. Saída menos devolução mais saldo anterior = saldo.` });
+const abaterAnterior = (per, ant) => per < 0 && ant > 0 ? Math.min(-per, ant) : per > 0 && ant < 0 ? -Math.min(per, -ant) : 0;
 const soma = (arr, f) => arr.reduce((a, r) => a + (+(typeof f === 'function' ? f(r) : r[f]) || 0), 0);
 const unicos = (arr, k) => new Set(arr.map(r => r[k])).size;
 function agrupar(arr, chave, f) {
@@ -3321,12 +3393,13 @@ function renderCasos() {
   const nI = unicos(todos.filter(r => codCen(r.cenario) === 'i'), 'projeto');
   $('#txt-ida').textContent = nI ? `${nProj(nI)} de outra empresa ${nI === 1 ? 'recebeu e devolveu' : 'receberam e devolveram'} tudo, sem pendência.` : 'nenhum projeto com os filtros atuais.';
   notaSelecao('#sel-casos', [emp, sel && sel.cens.length ? `Cenário${sel.cens.length > 1 ? 's' : ''} ${sel.cens.join(' e ')}` : '', sel && sel.col !== emp ? sel.col : ''].filter(Boolean).join(' · '), () => { estado.casoEmp = ''; estado.casoSel = null; renderCasos(); });
-  const busca = estado.buscaCasos, so = temSoCJI3(); estado.buscaCasos = null; $('#txt-so-cji3').hidden = !so;
+  const busca = estado.buscaCasos, so = temSoCJI3(), an = temAnterior(), tx = $('#txt-anterior'); estado.buscaCasos = null; tx.hidden = !so && !an;
+  if (so || an) { const b = document.createElement('b'); b.textContent = an ? 'Saldo anterior:' : 'Só na CJI3:'; tx.replaceChildren(b, an ? ` o que ficou do nosso lado antes de ${anoPainel()}. O painel só mostra movimentos de ${anoPainel()} em diante; o que é de antes serve para justificar a saída ou a devolução e nunca cria pendência.` : ' o que nós lançamos e a MB51 da pasta não tem, quase sempre de antes do primeiro mês baixado; entra no saldo nosso.'); }
   tabela('tab-casos', [
     { k: 'projeto', t: 'Projeto' }, { k: 'cenario', t: 'Cenário', tipo: 'cen' }, { k: '_emp', t: 'Empresa do caso' }, { k: 'valor_impacto', t: 'Valor impacto', tipo: 'rs' }, { k: '_dep', t: 'Depósito afetado' }, { k: '_parte', t: 'Parte', tipo: 'pct100' },
     { k: 'responsavel', t: 'Responsável' }, { k: 'setor', t: 'Setor' }, { k: 'processo', t: 'Processo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
     { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }].concat(TEM_GRUPOS ? [{ k: '_grupo', t: 'Grupo' }] : [], [
-    { k: 'q221_nos', t: 'Saída nossa', tipo: 'qtd' }, { k: 'q222_nos', t: 'Devolução nossa', tipo: 'qtd' }].concat(so ? [{ k: 'q_so_cji3', t: 'Só na CJI3', tipo: 'qtd', dica: 'Lançamento nosso que a CJI3 mostra e a MB51 da pasta não tem (entradas menos saídas do projeto). Entra no saldo nosso.' }] : [], [
+    { k: 'q221_nos', t: 'Saída nossa', tipo: 'qtd' }, { k: 'q222_nos', t: 'Devolução nossa', tipo: 'qtd' }].concat(so ? [{ k: 'q_so_cji3', t: 'Só na CJI3', tipo: 'qtd', dica: 'Lançamento nosso que a CJI3 mostra e a MB51 da pasta não tem (entradas menos saídas do projeto). Entra no saldo nosso.' }] : an ? [colAnterior()] : [], [
     { k: 'net_nos', t: 'Saldo nosso', tipo: 'qtd' },
     { k: 'net_terc', t: 'Saldo outras empresas', tipo: 'qtd' }, { k: 'empresas_terceiras', t: 'Outras empresas no projeto' }, { k: 'usuarios_terceiros', t: 'Matrículas outras empresas' }, { k: 'q_impacto', t: 'Qtd impacto', tipo: 'qtd' },
     { k: 'marcadores', t: 'Marcadores', tipo: 'longo' }, { k: 'acao_sugerida', t: 'Ação sugerida', tipo: 'longo' },
@@ -3372,8 +3445,8 @@ function renderDeposito() {
   tabela('tab-deposito', [
     { k: 'projeto', t: 'Projeto' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' }, { k: 'deposito_aut', t: 'Depósito autorizado' }, { k: 'setor', t: 'Setor do projeto' }, { k: 'nome_deposito', t: 'Quem movimentou' },
     { k: 'tipo', t: 'Tipo' }, { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'processo', t: 'Processo' }, { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' },
-    { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }, { k: 'saldo', t: 'Saldo', tipo: 'qtd' },
-    { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: 'usuarios', t: 'Matrículas' }, { k: 'periodo', t: 'Última mov.', tipo: 'per' }],
+    { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }].concat(usaAnterior(linhas('deposito')) ? [colAnterior()] : [], [{ k: 'saldo', t: 'Saldo', tipo: 'qtd' },
+    { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: 'usuarios', t: 'Matrículas' }, { k: 'periodo', t: 'Última mov.', tipo: 'per' }]),
     todos.filter(r => naCel(r) && noAno(r)), { ordem: { k: 'valor_saldo', dir: 'desc' }, arquivo: 'deposito_nao_autorizado' });
 }
 
@@ -3399,9 +3472,9 @@ function renderPadrao() {
   tabela('tab-padrao', [
     { k: 'projeto', t: 'Projeto' }, { k: 'processo', t: 'Processo' }, { k: 'setor', t: 'Setor' }, { k: 'responsavel', t: 'Responsável' },
     { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'centro', t: 'Centro' }, { k: 'comprimento', t: 'Compr.' },
-    { k: 'motivo', t: 'Motivo' }, { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }, { k: 'saldo', t: 'Saldo', tipo: 'qtd' },
+    { k: 'motivo', t: 'Motivo' }, { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }, { k: 'q_devolvida', t: 'Voltou', tipo: 'qtd' }].concat(usaAnterior(linhas('padrao')) ? [colAnterior()] : [], [{ k: 'saldo', t: 'Saldo', tipo: 'qtd' },
     { k: 'valor_saldo', t: 'Valor do saldo', tipo: 'rs' }, { k: '_dep', t: 'Depósito' }, { k: 'dep_parte', t: 'Parte', tipo: 'pct100' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
-    { k: 'periodo', t: 'Última mov.', tipo: 'per' }],
+    { k: 'periodo', t: 'Última mov.', tipo: 'per' }]),
     todos, { ordem: { k: 'valor_saldo', dir: 'desc' }, arquivo: 'padrao_de_entrada' });
 }
 
@@ -3555,7 +3628,7 @@ const ORDEM_COR_GRUPO = ['Neoenergia', 'Outras empresas', 'AMARA'];
 const ST_OUTRA = { ent: 'Entrou e não saiu', sai: 'Saiu e não voltou', zer: 'Entrada e saída (zerado)' };
 const grupoOutra = emp => emp === 'NEOENERGIA' ? 'Neoenergia' : emp === 'AMARA' ? 'AMARA' : 'Outras empresas';
 function montarCasosOutras() {
-  const m = new Map(), lin = linhas('suspeitas');
+  const m = new Map(), lin = linhas('suspeitas'), antes = new Map(linhas('suspeitas_antes').map(r => [[r.empresa, r.deposito, r.material].join('|'), +r.q || 0]));
   for (const r of lin) {
     r.grupo = grupoOutra(r.empresa);
     const q = +r.qtd || 0, k = [r.empresa, r.deposito, r.material].join('|');
@@ -3575,14 +3648,14 @@ function montarCasosOutras() {
   }
   const out = [];
   for (const o of m.values()) {
-    const saldo = o.q_entrada - o.q_saida, zerado = Math.abs(saldo) <= 1e-6 * Math.max(1, o.q_entrada + o.q_saida);
+    const per = o.q_entrada - o.q_saida, ant = abaterAnterior(per, antes.get(o._k) || 0), saldo = per + ant, zerado = Math.abs(saldo) <= 1e-6 * Math.max(1, o.q_entrada + o.q_saida);
     const preco = o.qp ? o.vq / o.qp : null, impacto = zerado ? 0 : (preco == null ? null : saldo * preco);
     const us = [...o.usu.values()], lado = saldo > 0 ? 'ent' : 'sai';
     const princ = us.slice().sort((a, b) => (zerado ? (b.ent + b.sai) - (a.ent + a.sai) : b[lado] - a[lado]) || String(a.usuario).localeCompare(String(b.usuario)))[0] || {};
     const pjs = [...o.proj.values()].sort((a, b) => b.n - a.n), pj = pjs[0] || {};
     out.push({ _k: o._k, status: zerado ? ST_OUTRA.zer : saldo > 0 ? ST_OUTRA.ent : ST_OUTRA.sai, zerado, grupo: o.grupo, empresa: o.empresa,
       deposito: o.deposito, nome_deposito: o.nome_deposito, setor_deposito: o.setor_deposito, material: o.material, desc_material: o.desc_material, umb: o.umb,
-      q_entrada: o.q_entrada, q_saida: o.q_saida, saldo: zerado ? 0 : saldo, preco, impacto, impacto_abs: impacto == null ? null : Math.abs(impacto),
+      q_entrada: o.q_entrada, q_saida: o.q_saida, q_anterior: ant, saldo: zerado ? 0 : saldo, preco, impacto, impacto_abs: impacto == null ? null : Math.abs(impacto),
       usuario: princ.usuario || '', nome: princ.nome || '', quem: `${princ.usuario || ''} ${princ.nome || ''}`.trim(), matriculas: us.map(u => `${u.usuario} ${u.nome || ''}`.trim()).join(', '),
       outras_mat: us.filter(x => x.usuario !== princ.usuario).map(x => x.usuario).join(', '),
       tmvs: [...o.tmv].sort().join(', '), docs: [...o.docs].slice(0, 6).join(', ') + (o.docs.size > 6 ? '…' : ''),
@@ -3642,10 +3715,10 @@ function renderTerceiros() {
   const casos = doSel.filter(r => doUsuario(r) && doAno(r));
   tabela('tab-terceiros', [
     { k: 'status', t: 'Situação', tipo: 'estado' }, { k: 'grupo', t: 'Grupo' }, { k: 'empresa', t: 'Empresa' }, { k: '_dep', t: 'Depósito' },
-    { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'q_entrada', t: 'Entrou', tipo: 'qtd' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' },
+    { k: 'material', t: 'Material' }, { k: 'desc_material', t: 'Descrição' }, { k: 'q_entrada', t: 'Entrou', tipo: 'qtd' }, { k: 'q_saida', t: 'Saiu', tipo: 'qtd' }].concat(usaAnterior(linhas('suspeitas_casos')) ? [Object.assign(colAnterior(), { dica: `O que a mesma empresa deixou ou tirou do mesmo depósito e material antes de ${anoPainel()}. Só abate. Entrou menos saiu mais saldo anterior = saldo.` })] : [], [
     { k: 'saldo', t: 'Saldo', tipo: 'qtd' }, { k: 'umb', t: 'UM' }, { k: 'preco', t: 'Preço', tipo: 'rs' }, { k: 'impacto', t: 'Impacto', tipo: 'rs' },
     { k: 'quem', t: 'Matrícula principal' }, { k: 'outras_mat', t: 'Outras matrículas' }, { k: 'tmvs', t: 'TMv' }, { k: 'projetos', t: 'Projetos', tipo: 'longo' }, { k: '_mp', t: 'Mês do projeto', tipo: 'mesnum' },
-    { k: 'primeira', t: 'Primeira', tipo: 'data' }, { k: 'ultima', t: 'Última', tipo: 'data' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }],
+    { k: 'primeira', t: 'Primeira', tipo: 'data' }, { k: 'ultima', t: 'Última', tipo: 'data' }, { k: 'linhas', t: 'Linhas', tipo: 'int' }]),
     casos, { ordem: { k: 'impacto_abs', dir: 'desc' }, arquivo: 'outras_empresas_casos' });
   const ks = new Set(casos.map(c => c._k));
   tabela('tab-terceiros-linhas', [
@@ -3693,7 +3766,7 @@ function renderCadastro() {
 function renderBases() {
   const b = D.base, arq = linhas('arquivos');
   kpis('kpis-bases', [
-    { rotulo: 'Período da MB51', valor: `${b.periodo_mb51[0].slice(3)} a ${b.periodo_mb51[1].slice(3)}`, det: `${int(b.linhas_mb51)} linhas`, icone: 'calendario' },
+    { rotulo: b.inicio_painel ? `Linhas da MB51 de ${anoPainel()} em diante` : 'Linhas da MB51', valor: int(b.linhas_mb51), det: `${b.periodo_mb51[0].slice(3)} a ${b.periodo_mb51[1].slice(3)}` + (b.ant_linhas_mb51 ? ` · mais ${int(b.ant_linhas_mb51)} de antes` : ''), icone: 'calendario' },
     { rotulo: 'Projetos com 221/222', valor: int(b.proj_mb51), det: 'na MB51 do contrato', icone: 'lista', faixa: 'var(--marca-marinho)' },
     { rotulo: 'Projetos com CJI3', valor: int(b.proj_cji3), det: b.proj_cji3_arquivos != null ? `com Material no Suprimento · ${pct(b.cobertura)} · ${int(b.proj_cji3_arquivos)} nos arquivos` : `cobertura de ${pct(b.cobertura)} · ${int(b.linhas_cji3)} linhas`, icone: 'base', faixa: b.cobertura < 0.5 ? 'var(--atencao)' : 'var(--ok)', escuro: b.cobertura < 0.5 },
     { rotulo: 'Arquivos da CJI3 talvez cortados', valor: int(b.cji3_cortada), det: 'limite de ~4.800 linhas por extração', icone: 'alerta', faixa: 'var(--nao)', zeroOk: true, zero: !b.cji3_cortada },
@@ -3956,13 +4029,13 @@ function irParaCartao(sel) {
 const cmpVersao = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 function avisoVersao() {
   const el = $('#aviso-versao'); if (!el) return;
-  const v = String((D && D.versao_motor) || '0'), antes34 = cmpVersao(v, '3.4') < 0, antes35 = cmpVersao(v, '3.5') < 0, antes36 = cmpVersao(v, '3.6') < 0, antes37 = cmpVersao(v, '3.7') < 0, antes38 = cmpVersao(v, '3.8') < 0;
-  el.hidden = !antes38;
+  const v = String((D && D.versao_motor) || '0'), antes34 = cmpVersao(v, '3.4') < 0, antes35 = cmpVersao(v, '3.5') < 0, antes36 = cmpVersao(v, '3.6') < 0, antes37 = cmpVersao(v, '3.7') < 0, antes38 = cmpVersao(v, '3.8') < 0, antes39 = cmpVersao(v, '3.9') < 0;
+  el.hidden = !antes39;
   el.textContent = antes34 ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto, a página Outras empresas no depósito e a lista de projetos para atualizar a CJI3, abra Atualizar dados e leia a pasta de novo.`
     : antes35 ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver a lista de projetos para atualizar a CJI3 (em Bases e regras), abra Atualizar dados e leia a pasta de novo.`
     : antes36 ? `Os dados guardados foram calculados pela versão ${v} do motor. Na versão 3.6 a lista de projetos para atualizar a CJI3 acha o lançamento gravado com outro número de documento e usa o dia em que a CJI3 foi baixada, e o cadastro lê projeto escrito sem o zero da frente. Abra Atualizar dados e leia a pasta de novo.`
     : antes37 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.7 traz os grupos de materiais, as movimentações suspeitas separadas por empresa e os projetos repetidos no cadastro. Salve o cadastro com a aba Materiais na pasta, abra Atualizar dados e leia a pasta de novo.`
-    : antes38 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.8 soma ao nosso saldo dos cenários o que só a CJI3 mostra, como as saídas de antes da MB51, e o cenário D1 deixa de acusar devolução a mais nesses projetos. Abra Atualizar dados e leia a pasta de novo.` : '';
+    : antes39 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.9 mostra só os movimentos de 2021 em diante, e o que é de antes serve apenas para justificar as saídas e devoluções (coluna Saldo anterior). Abra Atualizar dados e leia a pasta de novo.` : '';
 }
 function aposFiltro() {
   PRINCIPAIS = new Set(listaPrincipais(F.setor).map(x => x.chave));
@@ -4343,7 +4416,7 @@ const EXCEL = [
   ['Resumo', 'resumo', [['Bloco', 'Bloco'], ['Indicador', 'Indicador'], ['Quantidade', 'Quantidade', 'int'], ['Valor (R$)', 'Valor (R$)', 'rs'], ['Observação', 'Observação']]],
   ['Casos', 'casos', [['projeto', 'Projeto'], ['cenario', 'Cenário'], ['_emp', 'Empresa do caso'], ['_gemp', 'Grupo da empresa'], ['emp_parte', 'Parte da empresa (%)', 'qtd'], ['_dep', 'Depósito afetado'], ['dep_parte', 'Parte do caso no depósito (%)', 'qtd'], ['responsavel', 'Responsável'], ['setor', 'Setor'],
     ['processo', 'Processo'], ['urbano_rural', 'Urbano/Rural'], ['_mp', 'Mês do projeto', 'mes'],
-    ['material', 'Material'], ['desc_material', 'Descrição do material'], ['_grupo', 'Grupo de material'], ['q221_nos', 'Qtd saída nossa (221)', 'qtd'], ['q222_nos', 'Qtd devolvida nossa (222)', 'qtd'], ['q_so_cji3', 'Qtd nossa que só a CJI3 mostra', 'qtd'],
+    ['material', 'Material'], ['desc_material', 'Descrição do material'], ['_grupo', 'Grupo de material'], ['q221_nos', 'Qtd saída nossa (221)', 'qtd'], ['q222_nos', 'Qtd devolvida nossa (222)', 'qtd'], ['q_so_cji3', 'Qtd nossa que só a CJI3 mostra', 'qtd'], ['q_anterior', 'Saldo anterior (antes de 2021)', 'qtd'],
     ['net_nos', 'Saldo nosso', 'qtd'], ['ent_terc', 'Qtd entrada outras empresas', 'qtd'], ['sai_terc', 'Qtd saída outras empresas', 'qtd'], ['net_terc', 'Saldo outras empresas', 'qtd'],
     ['empresas_terceiras', 'Outras empresas no projeto'], ['usuarios_terceiros', 'Matrículas outras empresas'], ['usuarios_nos', 'Matrículas CENEGED'], ['q_impacto', 'Qtd impacto', 'qtd'],
     ['preco', 'Preço unitário (R$)', 'rs'], ['valor_impacto', 'Valor impacto (R$)', 'rs'], ['marcadores', 'Marcadores'], ['acao_sugerida', 'Ação sugerida'],
@@ -4351,14 +4424,14 @@ const EXCEL = [
   ['Grupos_de_materiais', 'grupos_excel', [['grupo', 'Grupo de material'], ['saida', 'Saídas 221 (R$)', 'rs'], ['devol', 'Devoluções 222 (R$)', 'rs'], ['taxa', 'Voltou (%)', 'qtd'], ['ce', 'Nosso com outras empresas, C e E (R$)', 'rs'],
     ['a', 'De outra empresa conosco, A (R$)', 'rs'], ['d', 'Devolvemos a mais, D (R$)', 'rs'], ['dep', 'Depósito fora do projeto pendente (R$)', 'rs'], ['pad', 'Padrão de entrada pendente (R$)', 'rs'], ['jogo', 'Transferências do jogo de escrita', 'int']]],
   ['Padrao_entrada', 'padrao', [['projeto', 'Projeto'], ['material', 'Material'], ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['centro', 'Centro'], ['comprimento', 'Comprimento'], ['motivo', 'Motivo'],
-    ['processo', 'Processo'], ['setor', 'Setor'], ['responsavel', 'Responsável'], ['urbano_rural', 'Urbano/Rural'], ['q_saida', 'Qtd saída', 'qtd'], ['q_devolvida', 'Qtd devolvida', 'qtd'],
+    ['processo', 'Processo'], ['setor', 'Setor'], ['responsavel', 'Responsável'], ['urbano_rural', 'Urbano/Rural'], ['q_saida', 'Qtd saída', 'qtd'], ['q_devolvida', 'Qtd devolvida', 'qtd'], ['q_anterior', 'Saldo anterior (antes de 2021)', 'qtd'],
     ['saldo', 'Saldo', 'qtd'], ['valor_saldo', 'Valor saldo (R$)', 'rs'], ['_dep', 'Depósito'], ['dep_parte', 'Parte (%)', 'qtd'], ['depositos', 'Depósitos do projeto e material'],
     ['status', 'Situação'], ['_mp', 'Mês do projeto', 'mes'], ['periodo', 'Mês']]],
   ['Centro_1700', 'centro1700', [['projeto', 'Projeto'], ['material', 'Material'], ['desc_material', 'Descrição'], ['processo', 'Processo'], ['q_saida', 'Qtd saída', 'qtd'],
-    ['q_devolvida', 'Qtd devolvida', 'qtd'], ['saldo', 'Saldo', 'qtd'], ['valor_saldo', 'Valor saldo (R$)', 'rs'], ['depositos', 'Depósitos'], ['status', 'Situação'], ['ultima', 'Última', 'data']]],
+    ['q_devolvida', 'Qtd devolvida', 'qtd'], ['q_anterior', 'Saldo anterior (antes de 2021)', 'qtd'], ['saldo', 'Saldo', 'qtd'], ['valor_saldo', 'Valor saldo (R$)', 'rs'], ['depositos', 'Depósitos'], ['status', 'Situação'], ['ultima', 'Última', 'data']]],
   ['Deposito_nao_autorizado', 'deposito', [['projeto', 'Projeto'], ['deposito_aut', 'Depósito autorizado'], ['setor', 'Setor do projeto'], ['deposito', 'Depósito que movimentou'],
     ['nome_deposito', 'Nome do depósito'], ['setor_deposito', 'Setor do depósito'], ['tipo', 'Tipo'], ['processo', 'Processo'], ['urbano_rural', 'Urbano/Rural'], ['material', 'Material'],
-    ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['q_saida', 'Qtd saída', 'qtd'], ['q_devolvida', 'Qtd devolvida', 'qtd'], ['saldo', 'Saldo', 'qtd'], ['valor_saldo', 'Valor saldo (R$)', 'rs'],
+    ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['q_saida', 'Qtd saída', 'qtd'], ['q_devolvida', 'Qtd devolvida', 'qtd'], ['q_anterior', 'Saldo anterior (antes de 2021)', 'qtd'], ['saldo', 'Saldo', 'qtd'], ['valor_saldo', 'Valor saldo (R$)', 'rs'],
     ['usuarios', 'Matrículas'], ['status', 'Situação'], ['_mp', 'Mês do projeto', 'mes'], ['periodo', 'Mês']]],
   ['Transferencias', 'transf', [['data', 'Data', 'data'], ['tipo', 'Tipo'], ['num_o', 'Projeto de origem'], ['responsavel_o', 'Responsável origem'], ['processo_o', 'Processo origem'],
     ['setor_o', 'Setor origem'], ['doc_o', 'Doc. 222'], ['texto_cab_o', 'Texto 222'], ['num_d', 'Projeto de destino'], ['responsavel_d', 'Responsável destino'], ['processo_d', 'Processo destino'],
@@ -4372,7 +4445,7 @@ const EXCEL = [
   ['Sucata_so_saque', 'sucata_proj', [['projeto', 'Projeto'], ['responsavel', 'Responsável'], ['setor', 'Setor'], ['processo', 'Processo'], ['q_sucata', 'Qtd sucata sacada', 'qtd'],
     ['linhas', 'Linhas', 'int'], ['_dep', 'Depósito'], ['materiais', 'Materiais'], ['usuarios', 'Matrículas'], ['periodo', 'Mês']]],
   ['Outras_empresas_casos', 'suspeitas_casos', [['status', 'Situação'], ['grupo', 'Grupo'], ['empresa', 'Empresa'], ['deposito', 'Depósito'], ['nome_deposito', 'Nome do depósito'],
-    ['setor_deposito', 'Setor do depósito'], ['material', 'Material'], ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['q_entrada', 'Entrou', 'qtd'], ['q_saida', 'Saiu', 'qtd'], ['saldo', 'Saldo', 'qtd'],
+    ['setor_deposito', 'Setor do depósito'], ['material', 'Material'], ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['q_entrada', 'Entrou', 'qtd'], ['q_saida', 'Saiu', 'qtd'], ['q_anterior', 'Saldo anterior (antes de 2021)', 'qtd'], ['saldo', 'Saldo', 'qtd'],
     ['umb', 'UM'], ['preco', 'Preço médio (R$)', 'rs'], ['impacto', 'Impacto (R$)', 'rs'], ['matriculas', 'Matrículas'], ['usuario', 'Matrícula principal'], ['tmvs', 'TMv'], ['docs', 'Documentos'],
     ['projetos', 'Projetos'], ['_mp', 'Mês do projeto', 'mes'], ['primeira', 'Primeira', 'data'], ['ultima', 'Última', 'data'], ['linhas', 'Linhas', 'int']]],
   ['Outras_empresas_linhas', 'suspeitas', [['data', 'Data', 'data'], ['_situacao', 'Situação do caso'], ['grupo', 'Grupo'], ['empresa', 'Empresa'], ['usuario', 'Matrícula'], ['nome', 'Nome'],
@@ -4423,7 +4496,7 @@ async function baixarExcel() {
     const W = XLSX.utils, wb = W.book_new();
     D.grupos_excel = { _rows: TEM_GRUPOS ? somarGrupos(linhas).G : [] };
     for (const [aba, nome, colsFixas] of EXCEL) {
-      const cols = (colsFixas || colunasProjetos()).filter(([k]) => k !== 'q_so_cji3' || temSoCJI3()), rows = linhas(nome), aoa = [cols.map(c => c[1])];
+      const cols = (colsFixas || colunasProjetos()).filter(([k]) => k === 'q_so_cji3' ? temSoCJI3() : k !== 'q_anterior' || (nome === 'casos' ? temAnterior() : usaAnterior(linhas(nome)))), rows = linhas(nome), aoa = [cols.map(c => c[1])];
       for (const r of rows) aoa.push(cols.map(([k, , tipo]) => valorExcel(r[k], tipo)));
       const ws = W.aoa_to_sheet(aoa);
       const fmt = { rs: '"R$" #,##0.00', qtd: '#,##0.00', int: '#,##0', data: 'dd/mm/yyyy', mes: 'yyyy/mm' };
@@ -4609,7 +4682,7 @@ const ASSIST = (() => {
       if (re.test(txtSetor)) { e.deps.push({ tipo: 'setor', setor: s, rotulo: 'setor ' + tituloSetor(s) }); txtSetor = txtSetor.replace(re, ' '); }
     }
     // cenário (letra ou o nome do cartão)
-    for (const m of q.txt.matchAll(/\bcenarios?\s+(d1|d2|d|[abcefi])\b(?:\s*(?:e|,|ou|x|vs)\s*(?:o\s+)?(?:cenario\s+)?(d1|d2|d|[abcef])\b)?/g))
+    for (const m of q.txt.matchAll(/\bcenarios?\s+(d1|d2|d|a(?!\s+partir\b)|[bcefi])\b(?:\s*(?:e|,|ou|x|vs)\s*(?:o\s+)?(?:cenario\s+)?(d1|d2|d|[abcef])\b)?/g))
       for (const x of [m[1], m[2]]) if (x) { const c = x === 'i' ? 'i' : x.toUpperCase(); if (!e.cens.includes(c)) e.cens.push(c); }
     for (const m of q.txt.matchAll(/\b(d1|d2)\b/g)) if (!e.cens.includes(m[1].toUpperCase())) e.cens.push(m[1].toUpperCase());
     if (!e.cens.length) {
@@ -4650,6 +4723,13 @@ const ASSIST = (() => {
       if (/\bano passado\b|\bano anterior\b/.test(q.txt)) addPer('ano', String(+anoU - 1));
     }
     e.periodos.sort((a, b) => a.v.localeCompare(b.v));
+    // ano de antes do início do painel: não é filtro, porque o que é de antes só justifica
+    e.antes = [];
+    if (temAnterior()) {
+      if (new RegExp(`\\b(?:a partir de|desde)\\s+(?:janeiro de |jan(?:/| de )|0?1/)?${anoPainel()}\\b|\\b${anoPainel()}\\s+(?:em diante|pra ca|para ca|ate hoje|ate agora)\\b`).test(q.txt)) { e.periodos = e.periodos.filter(p => !p.v.startsWith(anoPainel())); e.tudo = true; }
+      e.antes = e.periodos.filter(p => p.v.slice(0, 4) < anoPainel()); e.periodos = e.periodos.filter(p => p.v.slice(0, 4) >= anoPainel());
+      for (const m of q.txt.matchAll(/(?<![\d\/.-])(20[01]\d)(?![\d\/.-])/g)) if (m[1] < anoPainel() && !e.antes.some(p => p.v.startsWith(m[1]))) e.antes.push({ tipo: 'ano', v: m[1] });
+    }
     return e;
   }
 
@@ -4671,7 +4751,9 @@ const ASSIST = (() => {
     ['pontuacao', ['pontuacao', 'score', 'tratar primeiro', 'trato primeiro', 'tratar antes', 'prioridade', 'prioridades', 'projetos para tratar', 'por onde comeco', 'por onde comecar', 'mais urgente', 'mais urgentes',
       'mais criticos', 'mais critico', 'piores projetos', 'maiores projetos', 'projeto mais problematico', 'priorizar', 'priorizo', 'priorizamos', 'prioritario', 'prioritarios', 'aparece menor', 'valor menor', 'nao bate', 'clico no projeto', 'clicar no projeto', 'clico em um projeto', 'clicar em um projeto']],
     ['socji3', ['so na cji3', 'so a cji3 mostra', 'so a cji3 tem', 'so esta na cji3', 'estao so na cji3', 'so aparece na cji3', 'so aparecem na cji3', 'antes da mb51', 'anterior a mb51', 'anteriores a mb51', 'primeiro mes da mb51', 'mb51 comeca', 'comeca a mb51', 'inicio da mb51',
-      'mb51 de 2020', 'mb51 2020', 'projeto antigo', 'projetos antigos', 'projeto mais antigo', 'projetos mais antigos', 'saida pode ser anterior']],
+      'mb51 de 2020', 'mb51 2020', 'projeto antigo', 'projetos antigos', 'projeto mais antigo', 'projetos mais antigos', 'saida pode ser anterior',
+      'saldo anterior', 'saldos anteriores', 'saldo de antes', 'antes de 2021', 'anterior a 2021', 'anteriores a 2021', 'so para justificar', 'so justifica', 'so serve para justificar', 'corte em 2021', 'corte de 2021', 'so mostra 2021', 'mostra so 2021', 'so 2021 em diante',
+      'so mostra de 2021', 'mostra so de 2021', 'so aparece de 2021', 'so aparece 2021', 'so tem 2021', 'comeca em 2021', 'painel comeca', 'comeca o painel', 'inicio do painel', 'desde quando', 'a partir de quando', 'periodo do painel']],
     ['cji3', ['para atualizar a cji3', 'atualizar a cji3', 'atualizei a cji3', 'baixei a cji3', 'cji3 desatualizada', 'cji3 incompleta', 'fila de extracao', 'sem cji3', 'baixar a cji3', 'baixar cji3', 'extrair a cji3', 'cji3 nao mostra', 'lancamento novo', 'cji3']],
     ['cadastro', ['cadastro pendente', 'cadastro', 'matricula nova', 'matriculas novas', 'projeto novo', 'projetos novos', 'sem cadastro', 'nao cadastrado', 'cadastrar']],
     ['mesproj', ['mes do projeto', 'descricao do projeto', 'descricao projeto']],
@@ -4813,7 +4895,7 @@ const ASSIST = (() => {
     A: 'Outra empresa colocou material no projeto, e nós devolvemos para o nosso depósito mais do que tínhamos colocado. O excedente entrou no saldo do nosso depósito.',
     B: 'Outra empresa deixou saldo positivo num projeto da CENEGED, e no jogo de escrita esse saldo abate a nossa baixa.',
     C: 'Outra empresa retirou do projeto mais do que tinha colocado, e o material era nosso: ele foi parar no estoque dela.',
-    D: 'Devolvemos para o depósito mais do que tínhamos colocado no projeto, e nenhuma entrada de outra empresa explica a diferença. O saldo do depósito aumentou sem origem conhecida.',
+    D: 'Devolvemos para o depósito mais do que tínhamos colocado no projeto, já descontado o que tinha saído antes de 2021, e nenhuma entrada de outra empresa explica a diferença. O saldo do depósito aumentou sem origem conhecida.',
     E: 'É projeto de outra empresa (pelo cadastro) que ficou com saldo nosso: o material saiu do nosso depósito e não voltou.',
     F: 'Uma reclassificação contábil da Neoenergia mexeu no saldo de material que nós movimentamos. Como o jogo de escrita usa o saldo do projeto, isso pode gerar nova saída ou devolução de material que não existe.',
     i: 'Projeto de outra empresa em que o material saiu e voltou: não sobra pendência, fica só como registro.' };
@@ -4850,13 +4932,44 @@ const ASSIST = (() => {
     return P(B('Projeto mais antigo do que a base: '), `${rs(soma(a, 'valor_impacto'))} ${rows.length === a.length ? '(tudo) ' : ''}vêm de ${plural(unicos(a, 'projeto'), 'projeto antigo', 'projetos antigos')}, e a nossa saída pode ser de antes da base (a coluna Marcadores avisa).`,
       d2 ? ' No D2 o projeto é de antes do primeiro mês da MB51: baixe a CJI3 dele, e o caso some se ela mostrar a saída.' : '', d1 ? ' No D1 o projeto é de antes do primeiro lançamento da CJI3 baixada: tente baixar a dele desde o início.' : '');
   }
+  // "CARUARU 2021-01; GARANHUNS 2021-01" → "A MB51 da pasta começa em jan/21 para Caruaru e Garanhuns."
+  function txtInicioMB51() {
+    const porMes = new Map();
+    for (const x of String((D.base || {}).mb51_inicios || '').split('; ').filter(Boolean)) { const i = x.lastIndexOf(' '), m = x.slice(i + 1), c = x.slice(0, i).toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()); if (!porMes.has(m)) porMes.set(m, []); porMes.get(m).push(c); }
+    return porMes.size ? `A MB51 da pasta começa em ${juntarE([...porMes].map(([m, l]) => `${rotMesAno(m)} para ${juntarE(l)}`))}.` : '';
+  }
+  // desde a versão 3.9: o painel mostra de 2021 em diante e o que é de antes só justifica
+  const temAnt = r => Math.abs(+r.q_anterior || 0) > 0.001, sinalQ = v => `${v > 0 ? '+' : ''}${fmtQ(v)}`;
+  function respAnterior(q, e, esc) {
+    const bs = D.base || {}, b = [], ctx_ = { tipo: 'tema', k: 'socji3' }, ano = anoPainel(), nMB = +bs.ant_linhas_mb51 || 0, nCJ = +bs.ant_linhas_cji3 || 0, nSo = +bs.so_cji3_linhas || 0;
+    const perguntouAntes = !!(e.antes && e.antes.length) || /\bantes de 20\d\d\b|\banterior(?:es)? a 20\d\d\b|\b(?:so|somente|apenas)\b.*\b20\d\d\b|\bem diante\b/.test(q.txt), coluna = /\bsaldos? anterior/.test(q.txt) || /\bjustific/.test(q.txt);
+    if (/\bcomeca\b|\bprimeiro mes\b|\binicio\b|\bdesde quando\b|\ba partir de quando\b|\bperiodo do painel\b/.test(q.txt)) {
+      b.push(P('O painel mostra os movimentos de ', B(`${ano} em diante`), '. ', txtInicioMB51(), bs.periodo_mb51 ? ` O último movimento é de ${bs.periodo_mb51[1]}.` : ''));
+      b.push(P(`O que é de antes de ${ano} serve só para justificar as saídas e devoluções${nMB ? `: foram ${plural(nMB, 'linha da MB51 lida', 'linhas da MB51 lidas')} para isso` : ''}.`), Acoes([['Ver os arquivos lidos', abrir('bases')]]));
+      return resp(b, ['O que é o saldo anterior?', 'Quando os dados foram atualizados?'], ctx_);
+    }
+    if (/\bcji3\b/.test(q.txt) && !perguntouAntes && !coluna) {
+      b.push(P(B('Só na CJI3: '), `é o que nós lançamos no projeto e a MB51 da pasta não tem. O que é de antes de ${ano} vai para o saldo anterior${nCJ ? ` (${plural(nCJ, 'lançamento', 'lançamentos')})` : ''}. O que é de ${ano} em diante entra na saída ou na devolução do caso, e a coluna Marcadores avisa${nSo ? ` (${plural(nSo, 'lançamento', 'lançamentos')} de ${plural(+bs.so_cji3_projetos || 0, 'projeto', 'projetos')})` : ' (hoje não há nenhum)'}.`));
+      b.push(P('Vale só para os cenários. Os cartões e o gráfico de saídas e devoluções usam só a MB51, porque a CJI3 não mostra o depósito.'), Acoes([['Ver as regras', abrir('bases')]]));
+      return resp(b, ['O que é o saldo anterior?', 'Tem projeto para atualizar a CJI3?'], ctx_);
+    }
+    const t = /\bantig|antes da mb51|anterior(?:es)? a mb51|pode ser anterior/.test(q.txt) ? txtAntigos(dados('casos', esc).filter(r => codCen(r.cenario) !== 'i')) : null;
+    if (t) { b.push(t, Acoes([['Ver os casos D', abrir('casos', { cen: 'D' })]]), notaFiltros()); return resp(b, ['O que é o saldo anterior?', 'O que é o cenário D2?'], ctx_); }
+    const cs = dados('casos', esc).filter(temAnt), ab = cs.filter(r => codCen(r.cenario) !== 'i' && codCen(r.cenario) !== 'C'), ex = ab[0] || cs.find(r => codCen(r.cenario) !== 'C');
+    if (perguntouAntes || !coluna) b.push(P('O painel mostra só os movimentos de ', B(`${ano} em diante`), `, pela data do lançamento. O que é de antes não aparece nas páginas nem no Excel e serve só para justificar as saídas e devoluções. Projeto criado antes de ${ano} continua no painel se teve movimento depois${/\bprojetos?\b/.test(q.txt) ? ' (para ver só esses, use o filtro Mês do projeto)' : ''}.`));
+    b.push(P(B('Saldo anterior: '), `é o que ficou do nosso lado antes de ${ano}. Se de ${ano} em diante voltou mais do que saiu, o que já tinha saído antes justifica até zerar. Ele nunca cria nem aumenta pendência.`));
+    if (ex) b.push(P(B('Exemplo: '), `no ${ex.projeto}, ${descM(ex)}, saíram ${fmtQ(+ex.q221_nos || 0)}, voltaram ${fmtQ(+ex.q222_nos || 0)} e o saldo anterior é ${sinalQ(+ex.q_anterior)}, então o saldo nosso fica em ${fmtQ(+ex.net_nos || 0)}.`));
+    const lidas = juntarE([nMB ? plural(nMB, 'linha da MB51', 'linhas da MB51') : '', nCJ ? `${plural(nCJ, 'lançamento nosso', 'lançamentos nossos')} que só a CJI3 mostra` : '']);
+    if (lidas) b.push(P(`De antes de ${ano}, esta leitura usou ${lidas}.`));
+    b.push(Acoes([['Ver as regras', abrir('bases')], ['Ver os casos', abrir('casos')]]), notaFiltros());
+    return resp(b, ['O que é o cenário D1?', 'Quando os dados foram atualizados?'], ctx_);
+  }
   function respSoCJI3(q, e, esc) {
+    if (temAnterior()) return respAnterior(q, e, esc);
     const bs = D.base || {}, b = [], ctx_ = { tipo: 'tema', k: 'socji3' };
     if (!temSoCJI3()) return resp([P('O que só a CJI3 mostra entra no saldo a partir da versão 3.8 do motor. Abra Atualizar dados e leia a pasta de novo.')], ['Quando os dados foram atualizados?'], ctx_);
     const n = +bs.so_cji3_linhas || 0, ant = +bs.so_cji3_antes || 0, cs = dados('casos', esc).filter(r => codCen(r.cenario) !== 'i'), us = cs.filter(r => Math.abs(+r.q_so_cji3 || 0) > 0.001);
-    const porMes = new Map(); // "CARUARU 2021-01; GARANHUNS 2021-01" → um grupo por mês
-    for (const x of String(bs.mb51_inicios || '').split('; ').filter(Boolean)) { const i = x.lastIndexOf(' '), m = x.slice(i + 1), c = x.slice(0, i).toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase()); if (!porMes.has(m)) porMes.set(m, []); porMes.get(m).push(c); }
-    const inicio = porMes.size ? `A MB51 da pasta começa em ${juntarE([...porMes].map(([m, l]) => `${rotMesAno(m)} para ${juntarE(l)}`))}.` : '', quantos = `${plural(n, 'lançamento', 'lançamentos')} de ${plural(+bs.so_cji3_projetos || 0, 'projeto', 'projetos')}`;
+    const inicio = txtInicioMB51(), quantos = `${plural(n, 'lançamento', 'lançamentos')} de ${plural(+bs.so_cji3_projetos || 0, 'projeto', 'projetos')}`;
     if (/\bcomeca\b|\bprimeiro mes\b|\binicio\b|\bmb51 (?:de |do ano )?20\d\d\b|\bdesde quando\b/.test(q.txt)) {
       b.push(P(inicio, bs.periodo_mb51 ? ` O último movimento é de ${bs.periodo_mb51[1]}.` : ''));
       b.push(P(n ? `O que nós lançamos e não está nela entra pela CJI3, só no saldo dos cenários: hoje são ${quantos}.` : 'A CJI3 não mostra nenhum lançamento nosso que falte nela.'), Acoes([['Ver os arquivos lidos', abrir('bases')]]));
@@ -5100,6 +5213,8 @@ const ASSIST = (() => {
     if (rc.length) extras.push(`tem ${plural(rc.length, 'reclassificação', 'reclassificações')} da Neoenergia na CJI3`);
     if (extras.length) b.push(P('Ele também ', juntarE(extras), '.'));
     const soP = csP.filter(r => Math.abs(+r.q_so_cji3 || 0) > 0.001);
+    const anP = csP.filter(r => temAnt(r) && codCen(r.cenario) !== 'C');
+    if (anP.length) b.push(P(B('Saldo anterior: '), `o que ficou de antes de ${anoPainel()} já entrou na conta: ${juntarE([...new Map(anP.map(r => [r.material, `${descM(r)} (${sinalQ(+r.q_anterior)})`])).values()].slice(0, 4))}.`));
     if (soP.length) b.push(P(B('Só na CJI3: '), `o saldo nosso já conta o que a MB51 da pasta não tem: ${juntarE([...new Map(soP.map(r => [r.material, `${descM(r)} (${+r.q_so_cji3 > 0 ? '+' : ''}${fmtQ(+r.q_so_cji3)})`])).values()].slice(0, 4))}.`));
     if (atu) b.push(P(B('CJI3: '), atu.situacao === 'A CJI3 não mostra' ? `a CJI3 dele vai até ${dataBR_(atu.cji3_ate)} e não mostra ${plural(atu.nao_linhas, 'lançamento', 'lançamentos')} da MB51 de antes disso, nem com outro número de documento.`
       : `a CJI3 dele vai até ${dataBR_(atu.cji3_ate)} e há ${plural(atu.novo_linhas, 'lançamento novo', 'lançamentos novos')} depois disso${atu.nao_linhas ? `, além de ${plural(atu.nao_linhas, 'lançamento', 'lançamentos')} que ela não mostra` : ''}.`,
@@ -5338,7 +5453,7 @@ const ASSIST = (() => {
   }
   function respDados() {
     const base = D.base || {}, arq = linhas('arquivos').filter(r => r.aviso && (r.base !== 'Cadastro' || !/^\d[\d.]* projetos, /.test(r.aviso))), atu = linhas('cji3_atualizar').filter(r => !/^Conferir/.test(r.acao || ''));
-    const b = [P('Os dados foram gerados em ', B(D.gerado_em || '—'), `, pela versão ${D.versao_motor || '—'} do motor. A MB51 vai de ${(base.periodo_mb51 || [])[0] || '—'} a ${(base.periodo_mb51 || [])[1] || '—'} (${int(base.linhas_mb51)} linhas), e a CJI3 tem ${int(base.proj_cji3)} projetos.`)];
+    const b = [P('Os dados foram gerados em ', B(D.gerado_em || '—'), `, pela versão ${D.versao_motor || '—'} do motor. A MB51 vai de ${(base.periodo_mb51 || [])[0] || '—'} a ${(base.periodo_mb51 || [])[1] || '—'} (${int(base.linhas_mb51)} linhas), e a CJI3 tem ${int(base.proj_cji3)} projetos.${+base.ant_linhas_mb51 ? ` Mais ${plural(+base.ant_linhas_mb51, 'linha', 'linhas')} da MB51 de antes de ${anoPainel()} ${+base.ant_linhas_mb51 === 1 ? 'foi lida' : 'foram lidas'} só para justificar.` : ''}`)];
     b.push(P(arq.length ? `${plural(arq.length, 'arquivo teve aviso', 'arquivos tiveram aviso')} na leitura (a lista está em Atualizar dados).` : 'Nenhum arquivo teve aviso na leitura.', D.cji3_atualizar ? ` ${plural(atu.length, 'projeto precisa', 'projetos precisam')} da CJI3 de novo.` : ''));
     b.push(Acoes([['Abrir Atualizar dados', abrir('atualizar')]]));
     return resp(b, ['Tem projeto para atualizar a CJI3?', 'Quais projetos tratar primeiro?'], { tipo: 'tema', k: 'dados' });
@@ -5570,6 +5685,7 @@ const ASSIST = (() => {
     const e = entidades(texto, q), modo = modoDe(q), dim = dimDe(q), comparar = algum(q, COMPARAR);
     let tema = temaDe(e.grupo ? { txt: q.semGrupo, toks: q.semGrupo.split(/[\s,.\/]+/).filter(Boolean) } : q);
     if (e.grupo && tema === 'grupos') tema = '';
+    if (e.tudo && !tema && !e.grupo) tema = /\bdevol|\bvolt/.test(txt) ? 'devolucoes' : /\bsai|\bsaid/.test(txt) ? 'saidas' : ''; // "quanto saiu de 2021 em diante?": é o painel inteiro
     if (/\b(?:outras|demais) empresas\b/.test(txt) && !/\bdepositos?\b/.test(txt) && !e.empresa && !e.resp && !e.cens.length && (['cenarios', 'empresas'].includes(tema) || (tema === 'terceiros' && ctx && ctx.k === 'empresas'))) { e.empresa = 'Outras empresas'; tema = 'empresas'; }
     if ((e.empresa || e.resp) && tema === 'cenarios' && !e.cens.length) tema = 'empresas';
     if (tema === 'grupos') { // "quais grupos têm mais saídas?": o assunto é a saída, por grupo
@@ -5593,8 +5709,10 @@ const ASSIST = (() => {
       if (e.projetos.length) return respProjeto(e.projetos[0], q, e, modo);
       if (e.projDesconhecidos.length && !e.mats.length && !e.usuarios.length) {
         const bs = D.base || {};
+        if (temAnterior()) return resp([P(`Não achei o projeto ${e.projDesconhecidos[0]} no painel: ele não tem saída, devolução nem caso de ${anoPainel()} em diante (a MB51 vai até ${(bs.periodo_mb51 || [])[1] || '—'}). Projeto que só se movimentou antes de ${anoPainel()} não aparece. Se não é o caso, confira o número.`)], ['Quais projetos tratar primeiro?', 'O que é o saldo anterior?']);
         return resp([P(`Não achei o projeto ${e.projDesconhecidos[0]} nas bases: ele não tem saída, devolução, caso nem cadastro nos dados lidos (MB51 de ${(bs.periodo_mb51 || [])[0] || '—'} a ${(bs.periodo_mb51 || [])[1] || '—'}). Confira o número.`)], ['Quais projetos tratar primeiro?']);
       }
+      if (e.antes.length && tema !== 'mesproj') return respSoCJI3(q, e, esc); // pergunta sobre período de antes do início do painel
       if (e.usuarios.length && !(ranking_ && tema)) return respUsuario(e.usuarios[0], q, e);
       if (e.mats.length && !tema && !e.cens.length) return respMaterial(e.mats[0], q, e);
       if (e.matsDesconhecidos.length && !e.mats.length && !tema) return resp([P(`Não achei o material ${e.matsDesconhecidos[0]} nas pendências do painel (cenários, padrão de entrada, depósito fora do projeto, outras empresas e jogo de escrita). Confira o código.`)], ['Quais materiais têm mais impacto?']);
@@ -5609,7 +5727,7 @@ const ASSIST = (() => {
           if (ranking_ && dim) return respRanking(dim, '', q, e, esc);
           return respCenario(ctx.g, q, e, esc, modo);
         }
-        if (ctx.tipo === 'tema' && TEMA_FN[ctx.k] && !(['cadastro', 'repetidos', 'mesproj', 'dados'].includes(ctx.k) && (e.periodos.length || e.deps.length || e.resp || e.empresa))) {
+        if (ctx.tipo === 'tema' && TEMA_FN[ctx.k] && !(['cadastro', 'repetidos', 'mesproj', 'dados', 'socji3'].includes(ctx.k) && (e.periodos.length || e.deps.length || e.resp || e.empresa || e.grupo))) {
           esc = escF; if (!e.empresa && !e.resp && ctx.empresa) e.empresa = ctx.empresa;
           if (ranking_ && RANKAVEL.includes(ctx.k)) return respRanking(dim || (ctx.k === 'jogo' || ctx.k === 'terceiros' ? 'matricula' : 'projeto'), ctx.k, q, e, esc);
           if (ranking_ && ['geral', 'cenarios', 'pontuacao', 'pendencias'].includes(ctx.k)) return dim && dim !== 'projeto' ? respRanking(dim, '', q, e, esc) : respPontuacao(q, e, esc, modo);
