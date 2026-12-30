@@ -215,7 +215,7 @@ main { max-width: 1920px; margin: 0 auto; padding: 12px 16px 28px; display: grid
 
 /* ---------- indicadores ---------- */
 .kpis { display: grid; gap: 12px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.kpis.quatro { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis.quatro { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (min-width: 1101px) { .kpis.quatro.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .kpis, .kpis.quatro { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .kpis, .kpis.quatro { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1101px) and (max-width: 1900px) { .kpis:has(> :nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -424,7 +424,13 @@ tbody tr.detalhe, tbody tr.detalhe:hover { background: var(--superficie-2); curs
 .rastro table { background: var(--superficie); border: 1px solid var(--linha); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
 .rastro th { position: static; cursor: default; } .rastro tr:last-child td { border-bottom: 0; } .rastro tbody tr { background: var(--superficie); }
 .rastro tbody tr.escolhido td { background: var(--acento-suave); } .rastro td.cam { white-space: normal; } .rastro .se { color: var(--tinta-3); }
-.rastro .rolar { overflow-x: auto; }
+.rastro .rolar { overflow-x: auto; } .destino-r { display: grid; gap: 10px; min-width: 0; } .destino-r:empty { display: none; } .rastro > .botao, .destino-r > .botao { justify-self: start; }
+.rastro tbody tr:has(.mini) > td { vertical-align: top; }
+.abre-doc { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; color: var(--acento); cursor: pointer; text-align: left; } .abre-doc svg { width: 11px; height: 11px; fill: currentColor; flex: none; } .abre-doc[aria-expanded="true"] svg { transform: rotate(90deg); }
+.abre-doc:hover span { text-decoration: underline; } .abre-doc:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 3px; }
+.rastro table.mini { width: auto; min-width: 300px; margin: 7px 0 3px; border-radius: 6px; cursor: auto; } .rastro table.mini th, .rastro .mini tbody tr td, .rastro .mini tfoot td { padding: 2px 11px; font-size: 12.5px; line-height: 1.45; background: var(--superficie); vertical-align: middle; } .rastro table.mini th { background: var(--superficie-2); }
+.rastro .mini tbody tr:last-child td { border-bottom: 1px solid var(--linha); } .rastro table.mini tfoot tr td { font-weight: 600; border-bottom: 0; background: var(--superficie); } .rastro .mini:not(:has(tfoot)) tbody tr:last-child td { border-bottom: 0; } .mini .de { color: var(--tinta-2); }
+@media (max-width: 600px) { .rastro table.mini { min-width: 0; } .rastro table.mini th, .rastro .mini tbody tr td, .rastro table.mini tfoot tr td { padding: 2px 7px; } }
 @media (min-width: 1401px) { #kpis-jogo { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.16fr); } }
 @media (min-width: 1101px) { #pg-geral .linha-bi, #pg-materiais .linha-bi { height: 352px; } }
 /* textos longos da tabela: duas linhas, com o texto inteiro ao passar o mouse e no rastro aberto */
@@ -685,7 +691,7 @@ a.botao[hidden] { display: none; }
         <div class="grafico"></div>
       </article>
     </div>
-    <p class="aviso"><b>Os dois lados:</b> delas conosco = A (no nosso depósito) e B (em projeto nosso); nosso com elas = C (no depósito delas) e E (em projeto delas). Um lado nunca é somado com o outro. <b>Jogo de escrita:</b> listrado é a parte do valor com rastro, isto é, o material trocou de projeto no mesmo dia; cheio é o resto. Clique na seta da linha para abrir o rastro até o primeiro projeto. Quando a coluna diz Não, é porque as bases da pasta não mostram a troca no mesmo dia. <b>Empresa do caso:</b> A e B = quem colocou o material; C = quem retirou; E e i = a dona do projeto; F = Neoenergia. D1 e D2 ficam <b>a identificar</b> até a CJI3 mostrar quem colocou o material. <b>Depósito afetado:</b> A e D no que recebeu a devolução (222); C, E e i no da nossa saída (221); B e F no DEPOSITO do projeto no cadastro. Caso com mais de uma empresa ou mais de um depósito aparece uma vez para cada, com o impacto dividido pela quantidade (coluna Parte): a soma das partes dá o valor do caso. <span id="txt-anterior" hidden></span> <b>Ida e volta (i):</b> <span id="txt-ida"></span> <b>Filtrar na página:</b> clique numa empresa ou num dos lados do cartão, num valor do mapa, numa barra ou numa linha da relação, e os outros quadros acompanham. Clique de novo para desfazer.</p>
+    <p class="aviso"><b>Os dois lados:</b> delas conosco = A (no nosso depósito) e B (em projeto nosso); nosso com elas = C (no depósito delas) e E (em projeto delas). Um lado nunca é somado com o outro. <b>Jogo de escrita:</b> listrado é a parte do valor com rastro, isto é, o material trocou de projeto no mesmo dia; cheio é o resto. Clique na seta da linha para abrir o rastro até o primeiro projeto; nele, clique numa linha para ver só o caminho e o destino dela, e no documento para ver a quantidade de cada um. Quando a coluna diz Não, é porque as bases da pasta não mostram a troca no mesmo dia. <b>Empresa do caso:</b> A e B = quem colocou o material; C = quem retirou; E e i = a dona do projeto; F = Neoenergia. A <b>AMARA</b> não aparece nos cenários: o que ela põe em projeto é entrega de material para nós, e explica primeiro a nossa devolução. D1 e D2 ficam <b>a identificar</b> até a CJI3 mostrar quem colocou o material. <b>Depósito afetado:</b> A e D no que recebeu a devolução (222); C, E e i no da nossa saída (221); B e F no DEPOSITO do projeto no cadastro. Caso com mais de uma empresa ou mais de um depósito aparece uma vez para cada, com o impacto dividido pela quantidade (coluna Parte): a soma das partes dá o valor do caso. <span id="txt-anterior" hidden></span> <b>Ida e volta (i):</b> <span id="txt-ida"></span> <b>Filtrar na página:</b> clique numa empresa ou num dos lados do cartão, num valor do mapa, numa barra ou numa linha da relação, e os outros quadros acompanham. Clique de novo para desfazer.</p>
     <article class="cartao">
       <header class="banda"><h3><svg class="icone"><use href="#i-tabela"/></svg>Casos por projeto e material</h3><span class="nota-cab notas" id="sel-casos"></span></header>
       <div id="tab-casos"></div>
@@ -922,9 +928,11 @@ a.botao[hidden] { display: none; }
    aplica as regras e devolve os dados do painel já compactados (gzip).
    ===================================================================================== */
 'use strict';
-const VERSAO_MOTOR = '3.11.0';
+const VERSAO_MOTOR = '3.12.0';
 const ANO_PAINEL = 2021; // o painel mostra os movimentos de 01/01 deste ano em diante; o que é de antes só serve para justificar
 const EMPRESA_RETIRADA_IGNORADA = 'NEOENERGIA';
+// a AMARA abastece a CENEGED: o que ela põe em projeto é entrega de material. Explica primeiro a nossa devolução e não vira cenário
+const EMPRESA_ENTREGA = 'AMARA';
 const TMV_PROJETO = new Set(['221', '222']);
 // SM/DM para projeto-concreto (postes): também vai do depósito para o projeto e volta; conta só no saldo dos cenários
 const TMV_CONCRETO = new Set(['921', '922']);
@@ -989,12 +997,13 @@ const REGRAS = [
   ['Escopo MB51', 'TMv 221 e 222, elementos PEP -SUPR (suprimento). Os TMv 921 e 922 (SM/DM p/projeto-concreto, usados em postes) também levam do depósito para o projeto e trazem de volta: contam só no saldo dos cenários. Sucata (lote SUCATA/ALIEN) tem análise própria. Quantidade igual ao código do material é erro de digitação e fica fora (também na sucata).'],
   ['Escopo CJI3', 'Classe de custo Material e objeto Suprimento. TpDoc WA = movimento físico; ST/SE/YA/AB = reclassificação contábil. O projeto só conta como \'com CJI3\' quando tem pelo menos uma linha de Material no Suprimento: linhas de serviço ou de Materiais Desativados não contam.'],
   ['Retirada da Neoenergia', 'A retirada da Neoenergia (ela tirou mais do que colocou no projeto e material) não é sinalizada em nenhum projeto: não conta como \'outra empresa retirou o nosso\' (cenário C) nem marca a transferência como \'Origem tinha material de outra empresa\'. Em projeto da CENEGED, o que ela retirou também sai do nosso saldo pendente, porque o material voltou para a dona. Em projeto de outra empresa, inclusive da própria Neoenergia, o nosso material que não voltou continua inteiro no cenário E. Nos cenários A e B a retirada continua na conta, porque diminui o que sobrou de outras empresas no projeto. A coluna Marcadores mostra quanto ela retirou.'],
+  ['Entrega da AMARA', 'A AMARA abastece a CENEGED, e o que ela coloca em projeto é entrega de material. Por isso ela não aparece nos cenários A, B, C e E, na pontuação nem como outra empresa no jogo de escrita. Os lançamentos dela continuam na conta: a entrega explica primeiro a nossa devolução, e só o que passar dela pode ter vindo de outra empresa (cenário A). O que outra empresa deixou no mesmo projeto continua no cenário B. Em projeto de outra empresa, a entrega é para a dona dele e explica primeiro o que ela retirou. A coluna Marcadores mostra quanto da entrega foi descontado. No rastro, o depósito da AMARA continua aparecendo como origem do material.'],
   ['Empresa da matrícula', 'Pela aba Usuarios do cadastro. Sem cadastro: prefixo (CNG, CLP, NEO, AMA, DIN, GVB, EFZ) ou presença na MB51 do contrato; e a matrícula aparece em Cadastro pendente > Matrículas.'],
   ['Mesma pessoa', "Nome igual no cadastro, sem o sufixo da outra empresa (ex.: 'VICTOR SMITH - AMARA')."],
   ['Responsável pelo projeto', 'Pela aba Projetos do cadastro. Projeto de outra empresa: tudo o que saiu do nosso depósito tem que voltar (saldo nosso = 0).'],
-  ['Cenário A', `Outra empresa deixou saldo positivo e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito. A nossa devolução é de ${ANO_PAINEL} em diante; a entrada da outra empresa pode ser anterior, e aí a coluna Marcadores avisa.`],
-  ['Cenário B', 'Outra empresa deixou saldo positivo em projeto da CENEGED: no jogo de escrita esse saldo abate a nossa baixa. Quando nós não movimentamos o material, o caso fica no mês da última movimentação da outra empresa na CJI3.'],
-  ['Cenário C', 'Outra empresa retirou mais do que colocou e nós tínhamos colocado: o nosso material foi para o estoque dela. O caso conta só o que ela retirou; em projeto de outra empresa, o resto do nosso saldo que não voltou vai para o cenário E, no mesmo projeto e material. A retirada da Neoenergia não entra, em nenhum projeto.'],
+  ['Cenário A', `Outra empresa deixou saldo positivo e nós devolvemos mais do que colocamos: o excedente veio para o nosso depósito. A entrega da AMARA é descontada antes. A nossa devolução é de ${ANO_PAINEL} em diante; a entrada da outra empresa pode ser anterior, e aí a coluna Marcadores avisa.`],
+  ['Cenário B', 'Outra empresa deixou saldo positivo em projeto da CENEGED: no jogo de escrita esse saldo abate a nossa baixa. Material entregue pela AMARA não conta. Quando nós não movimentamos o material, o caso fica no mês da última movimentação da outra empresa na CJI3.'],
+  ['Cenário C', 'Outra empresa retirou mais do que colocou e nós tínhamos colocado: o nosso material foi para o estoque dela. O caso conta só o que ela retirou; em projeto de outra empresa, o resto do nosso saldo que não voltou vai para o cenário E, no mesmo projeto e material. A retirada da Neoenergia não entra, em nenhum projeto, nem a da AMARA.'],
   ['Cenário D1/D2', `Por projeto e material, o painel compara o que saiu do nosso depósito com o que voltou de ${ANO_PAINEL} em diante, somando a MB51 e o que só a CJI3 mostra, e desconta o saldo anterior. Se ainda assim voltou mais do que saiu, a diferença não foi colocada no projeto por nós, e a CJI3 é que diz de onde ela veio. D1: o projeto tem CJI3, mas ela não mostra entrada de outra empresa que explique. D2: o projeto ainda não tem CJI3; quando ela entrar, o caso some (se a saída foi nossa, de antes da MB51), vira A (outra empresa colocou) ou D1. Quando a entrada de outra empresa explica só parte da devolução (cenário A), a sobra aparece como D1 no mesmo projeto e material. Projeto mais antigo do que a base tem aviso na coluna Marcadores: no D2, projeto de antes do primeiro mês da MB51 da pasta; no D1, projeto de antes do primeiro lançamento da CJI3.`],
   ['Só na CJI3', `O que nós lançamos no projeto (matrícula da CENEGED, movimento físico) e a MB51 da pasta não tem entra pela CJI3, só nos cenários: o que é de antes de ${ANO_PAINEL} vai para o saldo anterior, e o que é de ${ANO_PAINEL} em diante entra na saída ou na devolução nossa do caso, com aviso na coluna Marcadores. Lançamento que já está na MB51 (mesmo documento e material) não conta de novo, nem quando o SAP gravou com outro número (mesmo projeto, material, quantidade, sentido, dia e matrícula). Material que passa pelo estoque do projeto tem dois lançamentos: o Estorno proj.->próp. (412 Q), que a CJI3 mostra, e depois o SM proj.para projeto (221 Q), que a MB51 mostra, às vezes em outro dia ou em partes: do Estorno conta só o que passar do 221 Q. Os cartões e o gráfico de saídas e devoluções, o depósito fora do projeto e o padrão de entrada usam só a MB51, porque a CJI3 não mostra o depósito. Material que só aparece na CJI3 não vira caso D, E nem i.`],
   ['Cenário E', 'Projeto de outra empresa (cadastro) com saldo nosso positivo: material que saiu do nosso depósito e não voltou. Se outra empresa retirou parte dele (cenário C), aqui conta só o resto. A retirada da Neoenergia não muda a conta: o que falta voltar continua inteiro aqui.'],
@@ -1013,9 +1022,9 @@ const REGRAS = [
   ['Pontuação dos projetos', 'Ordena os projetos para tratar primeiro. Soma, por projeto, os cenários (menos o i), o padrão de entrada fora da regra e o depósito fora do projeto pendentes, contando cada material uma vez só: o cenário entra primeiro, e o padrão de entrada e o depósito fora do projeto só somam o que passar do valor já contado para o mesmo material. A coluna valor_repetido_regras mostra o que deixou de ser contado de novo.'],
   ['Projeto próprio da Neo', 'PROP, PRÓP. ou PRÓPRIA na Descrição Projeto indicam projeto próprio da Neoenergia: se o Responsável no cadastro for outro, o projeto vai para Cadastro pendente. LN EQ e LN EQP são da equipe própria da Neoenergia: marcados como CENEGED, entram na lista de projetos repetidos no cadastro.'],
   ['Projetos repetidos no cadastro', 'Dois ou mais projetos da CENEGED com o mesmo PROCESSO, DEPOSITO, Urbano / Rural e mês do projeto: costumam ser o mesmo serviço, e um deles pode ser de outra empresa ou estar com uma coluna errada. Não contam a parte 2 do mesmo mês (PT.2, P2), EXTENSÃO DE REDE POSTINHO, NORMALIZAÇÃO e MAF. A coluna O que conferir mostra a pista: sigla da descrição, depósito que mais movimentou na MB51 e empresa que mais lançou na CJI3. Se a combinação for normal, escreva OK na coluna Observação dos projetos dela e ela sai da lista. Um projeto novo na mesma combinação volta a avisar.'],
-  ['Jogo de escrita (transferência entre projetos)', "Devolução (222) de um projeto e saída (221) para outro projeto, do mesmo material, no mesmo dia, no mesmo depósito e pela mesma matrícula. A devolução vem antes da saída e a quantidade tem de fechar, nesta ordem: o documento inteiro que voltou com o documento inteiro que saiu; a linha com a linha de mesma quantidade; a soma de um documento com a linha ou com o que sobrou do outro. Se a devolução mais próxima é do próprio projeto, o material só voltou para onde estava e não conta. Cada linha da página Jogo de escrita é um par de documentos (o que voltou e o que saiu) com o material e o depósito. Direta = 222 e 221; Via estoque de projeto = 412 Q e depois 221 Q (SM proj.para projeto). Quando só uma parte do que voltou de projeto nosso era de outra empresa, só essa parte conta como dela. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
+  ['Jogo de escrita (transferência entre projetos)', "Devolução (222) de um projeto e saída (221) para outro projeto, do mesmo material, no mesmo dia, no mesmo depósito e pela mesma matrícula. A devolução vem antes da saída e a quantidade tem de fechar, nesta ordem: o documento inteiro que voltou com o documento inteiro que saiu; a linha com a linha de mesma quantidade; a soma de um documento com a linha ou com o que sobrou do outro. Se a devolução mais próxima é do próprio projeto, o material só voltou para onde estava e não conta. Cada linha da página Jogo de escrita é um par de documentos (o que voltou e o que saiu) com o material e o depósito. Direta = 222 e 221; Via estoque de projeto = 412 Q e depois 221 Q (SM proj.para projeto). Quando só uma parte do que voltou de projeto nosso era de outra empresa, só essa parte conta como dela. Material entregue pela AMARA conta como nosso. 'Destino devolveu depois' = o projeto de destino devolveu depois a mesma quantidade desse material."],
   ['Jogo de escrita em cada caso', "Quanto do valor do caso tem rastro de jogo de escrita (coluna Jogo de escrita: Sim, Em parte ou Não). A e D: o que devolvemos saiu do nosso depósito no mesmo dia para outro projeto. B: o que a outra empresa deixou em projeto nosso ela tinha tirado de outro projeto no mesmo dia. C: o que ela retirou foi no mesmo dia para outro projeto. E: o nosso material que ficou no projeto dela veio de outro projeto no mesmo dia. Em B e C os lançamentos são da CJI3, que não mostra o depósito dela. No padrão de entrada e no depósito fora do projeto vale o que passou por aquele centro ou depósito. Não se aplica ao F, que é lançamento contábil, nem ao i. Nos gráficos, cheio = sem jogo de escrita e listrado = jogo de escrita: o total de cada cenário não muda. Quando a coluna diz Não, é porque as bases da pasta não mostram a troca no mesmo dia: se o material ficou no depósito de um dia para o outro, ele se misturou com o estoque."],
-  ['Rastro até o primeiro projeto', `Cada saída do depósito abre um lote no projeto. Quando o material volta e sai para outro projeto no mesmo dia, o lote vai junto; seguindo de volta, o painel chega à primeira saída, com data, documento, depósito e projeto. A devolução leva primeiro os lotes de quem devolve, do mais antigo para o mais novo. O que ficou no depósito de um dia para o outro se mistura com o estoque, e a saída seguinte abre um rastro novo. O rastro usa também o que é de antes de ${ANO_PAINEL}. Não depende da MB51 das outras empresas: o que elas lançam nos projetos está na CJI3. Ele para em dois lugares: no projeto que não tem CJI3 na pasta, e quando o texto da outra empresa diz jogo de escrita mas o projeto anterior não está na pasta (esse a Neoenergia consegue dizer pelo número do documento).`],
+  ['Rastro até o primeiro projeto', `Cada saída do depósito abre um lote no projeto. Quando o material volta e sai para outro projeto no mesmo dia, o lote vai junto; seguindo de volta, o painel chega à primeira saída, com data, documento, depósito e projeto. A devolução leva primeiro os lotes de quem devolve, do mais antigo para o mais novo; na nossa, os entregues pela AMARA vêm em seguida. O que volta e sai no mesmo dia para o próprio projeto fica como estava. O que ficou no depósito de um dia para o outro se mistura com o estoque, e a saída seguinte abre um rastro novo. O rastro usa também o que é de antes de ${ANO_PAINEL}. Não depende da MB51 das outras empresas: o que elas lançam nos projetos está na CJI3. Ele para em dois lugares: no projeto que não tem CJI3 na pasta, e quando o texto da outra empresa diz jogo de escrita mas o projeto anterior não está na pasta (esse a Neoenergia consegue dizer pelo número do documento). Com o rastro aberto, o clique numa linha mostra só o caminho e o destino dela, e o clique no documento mostra a quantidade de cada um: "188 de 4.800 m" quer dizer que só 188 dos 4.800 metros do documento entraram no caso.`],
   ['Observação no SAP', 'Texto do cabeçalho do documento que ajuda a explicar o lançamento: jogo de escrita, ajuste, estoque livre, entre projetos, CELPE. Os outros textos, como o nome do encarregado, aparecem no rastro e na página Jogo de escrita.'],
   ['Projetos sem CJI3', `Projeto com saída ou devolução nossa na MB51 e sem nenhuma linha de Material na CJI3 da pasta. A lista de Bases e regras traz os que têm pendência, os que movimentaram de ${ANO_PAINEL} em diante mesmo sem pendência e os de antes em que o rastro de outro projeto termina.`],
   ['Sucata', 'Lotes SUCATA e ALIEN na MB51. Entradas: 222 de material retirado e 919 (material bom que virou sucata). Saídas: 351 (remessa para o estoque em trânsito, tratada como devolução para a AMARA), menos 352 (estorno da remessa), e 221. O saldo é acumulado desde o início do painel, não é o estoque contábil.'],
@@ -1945,6 +1954,7 @@ const ACAO = {
 // fica de fora em qualquer projeto: não é sinalizada no painel. neo = o que ela tirou de projeto da CENEGED (sai do nosso saldo pendente,
 // porque o material voltou para a dona); neoJ = o que ela tirou no período, em qualquer projeto (coluna Marcadores).
 // nets = saldo de sempre (de quem veio o material: cenário A); netsJ = saldo do período do painel, abatido do que é de antes (cenários B e C).
+// A AMARA fica à parte: am = saldo de sempre dela no projeto (entrega, se positivo) e amJ = saldo do período.
 function terceirosPorChave(cm, proj) {
   const daCeneged = num => { const p = proj && proj.get(num); return !!p && p.responsavel === 'CENEGED'; };
   const g = new Map();
@@ -1963,16 +1973,17 @@ function terceirosPorChave(cm, proj) {
   }
   const terc = new Map(), neo = new Map(), neoJ = new Map();
   for (const [k, por] of g) {
-    const o = { ent: 0, sai: 0, entJ: 0, saiJ: 0, netJ: 0, netJ_sem_neo: 0, so_neo: true, emp: new Set(), empJ: new Set(), usr: new Set(), usrJ: new Set(), pes: new Set(), desc: por.desc, nets: new Map(), netsJ: new Map(), ultJ: NaN }, nossa = daCeneged(k.split(SEP)[0]);
+    const o = { ent: 0, sai: 0, entJ: 0, saiJ: 0, netJ: 0, netJ_sem_neo: 0, am: 0, amJ: 0, emp: new Set(), empJ: new Set(), usr: new Set(), usrJ: new Set(), pes: new Set(), desc: por.desc, nets: new Map(), netsJ: new Map(), ultJ: NaN }, nossa = daCeneged(k.split(SEP)[0]);
     for (const [emp, e] of por.emp) {
       const net = e.ent - e.sai, per = e.entJ - e.saiJ, netJ = per + abate(per, net - per), neoFora = emp === EMPRESA_RETIRADA_IGNORADA;
+      if (emp === EMPRESA_ENTREGA) { o.am = net; o.amJ = netJ; continue; }
       o.ent += e.ent; o.sai += e.sai; o.entJ += e.entJ; o.saiJ += e.saiJ; o.netJ += netJ; o.emp.add(emp); if (e.usrJ.size) o.empJ.add(emp); o.ultJ = maxD(o.ultJ, e.ultJ);
       for (const u of e.usr) o.usr.add(u);
       for (const u of e.usrJ) o.usrJ.add(u);
       for (const p of e.pes) o.pes.add(p);
       if (neoFora && netJ < -TOL) neoJ.set(k, -netJ); else { o.netJ_sem_neo += netJ; o.netsJ.set(emp, netJ); }
       if (neoFora && net < -TOL) { if (nossa) neo.set(k, -net); continue; }
-      o.so_neo = false; o.nets.set(emp, net);
+      o.nets.set(emp, net);
     }
     terc.set(k, o);
   }
@@ -2004,7 +2015,7 @@ function cenarios(sal, salAnt, cm, proj, mv, usu, pu, so) {
     const s = sal.get(k), t = terc.get(k), r = rc.get(k), a = so.porChave.get(k), sA = salAnt.get(k), aA = so.porChaveAnt.get(k), [numP, material] = k.split(SEP), p = proj.get(numP);
     const sai = q0(s, 'q221_nos') + q0(a, 'ent'), dev = q0(s, 'q222_nos') + q0(a, 'sai'), per = sai - dev; // MB51 + o que só a CJI3 mostra
     const ant = q0(sA, 'net_nos') + q0(aA, 'net'), vAnt = q0(sA, 'valor_net') + q0(aA, 'valor_net'), saiuAntes = q0(sA, 'q221_nos') > TOL || q0(aA, 'ent') > TOL;
-    const responsavel = p ? p.responsavel : 'NÃO CADASTRADO', nosso = responsavel === 'CENEGED', outro = !nosso && responsavel !== 'NÃO CADASTRADO' && responsavel !== 'NÃO INFORMADO';
+    const responsavel = p ? p.responsavel : 'NÃO CADASTRADO', nosso = responsavel === 'CENEGED', outro = !nosso && responsavel !== 'NÃO CADASTRADO' && responsavel !== 'NÃO INFORMADO' && responsavel !== EMPRESA_ENTREGA;
     const o = { num: numP, material, desc_material: s ? s.desc_material : t ? t.desc : r ? r.desc : '', q221_nos: sai, q222_nos: dev, q_anterior: abate(per, ant),
       dep_saida: s ? s.dep_saida : '', dep_devolucao: s ? s.dep_devolucao : '', ultima_mov: s ? s.ultima_mov : NaN };
     o.net_nos = per + o.q_anterior;
@@ -2013,23 +2024,27 @@ function cenarios(sal, salAnt, cm, proj, mv, usu, pu, so) {
     o.tem_cji3 = projCJI3.has(numP);
     o.responsavel = responsavel; o.setor = p ? p.setor : ''; o.processo = p ? p.processo : ''; o.urbano_rural = p ? p.urbano_rural : '';
     const temTerc = !!t && (t.ent > TOL || t.sai > TOL), temNos = sai > TOL || dev > TOL || !!a;
+    // entrega da AMARA: explica a nossa devolução antes das outras empresas (a de antes do período primeiro). O que ela retirou do projeto
+    // além do que as outras empresas puseram sai do nosso saldo pendente
+    const am = t ? t.am : 0, amJ = t ? t.amJ : 0, antMais = Math.max(-ant, 0), entrega = Math.max(Math.max(am, 0) - antMais, 0), amFora = amJ < 0 ? Math.max(-amJ - Math.max(t.netJ_sem_neo, 0), 0) : 0, excesso = Math.max(-o.net_nos - entrega, 0);
     // A: de quem veio o excedente. Vale o saldo de sempre da outra empresa, menos o que já tínhamos devolvido a mais antes do período
-    const origem = temTerc ? Math.max(t.ent - t.sai - Math.max(-ant, 0), 0) : 0, A = origem > TOL && o.net_nos < -TOL;
+    const origem = temTerc ? Math.max(t.ent - t.sai + Math.min(am, 0) - Math.max(antMais - Math.max(am, 0), 0), 0) : 0, A = origem > TOL && excesso > TOL;
     // C: a outra empresa retirou no período o nosso material, que pode ter sido colocado antes. O que a Neoenergia tirou do projeto voltou
     // para a dona do material: sai do nosso saldo pendente
-    const netC = t ? t.netJ_sem_neo : 0, neoFora = neo.get(k) || 0, restoC = Math.max(per + ant - neoFora, 0);
+    const netC = t ? t.netJ_sem_neo + (nosso ? 0 : Math.max(amJ, 0)) : 0, // no projeto de outra empresa, a entrega da AMARA é para a dona: explica o que ela retirou
+      neoFora = neo.get(k) || 0, restoC = Math.max(per + ant - neoFora - amFora, 0);
     const C = temTerc && netC < -TOL && restoC > TOL;
     if (C) { o.q_anterior = ant; o.net_nos = per + ant; }
-    const resto = Math.max(o.net_nos - neoFora, 0);
+    const resto = Math.max(Math.min(o.net_nos, per + ant - amFora) - neoFora, 0), netB = t ? t.netJ + Math.min(amJ, 0) : 0;
     const E = !C && !!s && outro && resto > TOL; // D, E e i: só material que movimentamos na MB51 do período
-    const B = temTerc && !A && t.netJ > TOL && o.net_nos >= -TOL && nosso;
-    const D1 = !!s && o.net_nos < -TOL && !A && o.tem_cji3;
-    const D2 = o.net_nos < -TOL && !o.tem_cji3;
+    const B = temTerc && !A && netB > TOL && excesso <= TOL && nosso;
+    const D1 = !!s && excesso > TOL && !A && o.tem_cji3;
+    const D2 = excesso > TOL && !o.tem_cji3;
     const qRec = r ? r.q + abate(r.q, r.qAnt) : 0, vRec = r ? r.v * (Math.abs(r.q) > TOL ? qRec / r.q : 1) : 0;
     const F = !A && !B && !C && !D1 && !D2 && !E && Math.abs(qRec) > TOL && temNos;
     const IV = outro && !!s && (sai > TOL || saiuAntes) && Math.abs(o.net_nos) <= TOL;
     o.cenario = A ? ROT_CEN.A : C ? ROT_CEN.C : E ? ROT_CEN.E : B ? ROT_CEN.B : D1 ? ROT_CEN.D1 : D2 ? ROT_CEN.D2 : F ? ROT_CEN.F : IV ? ROT_CEN.i
-      : (temNos && !temTerc) ? '0. Somente CENEGED' : (!temNos && temTerc) ? '0. Somente outra empresa' : '0. Sem saldo a tratar';
+      : Math.abs(am) > TOL || Math.abs(amJ) > TOL ? '0. Entrega da AMARA' : (temNos && !temTerc) ? '0. Somente CENEGED' : (!temNos && temTerc) ? '0. Somente outra empresa' : '0. Sem saldo a tratar';
     // outra empresa: no A, tudo o que ela movimentou (é a origem do material); nos outros, só o período do painel
     Object.assign(o, { ent_terc: t ? (A ? t.ent : t.entJ) : 0, sai_terc: t ? (A ? t.sai : t.saiJ) : 0, net_terc: t ? (A ? t.ent - t.sai : t.netJ) : 0,
       empresas_terceiras: t ? juntar(A ? t.emp : t.empJ, ', ') : '', usuarios_terceiros: t ? juntar(A ? t.usr : t.usrJ, ', ') : '',
@@ -2037,17 +2052,18 @@ function cenarios(sal, salAnt, cm, proj, mv, usu, pu, so) {
       valor_net: q0(s, 'valor_net') + q0(a, 'valor_net') + (Math.abs(ant) > TOL ? vAnt * o.q_anterior / ant : 0) });
     const usrs = [s ? s.usuarios_nos.split(', ') : [], a ? [...a.usr] : []].flat();
     o.usuarios_nos = juntar((usrs.length || !C ? usrs : [sA ? sA.usuarios_nos.split(', ') : [], aA ? [...aA.usr] : []].flat()).filter(Boolean), ', ');
-    o.q_impacto = A ? Math.min(origem, -o.net_nos) : C ? Math.min(-netC, resto) : E ? resto : B ? t.netJ : (D1 || D2) ? -o.net_nos : F ? -qRec : 0;
+    o.q_impacto = A ? Math.min(origem, excesso) : C ? Math.min(-netC, resto) : E ? resto : B ? netB : (D1 || D2) ? excesso : F ? -qRec : 0;
     // E: preço dos documentos. Se saída e devolução foram lançadas com preços diferentes, o pouco que sobra ficaria com um preço irreal: vale o preço médio
     let precoE = Math.abs(o.net_nos) > TOL ? Math.abs(o.valor_net / o.net_nos) : NaN;
     if ((dev > TOL || Math.abs(ant) > TOL) && (precoE > 1.5 * o.preco || precoE < o.preco / 1.5)) precoE = o.preco;
+    if (amFora > TOL && Number.isFinite(o.preco)) precoE = o.preco; // só uma parte do saldo: vale o preço médio
     o.valor_impacto = F ? -vRec : o.q_impacto * (E ? (Number.isNaN(precoE) ? o.preco : precoE) : o.preco);
     o.acao_sugerida = A ? ACAO.A : C ? ACAO.C : E ? ACAO.E : B ? ACAO.B : (D1 || D2) ? ACAO.D : F ? ACAO.F : '';
     const pn = pesNos.get(k), pt = t ? t.pes : null;
     const mesma = !!(pn && pt && [...pn].some(x => pt.has(x)));
-    const medAmara = o.empresas_terceiras.includes('AMARA') && /MED\.?\s|MEDIDOR|MED ELET/.test(o.desc_material || '');
     const neoTxt = o.q_retirada_neo && !o.cenario.startsWith('0') ? `Neoenergia retirou ${nfQ.format(o.q_retirada_neo)} do projeto (${A || B ? 'já descontado' : 'fora da conta'}); ` : '';
     const caso = !o.cenario.startsWith('0');
+    const amTxt = !caso ? '' : entrega > TOL && o.net_nos < -TOL && (A || B) ? `Já descontada a entrega de material da AMARA (${nfQ.format(entrega)}); ` : amFora > TOL && (C || E) ? `AMARA retirou ${nfQ.format(amFora)} do projeto (fora da conta); ` : '';
     const soE = q0(a, 'ent'), soS = q0(a, 'sai'), soTxt = !caso || !(soE > TOL || soS > TOL) ? '' : soE > TOL && soS > TOL ? `Saída nossa inclui ${nfQ.format(soE)} e devolução nossa inclui ${nfQ.format(soS)} que só a CJI3 mostra; ` : `${soE > TOL ? 'Saída' : 'Devolução'} nossa inclui ${nfQ.format(soE > TOL ? soE : soS)} que só a CJI3 mostra; `;
     const concTxt = caso && s && s.q_conc > TOL ? `Saldo nosso inclui ${nfQ.format(s.q_conc)} em TMv 921/922 (projeto-concreto); ` : '';
     const antesTxt = A && t.entJ < o.q_impacto - TOL ? `${t.entJ > TOL ? 'Parte do material' : 'O material'} da outra empresa entrou no projeto antes de ${ANO_PAINEL}; ` : '';
@@ -2057,23 +2073,23 @@ function cenarios(sal, salAnt, cm, proj, mv, usu, pu, so) {
     const velhoD1 = p && p.mes_projeto && so.inicioCJI3 && p.mes_projeto < so.inicioCJI3 ? `Projeto de ${mesAno(p.mes_projeto)}, e a CJI3 baixada só tem lançamentos a partir de ${mesAno(so.inicioCJI3)}: a saída pode ser anterior; ` : '';
     const velhoTxt = o.cenario === ROT_CEN.D1 ? velhoD1 : D2 && p && p.mes_projeto && p.mes_projeto < so.primeiroMes(numP) ? `Projeto de ${mesAno(p.mes_projeto)}, de antes da MB51: baixe a CJI3, porque a saída pode ser anterior; ` : '';
     const semFim = t => t.replace(/[; ]+$/, '');
-    o.marcadores = semFim(antesTxt + tercTxt + soTxt + concTxt + velhoTxt + (medAmara && A ? 'Medidores da AMARA sacados para o nosso estoque; ' : '') + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '') + neoTxt);
+    o.marcadores = semFim(antesTxt + tercTxt + soTxt + concTxt + velhoTxt + amTxt + (mesma ? 'Mesma pessoa nas duas pontas (matrículas de empresas diferentes); ' : '') + neoTxt);
     // sem movimento nosso no período, vale a data da outra empresa
     o.dia_caso = [o.ultima_mov, a ? a.ult : NaN, t && (B || C) ? t.ultJ : NaN].find(Number.isFinite) ?? NaN;
     o.periodo = periodoDia(o.dia_caso) || '';
     o.depositos = juntar((o.dep_saida + ',' + o.dep_devolucao).split(',').filter(Boolean), ',');
     const linhasCaso = [o];
     // A explica só o que a outra empresa colocou; o que devolvemos além disso continua sem origem (D1)
-    const sobra = A ? -o.net_nos - o.q_impacto : 0;
+    const sobra = A ? excesso - o.q_impacto : 0;
     if (sobra > TOL) linhasCaso.push(Object.assign({}, o, { cenario: ROT_CEN.D1, q_impacto: sobra, valor_impacto: sobra * o.preco, acao_sugerida: ACAO.D,
       marcadores: semFim(`Sobra da devolução depois do que ${o.empresas_terceiras || 'a outra empresa'} colocou; ` + soTxt + concTxt + velhoD1) }));
     // C explica só o que a outra empresa retirou; o resto do período também não voltou para o nosso depósito
     if (C && s && outro) {
-      const antE = abate(per, ant), netE = per + antE, sobraE = Math.min(o.net_nos - o.q_impacto, netE);
+      const antE = abate(per, ant), netE = per + antE, sobraE = Math.min(o.net_nos - amFora - o.q_impacto, netE);
       if (sobraE > TOL) {
         const valE = q0(s, 'valor_net') + q0(a, 'valor_net') + (Math.abs(ant) > TOL ? vAnt * antE / ant : 0);
         linhasCaso.push(Object.assign({}, o, { cenario: ROT_CEN.E, q_anterior: antE, net_nos: netE, valor_net: valE, q_impacto: sobraE, valor_impacto: sobraE * (Number.isNaN(o.preco) ? Math.abs(valE / netE) : o.preco), acao_sugerida: ACAO.E,
-          marcadores: semFim(`Sobra do nosso saldo depois do que ${quemTirou}; ` + soTxt + concTxt + neoTxt) }));
+          marcadores: semFim(`Sobra do nosso saldo depois do que ${quemTirou}; ` + soTxt + concTxt + amTxt + neoTxt) }));
       }
     }
     for (const x of linhasCaso) for (const z of repartirEmpresa(x, t)) for (const y of repartirCaso(z, s, p, so.principal(numP), sA)) out.push(y);
@@ -2222,25 +2238,29 @@ function dividir(q, lotes) {
 
 // Rastro: segue cada material de volta até a primeira saída de depósito para projeto. Cada entrada no projeto vira um lote com a origem; a devolução
 // ligada a outra saída no mesmo dia leva o lote para o projeto seguinte; o que não tem par é uma saída nova do depósito. A devolução leva primeiro os
-// lotes de quem devolve, do mais antigo para o mais novo, e só depois os da outra empresa. Lote: dono (quem pôs no projeto), org (a primeira saída),
-// ent (a linha que o pôs neste projeto) e cam (os projetos por onde passou, do último para o primeiro, com os lançamentos da troca). O que volta sem
-// ter entrado fica sem origem (org nulo).
+// lotes de quem devolve, do mais antigo para o mais novo, e só depois os da outra empresa (na nossa devolução, a entrega da AMARA vem antes). O que volta e sai para o próprio projeto fica como estava:
+// mesmo dono e mesmo lugar na fila. Lote: dono (quem pôs no projeto), org (a primeira saída), ent (a linha que o pôs neste projeto), ord (a ordem de
+// entrada) e cam (os projetos por onde passou, do último para o primeiro, com os lançamentos da troca). O que volta sem ter entrado fica sem origem
+// (org nulo). totais: a quantidade de cada documento no projeto e no material (saída e devolução).
+const docDe = r => [r.doc ?? r.doc_ref, r.ano_doc ?? r.ano, r.num, r.material].join(SEP);
 function rastrear(movs, soltas, outras, elos) {
-  const ev = [], porSaida = agruparLista(elos, e => e.s), docDe = r => [r.doc ?? r.doc_ref, r.ano_doc ?? r.ano, r.num, r.material].join(SEP), saiuDoc = new Map();
+  const ev = [], porSaida = agruparLista(elos, e => e.s), saiuDoc = new Map(), totais = new Map();
   for (const x of elos) { const k = docDe(x.r); saiuDoc.set(k, (saiuDoc.get(k) || 0) + x.q); }
   for (const r of movs) if (r.num && r.supr && !r.f_erro && Math.abs(r.q_projeto) > EPS_Q) ev.push({ r, q: r.q_projeto, dono: 'CENEGED', f: 1 });
   for (const [r, w] of soltas) ev.push({ r, q: r.qtd * w, dono: 'CENEGED', f: 0 });
   for (const r of outras) if (r.grupo === 'Terceiro' && Math.abs(r.qtd) > EPS_Q && Number.isFinite(r.dia)) ev.push({ r, q: r.qtd, dono: r.empresa, f: 2 });
-  for (const e of ev) { e.t = instante(e.r); e.o = e.q < 0 ? 0 : 1; e.n = Number(e.r.doc ?? e.r.doc_ref) || 0; }
+  for (const e of ev) { e.t = instante(e.r); e.o = e.q < 0 ? 0 : 1; e.n = Number(e.r.doc ?? e.r.doc_ref) || 0; const k = docDe(e.r) + SEP + e.o; totais.set(k, (totais.get(k) || 0) + Math.abs(e.q)); }
   ev.sort((a, b) => a.t - b.t || a.o - b.o || a.f - b.f || a.n - b.n);
   const lotes = new Map(), voltou = new Map(), devolucoes = new Map(), entradas = new Map(), por = (m, k) => { let l = m.get(k); if (!l) m.set(k, l = []); return l; };
+  let ord = 0;
   for (const e of ev) {
     const k = e.r.num + SEP + e.r.material, l = por(lotes, k);
     if (e.q < 0) {
       let q = -e.q; const out = [];
-      for (const vez of [true, false]) for (let i = 0; q > EPS_Q && i < l.length;) {
-        const b = l[i]; if ((b.dono === e.dono) !== vez) { i++; continue; }
-        const x = Math.min(q, b.q); out.push({ dono: b.dono, org: b.org, cam: b.cam, ent: b.ent, q: x, resto: x, foi: [] }); b.q -= x; q -= x;
+      const vezDe = b => b.dono === e.dono ? 0 : e.dono === 'CENEGED' && b.dono === EMPRESA_ENTREGA ? 1 : 2;
+      for (const vez of [0, 1, 2]) for (let i = 0; q > EPS_Q && i < l.length;) {
+        const b = l[i]; if (vezDe(b) !== vez) { i++; continue; }
+        const x = Math.min(q, b.q); out.push({ dono: b.dono, org: b.org, cam: b.cam, ent: b.ent, ord: b.ord, q: x, resto: x, foi: [] }); b.q -= x; q -= x;
         if (b.q <= EPS_Q) l.splice(i, 1); else i++;
       }
       if (q > EPS_Q) out.push({ dono: e.dono, org: null, cam: { num: e.r.num }, q, resto: q, foi: [], sobra: true });
@@ -2249,7 +2269,8 @@ function rastrear(movs, soltas, outras, elos) {
       continue;
     }
     let resto = e.q;
-    const entra = (org, cam, q) => { l.push({ dono: e.dono, org, cam, ent: e.r, q }); por(entradas, k + SEP + e.dono).push({ org, cam, ent: e.r, q }); };
+    const entra = (org, cam, q) => { l.push({ dono: e.dono, org, cam, ent: e.r, q, ord: ++ord }); por(entradas, k + SEP + e.dono).push({ org, cam, ent: e.r, q }); };
+    const repor = (b, q) => { const i = l.findIndex(z => z.ord >= b.ord), z = l[i]; if (z && z.ord === b.ord) z.q += q; else l.splice(i < 0 ? l.length : i, 0, { dono: b.dono, org: b.org, cam: b.cam, ent: b.ent, q, ord: b.ord }); };
     for (const x of porSaida.get(e.r) || []) {
       const v = voltou.get(docDe(x.r)); if (!v) continue;
       if (!v.fila) v.fila = dividir(saiuDoc.get(docDe(x.r)), v.lotes).map(([b, q]) => ({ b, q }));
@@ -2257,12 +2278,12 @@ function rastrear(movs, soltas, outras, elos) {
       for (const z of v.fila) {
         if (!(q > EPS_Q)) break; const y = Math.min(q, z.q), b = z.b; if (!(y > EPS_Q)) continue;
         z.q -= y; b.resto -= y; q -= y; resto -= y; b.foi.push({ x, q: y }); (x.lotes || (x.lotes = [])).push({ dono: b.dono, q: y });
-        entra(b.org, troca(x) ? { num: e.r.num, ant: b.cam, x } : b.cam, y);
+        if (troca(x)) entra(b.org, { num: e.r.num, ant: b.cam, x }, y); else if (b.ord) repor(b, y); else entra(b.org, b.cam, y);
       }
     }
     if (resto > EPS_Q) entra(e, { num: e.r.num }, resto);
   }
-  return { lotes, devolucoes, entradas };
+  return { lotes, devolucoes, entradas, totais };
 }
 // texto do cabeçalho que explica o lançamento: jogo de escrita, ajuste, estoque livre, pedido da Neoenergia (CELPE) etc.
 const RE_JOGO = /JOGO|JOSO|ESCRI|ECRIT|\bJG\b/, RE_OBS = /JOGO|JOSO|ESCRI|ECRIT|\bJG\b|CELPE|\bNEO\b|NEOENERG|MANDOU|MANDAD|SOLICIT|\bSOLIC\b|AUTORIZ|AJUST|ACERTO|REGULARI|ENTRE PROJ|TRANSFER|ESTOQUE LIVRE|EST\.? ?LIVRE|SAQUE LIVRE|AMARA|SOBRA DE/;
@@ -2275,6 +2296,10 @@ const juntaAte = (l, n) => { const u = [...new Set(l.filter(Boolean))]; return u
 // Liga tudo aos casos: quanto é jogo de escrita (jogo, em %, e valor_jogo), o projeto da outra ponta (onde), o primeiro projeto, a observação no SAP e as
 // linhas do rastro (rk). B e E: os lotes que sobraram no projeto. A, C e D: os lotes que a devolução levou e para onde foram no mesmo dia.
 // O caso que tem uma linha por depósito fica com os lotes daquele depósito.
+// Sentido da linha: O = de onde veio (um lote por caminho); D = para onde foi no mesmo dia (um por projeto); F = ficou no depósito.
+// docq = a quantidade de cada documento, com o total dele no projeto e no material quando só parte entrou (0 = o documento inteiro).
+// O: [doc, dia, q, total]; D: [doc. 222, doc. 221, dia, hora 222, hora 221, q, total]; F: [doc. 222, dia, hora, q, total].
+// vai (só no O) = para onde foi aquele lote: [[linha do rastro, [[documento da linha, q]...]]...]
 function rastroDosCasos({ cen, R, proj, temCJI3, nomeDe, movs }) {
   const resp = n => { const p = proj.get(n); return p ? p.responsavel : 'NÃO CADASTRADO'; }, linhas = [], parado = new Map(), casos = new Map();
   const donoDe = nums => { const u = new Set(nums.map(resp)); if (u.size !== 1) return ['', '']; const r = [...u][0]; return r === 'CENEGED' ? ['nosso', 'nossos'] : r === 'NEOENERGIA' ? ['da Neoenergia', 'da Neoenergia'] : /^NÃO/.test(r) ? ['fora do cadastro', 'fora do cadastro'] : [`da ${r}`, `da ${r}`]; };
@@ -2282,27 +2307,48 @@ function rastroDosCasos({ cen, R, proj, temCJI3, nomeDe, movs }) {
   const outraPonta = (m, verbo) => { const l = maiores(m), d = donoDe(l); return l.length === 1 ? `${verbo} ${nomeDe(l[0])}${d[0] ? ` (${d[0]})` : ''}` : `${verbo} ${l.length} projetos${d[1] ? ' ' + d[1] : ''}`; };
   const porCaso = agruparLista(movs.filter(r => r.supr && !r.f_erro), r => r.num + SEP + r.material);
   for (const x of cen) { const cd = x.cenario.split('.')[0]; if (cd === '0') continue; const k = [cd, x.num, x.material, x.empresa_caso].join(SEP), l = casos.get(k); if (l) l.push(x); else casos.set(k, [x]); }
-  let id = 0;
+  // devoluções do projeto e material, da mais nova para a mais antiga, uma peça por lote: { b, q: quanto pode entrar no caso, resta, dep, r: a devolução, de: quem
+  // devolveu, dst: para onde foi no mesmo dia (x: a ligação; nulo = ficou no depósito) }. O que voltou para o próprio projeto no mesmo dia não conta
+  const guardadas = new Map(), depDe = b => (b.ent && b.ent.deposito) || '';
+  const pecas = (k, nossas) => {
+    const kk = k + SEP + nossas; if (guardadas.has(kk)) return guardadas.get(kk);
+    const l = (R.devolucoes.get(k) || []).filter(d => (d.e.dono === 'CENEGED') === nossas && !deAntes(d.e.r)).flatMap(d => d.lotes.map(b => {
+      const dst = b.foi.filter(z => troca(z.x)).map(z => ({ x: z.x, resto: z.q })), volta = b.foi.reduce((a, z) => a + (troca(z.x) ? 0 : z.q), 0), q = b.q - volta, fica = q - dst.reduce((a, z) => a + z.resto, 0);
+      if (fica > EPS_Q) dst.push({ x: null, resto: fica }); return { b, q, resta: q, dep: nossas ? d.e.r.deposito : depDe(b), r: d.e.r, de: d.e.dono, dst }; })).reverse();
+    guardadas.set(kk, l); return l;
+  };
+  const deEnt = l => l.map(b => ({ b, resta: b.q, dep: depDe(b) })).reverse(); // lotes que entraram no projeto, sem devolução
+  const leva = (c, q) => { c.resta -= q; if (!c.dst) return []; const p = dividir(q, c.dst); for (const [d, v] of p) d.resto -= v; return p.filter(([d]) => d.x).map(([d, v]) => ({ x: d.x, q: v })); };
+  const pega = (o, l) => { for (const c of l) { if (!(o.falta > EPS_Q)) break; const q = Math.min(o.falta, c.resta); if (!(q > EPS_Q)) continue; o.falta -= q; o.sel.push({ b: c.b, q, r: c.r, foi: leva(c, q) }); } };
+  const prontos = [];
   for (const rows of casos.values()) {
     const { num, material: mat, empresa_caso: emp } = rows[0], cd = rows[0].cenario.split('.')[0], k = num + SEP + mat, nossos = porCaso.get(k) || [];
     const tx = l => textos(l.map(r => [r.texto_cab, Math.abs(r.valor) || 0]), true);
     if (cd === 'F' || cd === 'i') { for (const x of rows) Object.assign(x, { jogo: null, valor_jogo: null, onde: cd === 'F' ? 'lançamento contábil' : 'foi e voltou', primeiro: '', obs_sap: tx(nossos), rk: null }); continue; }
-    const fica = cd === 'B' || cd === 'E', dono = cd === 'E' || cd === 'C' ? 'CENEGED' : cd[0] === 'D' ? null : emp, depDe = b => (b.ent && b.ent.deposito) || '';
-    // lotes candidatos, dos mais novos para os mais antigos: { b, q: quanto pode entrar no caso, dep, foi: para onde foi no mesmo dia, r: a devolução }
-    const cand = fica ? (R.lotes.get(k) || []).filter(b => b.dono === dono).map(b => ({ b, q: b.q, dep: depDe(b), foi: [] })).reverse()
-      : (R.devolucoes.get(k) || []).filter(d => d.e.dono === (cd === 'C' ? emp : 'CENEGED') && !deAntes(d.e.r)).flatMap(d => d.lotes.filter(b => dono ? b.dono === dono : b.sobra).map(b => {
-        const volta = b.foi.reduce((a, z) => a + (troca(z.x) ? 0 : z.q), 0); return { b, q: b.q - volta, dep: cd === 'C' ? depDe(b) : d.e.r.deposito, foi: b.foi.filter(z => troca(z.x)), r: d.e.r }; })).reverse(); // o que voltou para o próprio projeto no mesmo dia não conta
-    for (const c of cand) c.resta = c.q;
+    const fica = cd === 'B' || cd === 'E', dono = cd === 'E' || cd === 'C' ? 'CENEGED' : cd[0] === 'D' ? null : emp;
+    const cand = fica ? deEnt((R.lotes.get(k) || []).filter(b => b.dono === dono)) : pecas(k, cd !== 'C').filter(c => (dono ? c.b.dono === dono : c.b.sobra) && (cd !== 'C' || c.de === emp));
     const ordem = rows.map(x => ({ x, falta: Number.isFinite(x.q_impacto) ? x.q_impacto : 0, sel: [] })).sort((a, b) => b.falta - a.falta);
-    const pega = (o, l) => { for (const c of l) { if (!(o.falta > EPS_Q)) break; const q = Math.min(o.falta, c.resta); if (!(q > EPS_Q)) continue; c.resta -= q; o.falta -= q; o.sel.push({ b: c.b, q, r: c.r, foi: c.foi.map(z => ({ x: z.x, q: z.q * q / c.q })) }); } };
     if (cd !== 'B') for (const o of ordem) pega(o, cand.filter(c => c.dep === o.x.dep));
     for (const o of ordem) pega(o, cand);
-    // a ordem em que cada um devolve muda o lote que sobra: o que faltar vem das outras entradas do mesmo dono no projeto
-    const outrasEnt = ordem.some(o => o.falta > TOL) ? (R.entradas.get(k + SEP + (dono || 'CENEGED')) || []).map(b => ({ b, q: b.q, dep: depDe(b), foi: [], resta: b.q })).reverse() : [];
-    for (const o of ordem) if (o.falta > TOL) { if (cd !== 'B') pega(o, outrasEnt.filter(c => c.dep === o.x.dep)); pega(o, outrasEnt); if (o.falta > TOL) o.sel.push({ b: { org: null, cam: { num } }, q: o.falta, foi: [] }); }
+    prontos.push({ num, k, cd, emp, fica, dono, ordem });
+  }
+  let id = 0;
+  for (const { num, k, cd, emp, fica, dono, ordem } of prontos) {
+    // a ordem em que cada um devolve muda o lote que sobra: o que faltar vem das outras entradas do mesmo dono no projeto. Se o caso é de devolução, o
+    // destino é o do que sobrou nas devoluções do mesmo projeto e material (o caso com mais de uma empresa é dividido pela quantidade de cada uma)
+    if (ordem.some(o => o.falta > TOL)) {
+      const ents = deEnt(R.entradas.get(k + SEP + (dono || 'CENEGED')) || []), nivel = c => cd === 'C' ? (c.de === emp ? 0 : 1) : c.b.sobra ? 2 : c.b.dono === EMPRESA_ENTREGA ? 1 : 0;
+      const livres = fica ? [] : pecas(k, cd !== 'C').filter(c => c.resta > EPS_Q && (cd === 'C' ? (c.de === emp ? c.b.dono !== emp : c.b.dono === 'CENEGED') : c.b.dono !== 'CENEGED' || c.b.sobra)).sort((a, b) => nivel(a) - nivel(b));
+      for (const o of ordem) if (o.falta > TOL) for (const l of [livres.filter(c => c.dep === o.x.dep), livres]) for (const c of l) for (const n of ents) {
+        const q = Math.min(o.falta, c.resta, n.resta); if (!(q > EPS_Q)) continue; n.resta -= q; o.falta -= q; o.sel.push({ b: n.b, q, r: c.r, foi: leva(c, q) }); }
+      for (const o of ordem) if (o.falta > TOL) { if (cd !== 'B') pega(o, ents.filter(c => c.dep === o.x.dep)); pega(o, ents); if (o.falta > TOL) o.sel.push({ b: { org: null, cam: { num } }, q: o.falta, foi: [] }); }
+    }
     for (const { x, sel } of ordem) {
       const rk = ++id, qt = sel.reduce((a, z) => a + z.q, 0), preco = x.q_impacto > EPS_Q && Number.isFinite(x.valor_impacto) ? x.valor_impacto / x.q_impacto : 0;
-      const g = new Map(), dest = new Map(), pontas = new Map(), ini = new Map(), obs = []; let jq = 0, qP = 0;
+      const g = new Map(), dest = new Map(), pontas = new Map(), ini = new Map(), obs = []; let jq = 0, qP = 0, parou = null;
+      const nova = o => Object.assign({ rk, cat: '', q: 0, quem: '', orgs: [], trocas: [], dq: new Map(), vai: new Map() }, o), dado = r => docDe(r) + SEP + r.dia;
+      // quantidade de cada documento na linha; tot = quantidade do documento inteiro no projeto e no material
+      const poe = (l, kd, campos, tot, q) => { const d = l.dq.get(kd); if (d) d.q += q; else l.dq.set(kd, { campos, tot, q }); l.q += q; };
       for (const { b, q, foi, r } of sel) {
         const trocas = [], nums = [b.cam.num]; for (let c = b.cam; c.ant; c = c.ant) { trocas.unshift(c.x); nums.unshift(c.ant.num); }
         // N: saiu do nosso depósito. O: do depósito de outra empresa. P: o texto dela diz jogo de escrita, então veio de projeto fora da pasta.
@@ -2310,26 +2356,41 @@ function rastroDosCasos({ cen, R, proj, temCJI3, nomeDe, movs }) {
         const org = b.org, cat = !org ? (temCJI3.has(nums[0]) ? 'D' : 'S') : org.f < 2 ? 'N' : RE_JOGO.test(maiusc(org.r.texto_cab)) ? 'P' : 'O';
         if (cat === 'S') mais(parado, nums[0], q * preco); else if (cat === 'P') qP += q;
         const caminho = nums.join('>'), kg = [caminho, cat, org ? org.dono : ''].join(SEP); let l = g.get(kg);
-        if (!l) g.set(kg, l = { rk, sentido: 'O', cat, q: 0, caminho, quem: org ? org.dono : '', orgs: [], trocas: trocas.map(() => []) });
-        l.q += q; if (org) l.orgs.push(org.r); trocas.forEach((z, i) => l.trocas[i].push(z)); mais(ini, nums[0], q);
+        if (!l) g.set(kg, l = nova({ sentido: 'O', cat, caminho, quem: org ? org.dono : '', trocas: trocas.map(() => []) }));
+        if (org) { l.orgs.push(org.r); poe(l, dado(org.r), [org.r.doc ?? org.r.doc_ref, isoDia(org.r.dia)], R.totais.get(docDe(org.r) + SEP + 1), q); } else l.q += q;
+        trocas.forEach((z, i) => l.trocas[i].push(z)); mais(ini, nums[0], q);
         if (fica && trocas.length) { jq += q; mais(pontas, nums[nums.length - 2], q); obs.push([trocas[trocas.length - 1].s.texto_cab, q]); } else if (b.ent) obs.push([(r || b.ent).texto_cab, q]);
-        for (const z of foi) { jq += z.q; const p = z.x.s.num; mais(pontas, p, z.q); obs.push([z.x.s.texto_cab, z.q]); let l = dest.get(p); if (!l) dest.set(p, l = { rk, sentido: 'D', cat: '', q: 0, caminho: num + '>' + p, quem: z.x.s.empresa || 'CENEGED', orgs: [], trocas: [[]] }); l.q += z.q; l.trocas[0].push(z.x); }
+        const vai = (z, kd, v) => { let m = l.vai.get(z); if (!m) l.vai.set(z, m = new Map()); mais(m, kd, v); }; // para onde este lote foi: linha de destino e documento
+        let resto = q;
+        for (const z of foi) {
+          const { r: d, s: e } = z.x, p = e.num, kd = dado(d) + SEP + dado(e); jq += z.q; resto -= z.q; mais(pontas, p, z.q); obs.push([e.texto_cab, z.q]);
+          let m = dest.get(p); if (!m) dest.set(p, m = nova({ sentido: 'D', caminho: num + '>' + p, quem: e.empresa || 'CENEGED', trocas: [[]] }));
+          m.trocas[0].push(z.x); poe(m, kd, [d.doc ?? d.doc_ref, e.doc ?? e.doc_ref, isoDia(e.dia), horaCurta(d), horaCurta(e)], R.totais.get(docDe(d) + SEP + 0), z.q); vai(m, kd, z.q);
+        }
+        if (!fica && resto > EPS_Q) { // voltou e não saiu no mesmo dia
+          if (!parou) parou = nova({ sentido: 'F', caminho: num, quem: cd === 'C' ? x.empresa_caso : 'CENEGED' });
+          const kd = r ? dado(r) : ''; if (r) parou.orgs.push(r); poe(parou, kd, r ? [r.doc ?? r.doc_ref, isoDia(r.dia), horaCurta(r)] : ['', '', ''], r ? R.totais.get(docDe(r) + SEP + 0) : 0, resto); vai(parou, kd, resto);
+        }
       }
       const f = qt > EPS_Q ? jq / qt : 0, jogo = f < 5e-5 ? 0 : f > 1 - 5e-5 ? 1 : f, pr = maiores(ini);
       Object.assign(x, { jogo: 100 * jogo, valor_jogo: jogo * x.valor_impacto, rk, primeiro: pr.length ? nomeDe(pr[0]) + (pr.length > 1 ? ` e mais ${pr.length - 1}` : '') : '', obs_sap: textos(obs, true),
         onde: jogo ? outraPonta(pontas, fica ? 'veio de' : 'foi para') : cd === 'E' ? 'saiu direto do nosso depósito' : cd === 'B' ? (qP > qt / 2 ? 'veio de projeto que não está na pasta' : 'saiu direto do depósito dela') : cd === 'C' ? 'ficou no depósito dela' : 'ficou no nosso depósito' });
-      const porQ = m => [...m.values()].sort((a, b) => b.q - a.q);
-      for (const l of porQ(g).concat(porQ(dest))) {
+      const porQ = m => [...m.values()].sort((a, b) => b.q - a.q), todas = porQ(g).concat(porQ(dest), parou || []), mil = v => Math.round(v * 1000) / 1000;
+      for (const l of todas) l.docs = [...l.dq].sort((a, b) => { const p = l.sentido === 'D' ? 2 : 1; return cmp(a[1].campos[p], b[1].campos[p]) || cmp(String(a[1].campos[p + 1] || ''), String(b[1].campos[p + 1] || '')) || cmp(String(a[1].campos[0]), String(b[1].campos[0])); });
+      for (const l of todas) {
         l.orgs.sort((a, b) => a.dia - b.dia || cmp(String(a.doc ?? a.doc_ref), String(b.doc ?? b.doc_ref)));
         const ds = l.orgs.map(r => r.dia).filter(Number.isFinite), d1 = ds.reduce((a, b) => Math.min(a, b), Infinity), d2 = ds.reduce((a, b) => Math.max(a, b), -Infinity);
         linhas.push({ rk, sentido: l.sentido, cat: l.cat, q: l.q, valor: l.q * preco, caminho: l.caminho, quem: l.quem, data: ds.length ? d1 : null, ate: ds.length && d2 !== d1 ? d2 : null,
-          docs: juntaAte(l.orgs.map(r => r.doc ?? r.doc_ref), 3), deps: juntaAte(l.orgs.map(r => r.deposito || ''), 4), mats: juntaAte(l.orgs.map(r => r.usuario), 2), texto: textos(l.orgs.map(r => [r.texto_cab, 1])), passos: l.trocas.map(passoDaTroca) });
+          docs: juntaAte(l.orgs.map(r => r.doc ?? r.doc_ref), 3), deps: juntaAte(l.orgs.map(r => r.deposito || ''), 4), mats: juntaAte(l.orgs.map(r => r.usuario), 2), texto: textos(l.orgs.map(r => [r.texto_cab, 1])), passos: l.trocas.map(passoDaTroca),
+          docq: l.docs.map(([, d]) => [...d.campos, mil(d.q), d.tot - d.q > TOL ? mil(d.tot) : 0]),
+          vai: l.sentido === 'O' && !fica ? [...l.vai].map(([m, docs]) => [todas.indexOf(m), [...docs].map(([kd, q]) => [m.docs.findIndex(z => z[0] === kd), mil(q)])]) : null });
       }
     }
   }
   return { linhas, parado };
 }
 // uma troca de projeto no rastro: [dia, até, hora que voltou, hora que saiu, doc. 222, doc. 221, depósito, matrícula, texto]
+const horaCurta = r => String(r.hora || '').slice(0, 5);
 function passoDaTroca(xs) {
   xs = xs.slice().sort((a, b) => a.s.dia - b.s.dia || cmp(String(a.s.doc ?? a.s.doc_ref), String(b.s.doc ?? b.s.doc_ref)));
   const ds = xs.map(x => x.s.dia), d1 = Math.min(...ds), d2 = Math.max(...ds), um = new Set(xs.map(x => x.r.doc ?? x.r.doc_ref)).size === 1, h = r => String(r.hora || '').slice(0, 8);
@@ -2354,7 +2415,7 @@ function regraTransferencias(elos, mv, proj) {
   for (const r of mv) if (r.tmv === '222' && r.supr && !r.sucata && !r.f_erro) { const k = r.num + SEP + r.material; let a = dev.get(k); if (!a) dev.set(k, a = []); a.push(r); }
   for (const a of dev.values()) { a.sort((x, y) => x.t - y.t); const suf = new Float64Array(a.length + 1); for (let i = a.length - 1; i >= 0; i--) suf[i] = suf[i + 1] + (Number.isFinite(a[i].qtd) ? Math.abs(a[i].qtd) : 0); a.suf = suf; }
   const depois = (a, t) => { if (!a) return 0; let lo = 0, hi = a.length; while (lo < hi) { const md = (lo + hi) >> 1; if (a[md].t <= t) lo = md + 1; else hi = md; } return a.suf[lo]; };
-  const sem = new Set(['CENEGED', 'NÃO CADASTRADO', 'NÃO INFORMADO']), g = new Map();
+  const sem = new Set(['CENEGED', 'NÃO CADASTRADO', 'NÃO INFORMADO', EMPRESA_ENTREGA]), g = new Map();
   for (const x of elos) {
     const { s: e, r: s } = x, k = [e.dia, s.doc, s.num, e.doc, e.num, e.material, e.deposito].join(SEP); let o = g.get(k);
     if (!o) {
@@ -2365,7 +2426,7 @@ function regraTransferencias(elos, mv, proj) {
         delas: new Map(), devolveu: true });
     }
     o.q += x.q; if (Number.isFinite(e.preco)) o.valor += x.q * e.preco; o.seg = Math.max(o.seg, e.t - s.t);
-    for (const b of x.lotes || []) if (b.dono !== 'CENEGED') o.delas.set(b.dono, (o.delas.get(b.dono) || 0) + b.q);
+    for (const b of x.lotes || []) if (b.dono !== 'CENEGED' && b.dono !== EMPRESA_ENTREGA) o.delas.set(b.dono, (o.delas.get(b.dono) || 0) + b.q);
     if (depois(dev.get(e.num + SEP + e.material), e.t) < x.q - TOL) o.devolveu = false;
   }
   return [...g.values()].map(({ delas, devolveu, ...o }) => {
@@ -2835,7 +2896,7 @@ async function processar(msg, avisar) {
     casos: tabela(casos, ['projeto', 'cenario', 'empresa_caso', 'emp_parte', 'responsavel', 'setor', 'processo', 'urbano_rural', 'dep', 'dep_parte', 'depositos', 'material', 'desc_material', 'q221_nos', 'q222_nos', 'q_anterior',
       'net_nos', 'net_terc', 'empresas_terceiras', 'q_impacto', 'valor_impacto', 'marcadores', 'acao_sugerida', 'tem_cji3', 'periodo',
       'ent_terc', 'sai_terc', 'usuarios_terceiros', 'usuarios_nos', 'preco', 'q_reclass', 'valor_reclass', 'jogo', 'valor_jogo', 'onde', 'primeiro', 'obs_sap', 'rk', 'umb']),
-    rastro: tabela(rastro, ['rk', 'sentido', 'cat', 'q', 'valor', 'caminho', 'quem', 'data', 'ate', 'docs', 'deps', 'mats', 'texto', 'passos']),
+    rastro: tabela(rastro, ['rk', 'sentido', 'cat', 'q', 'valor', 'caminho', 'quem', 'data', 'ate', 'docs', 'deps', 'mats', 'texto', 'passos', 'docq', 'vai']),
     rastro_proj: tabela(projRastro, ['num', 'projeto', 'responsavel', 'descricao']),
     padrao: tabela(comNome(pad), ['projeto', 'material', 'desc_material', 'centro', 'comprimento', 'motivo', 'processo', 'setor', 'responsavel', 'urbano_rural',
       'q_saida', 'q_devolvida', 'q_anterior', 'saldo', 'valor_saldo', 'deposito', 'dep_parte', 'depositos', 'status', 'periodo', 'jogo', 'valor_jogo', 'onde', 'obs_sap']),
@@ -3817,44 +3878,102 @@ function origemLote(l) {
     default: return { no: 'Diferença de saldo', sub: 'voltou mais do que havia', onde: 'Diferença de saldo' };
   }
 }
+// linha escolhida e documentos abertos em cada rastro: continuam como estavam quando a tabela é refeita
+let ESTADO_R = new Map();
+const estadoRastro = rk => { let e = ESTADO_R.get(rk); if (!e) ESTADO_R.set(rk, e = { lote: -1, docs: new Set() }); return e; };
 function desenharRastro(o) {
   const el = (tag, cls, ...f) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...f.filter(x => x != null && x !== '')); return e; }, b = t => el('b', '', t);
-  const L = rastroDe(o.rk), vem = L.filter(l => l.sentido === 'O'), vai = L.filter(l => l.sentido === 'D'), cen = codCen(o.cenario), UM = { CDA: 'un', UN: 'un', PC: 'pç', M: 'm', KG: 'kg' }[o.umb] || o.umb || '', um = UM ? ' ' + UM : '', qt = v => qtd(UM === 'un' || Math.abs(v - Math.round(v)) < 0.05 ? Math.max(v > 0 ? 1 : 0, Math.round(v)) : v) + um, caixa = el('div', 'rastro');
-  const tot = soma(vem, 'q'), fica = cen === 'B' || cen === 'E';
-  const no = (cls, et, t, sub, dica) => { const e = el('div', 'no' + (cls ? ' ' + cls : ''), et ? el('span', 'et', et) : null, b(t), el('span', '', sub || '\u00a0')); if (dica) e.title = dica; return e; };
+  const L = rastroDe(o.rk), vem = L.filter(l => l.sentido === 'O'), vai = L.filter(l => l.sentido === 'D'), parou = L.find(l => l.sentido === 'F'), cen = codCen(o.cenario), UM = { CDA: 'un', UN: 'un', PC: 'pç', M: 'm', KG: 'kg' }[o.umb] || o.umb || '', um = UM ? ' ' + UM : '';
+  const nq = v => qtd(UM === 'un' || Math.abs(v - Math.round(v)) < 0.05 ? Math.max(v > 0 ? 1 : 0, Math.round(v)) : v), qt = v => nq(v) + um, caixa = el('div', 'rastro'), est = estadoRastro(o.rk);
+  const tot = soma(vem, 'q'), fica = cen === 'B' || cen === 'E', preco = tot ? soma(vem, 'valor') / tot : 0, novo = vem.some(l => l.docq); // desde o motor 3.12: quantidade de cada documento e destino de cada lote
+  const dela = cen === 'C', noDep = dela ? `no depósito ${emDe(o._emp || o.empresa_caso)}` : 'no nosso depósito';
+  const no = (cls, et, t, sub, dica, sub2) => { const e = el('div', 'no' + (cls ? ' ' + cls : ''), et ? el('span', 'et', et) : null, b(t), el('span', '', sub || '\u00a0'), sub2 ? el('span', '', sub2) : null); if (dica) e.title = dica; return e; };
   const seta = (cima, baixo, dica) => { const e = el('div', 'seta', el('span', '', ...cima), el('span', '', ...(baixo.length ? baixo : ['\u00a0']))); if (dica) e.title = dica; return e; };
   const passo = p => { const [d1, d2, h1, h2, r, s_, dep, mat, tx_] = p; // devolução e saída do mesmo dia
     return seta([b(datasTxt(d1, d2)), h1 && h2 ? ` · voltou ${horaTxt(h1)}, saiu ${horaTxt(h2)}` : ' · voltou e saiu no mesmo dia'], [tx_ ? textoObs(tx_) : [nomesDep(dep), docsTxt([r, s_].filter(Boolean).join(', '))].filter(Boolean).join(' · ')],
       [`Voltou: ${docsTxt(r)}`, `Saiu: ${docsTxt(s_)}`, dep ? `Depósito: ${nomesDep(dep)}` : 'Lançado pela outra empresa (CJI3)', mat ? `Matrícula: ${mat}` : '', tx_ ? `Texto: ${tx_}` : ''].filter(Boolean).join('\n')); };
   const projNo = (n, i, ult) => { const p = infoProj(n); return no(i === 0 ? 'prim' : ult ? 'caso' : '', i === 0 ? (ult ? 'PRIMEIRO PROJETO E CASO' : 'PRIMEIRO PROJETO') : ult ? 'CASO' : '', p.projeto, donoProj(p), p.descricao); };
-  const fluxo = el('div', 'fluxo-r'), titulo = el('h4', ''), nota = el('p', '');
-  const mostrar = l => {
-    const og = origemLote(l), ns = l.caminho.split('>'), f = [no('', '', og.no, og.sub), l.cat === 'S' || l.cat === 'D' ? seta(['sem entrada que explique'], []) : seta([b(datasTxt(l.data, l.ate)), l.cat === 'P' ? ' · entrou no projeto' : ' · primeira saída (221)'], [l.texto && ehObs(l.texto) ? textoObs(l.texto) : docsTxt(l.docs)], [docsTxt(l.docs), l.mats ? `Matrícula: ${l.mats}` : '', l.texto ? `Texto: ${l.texto}` : ''].filter(Boolean).join('\n'))];
-    ns.forEach((n, i) => { if (i) f.push(passo(l.passos[i - 1])); f.push(projNo(n, i, i === ns.length - 1)); });
-    if (!fica) {
-      if (vai.length) { const d = vai[0], p = infoProj(d.caminho.slice(8)); f.push(passo(d.passos[0]), no('', '', p.projeto + (vai.length > 1 ? ` e mais ${int(vai.length - 1)}` : ''), vai.length > 1 ? 'para onde foi depois' : donoProj(p), p.descricao)); }
-      else f.push(seta([cen === 'C' ? 'retirada dela' : 'nossa devolução (222)'], []), no('', '', cen === 'C' ? `Depósito ${emDe(o._emp || o.empresa_caso)}` : 'Nosso depósito', cen === 'C' ? 'ficou no estoque dela' : `ficou no estoque${DEPS.has(o.dep) ? ' · ' + nomeCurtoDep(o.dep) : ''}`));
-    }
-    fluxo.replaceChildren(...f); titulo.replaceChildren(vem.length > 1 ? `Rastro completo: ${qt(tot)}. ${l === vem[0] ? 'Maior lote' : 'Lote escolhido'}, ${qt(l.q)}:` : `Rastro completo: ${qt(tot)}`); nota.textContent = og.nota || ''; nota.hidden = !og.nota;
+  // documentos de uma linha: { v222, v221, dia, h222, h221, q, tot }, com tot = o documento inteiro quando só parte dele entrou
+  const docsDe = l => (l.docq || []).map(d => l.sentido === 'O' ? { v221: d[0], dia: d[1], q: d[2], tot: d[3] } : l.sentido === 'D' ? { v222: d[0], v221: d[1], dia: d[2], h222: d[3], h221: d[4], q: d[5], tot: d[6] } : { v222: d[0], dia: d[1], h222: d[2], q: d[3], tot: d[4] });
+  // para onde foi: o caso inteiro (sem lote) ou só o lote escolhido. Cada item: { l: linha do rastro, i, q, docs }
+  const paraOnde = lote => {
+    const it = !lote || !lote.vai ? vai.concat(parou || []).map(l => ({ l, i: L.indexOf(l), q: l.q, docs: docsDe(l) }))
+      : lote.vai.map(([i, ps]) => { const l = L[i], ds = docsDe(l); return { l, i, q: ps.reduce((a, p) => a + p[1], 0), docs: ps.map(([j, q]) => ({ ...ds[j], q, tot: (ds[j].tot || ds[j].q) - q > 0.005 ? ds[j].tot || ds[j].q : 0 })) }; });
+    return { foi: it.filter(x => x.l.sentido === 'D').sort((x, y) => y.q - x.q), ficou: it.find(x => x.l.sentido === 'F') };
   };
-  // tabela de lotes: um por caminho; o clique mostra o caminho dele no desenho
+  const unicosDe = (docs, k) => [...new Set(docs.map(d => d[k]).filter(Boolean))], corta = (l, n) => l.slice(0, n).join(', ') + (l.length > n ? ` e mais ${int(l.length - n)}` : '');
+  const quando = docs => { const ds = unicosDe(docs, 'dia').sort(), h = docs.length === 1 && docs[0].h222 ? docs[0] : null; return { d1: ds[0] || '', d2: ds.length > 1 ? ds[ds.length - 1] : '', h222: h ? h.h222 : '', h221: h ? h.h221 || '' : '' }; };
+  const fluxo = el('div', 'fluxo-r'), titulo = el('h4', ''), nota = el('p', ''), destino = el('div', 'destino-r');
+  // o fim do caminho: para onde foi o que está no desenho, ou o depósito em que ficou
+  const fimDoCaminho = l => {
+    if (!l.vai) { // dados de antes do motor 3.12: só o destino do caso inteiro
+      if (vai.length) { const d = vai[0], p = infoProj(d.caminho.slice(8)); return [passo(d.passos[0]), no('', '', p.projeto + (vai.length > 1 ? ` e mais ${int(vai.length - 1)}` : ''), vem.length > 1 ? 'destino do caso inteiro' : vai.length > 1 ? 'para onde foi depois' : donoProj(p), p.descricao)]; }
+      return [seta([dela ? 'retirada dela' : 'nossa devolução (222)'], []), no('', '', dela ? `Depósito ${emDe(o._emp || o.empresa_caso)}` : 'Nosso depósito', dela ? 'ficou no estoque dela' : `ficou no estoque${DEPS.has(o.dep) ? ' · ' + nomeCurtoDep(o.dep) : ''}`)];
+    }
+    const { foi, ficou } = paraOnde(l), docs = foi.length ? foi.flatMap(x => x.docs) : ficou ? ficou.docs : [], t = quando(docs), dep = nomesDep(foi.length ? foi[0].l.passos[0][6] : ficou ? ficou.l.deps : ''), v222 = unicosDe(docs, 'v222'), v221 = unicosDe(docs, 'v221');
+    const dica = [v222.length ? `Voltou: ${docsTxt(corta(v222, 6))}` : '', v221.length ? `Saiu: ${docsTxt(corta(v221, 6))}` : '', dep ? `Depósito: ${dep}` : dela ? 'Lançado pela outra empresa (CJI3)' : ''].filter(Boolean).join('\n');
+    if (!foi.length) return [seta([t.d1 ? b(datasTxt(t.d1, t.d2)) : '', `${t.d1 ? ' · ' : ''}${dela ? 'retirada dela' : 'nossa devolução (222)'}${t.h222 ? ` ${t.h222}` : ''}`], [[dep, docsTxt(corta(v222, 3))].filter(Boolean).join(' · ')], dica), no('', '', dela ? `Depósito ${emDe(o._emp || o.empresa_caso)}` : 'Nosso depósito', dela ? 'ficou no estoque dela' : `ficou no estoque${dep ? ' · ' + dep : ''}`)];
+    const p = infoProj(foi[0].l.caminho.slice(8)), tx_ = foi.length === 1 ? foi[0].l.passos[0][8] : '';
+    return [seta([b(datasTxt(t.d1, t.d2)), t.h222 && t.h221 ? ` · voltou ${t.h222}, saiu ${t.h221}` : ' · voltou e saiu no mesmo dia'], [tx_ ? textoObs(tx_) : [dep, docs.length === 1 ? docsTxt([v222[0], v221[0]].join(', ')) : `${int(v222.length + v221.length)} documentos`].filter(Boolean).join(' · ')], dica),
+      no('', '', p.projeto + (foi.length > 1 ? ` e mais ${int(foi.length - 1)}` : ''), foi.length > 1 ? (vem.length > 1 ? 'para onde foi este lote' : 'para onde foi depois') : donoProj(p), p.descricao, ficou ? `${qt(ficou.q)} ${ficou.q > 1.5 ? 'ficaram' : 'ficou'} ${dela ? 'com ela' : 'no depósito'}` : '')];
+  };
+  const mostrar = i => { // i = a linha escolhida; -1 = nenhuma (o desenho mostra o maior lote e a tabela de baixo, o caso inteiro)
+    const l = vem[Math.max(i, 0)], og = origemLote(l), ns = l.caminho.split('>'), f = [no('', '', og.no, og.sub), l.cat === 'S' || l.cat === 'D' ? seta(['sem entrada que explique'], []) : seta([b(datasTxt(l.data, l.ate)), l.cat === 'P' ? ' · entrou no projeto' : ' · primeira saída (221)'], [l.texto && ehObs(l.texto) ? textoObs(l.texto) : docsTxt(l.docs)], [docsTxt(l.docs), l.mats ? `Matrícula: ${l.mats}` : '', l.texto ? `Texto: ${l.texto}` : ''].filter(Boolean).join('\n'))];
+    ns.forEach((n, j) => { if (j) f.push(passo(l.passos[j - 1])); f.push(projNo(n, j, j === ns.length - 1)); });
+    if (!fica) f.push(...fimDoCaminho(l));
+    fluxo.replaceChildren(...f); fluxo.scrollLeft = 0; titulo.replaceChildren(vem.length > 1 ? `Rastro completo: ${qt(tot)}. ${i < 0 ? 'Maior lote' : 'Lote escolhido'}, ${qt(l.q)}:` : `Rastro completo: ${qt(tot)}`); nota.textContent = og.nota || ''; nota.hidden = !og.nota;
+    if (!fica) tabelaDestino(i < 0 || !l.vai ? null : l);
+  };
+  const td = (t, cls) => el('td', cls || '', t), num_ = t => td(t, 'num'), th_ = ([t, n]) => { const h = el('th', n ? 'num' : '', t); h.scope = 'col'; return h; };
   const cam = c => { const e = el('td', 'cam'); c.split('>').forEach((n, i) => { const p = infoProj(n), sp = el('span', i ? '' : 'pri', p.projeto); sp.title = [donoProj(p), p.descricao].filter(Boolean).join(' · '); if (i) e.append(el('span', 'se', ' → ')); e.append(sp); }); return e; };
-  const montar = (cab, rows, celulas, aoClicar) => {
-    const tb = el('table', ''), th = tb.createTHead().insertRow(), bd = tb.createTBody(), MAX = 12; let todos = rows.length <= MAX + 3;
-    cab.forEach(([t, n]) => { const h = el('th', n ? 'num' : '', t); h.scope = 'col'; th.appendChild(h); });
+  // documentos: fechado mostra o texto; o clique abre a tabela com a quantidade de cada um, e outro clique volta o texto
+  const celDocs = (k, docs, txt) => {
+    const c = td('', 'docs'); if (!docs.length || (docs.length < 2 && !docs[0].tot)) { c.append(txt || '–'); return c; }
+    const bt = el('button', 'abre-doc'), rot = el('span', ''); bt.type = 'button'; s('path', { d: 'M7 4l12 8-12 8z' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, bt)); bt.append(rot); bt.addEventListener('keydown', ev => ev.stopPropagation());
+    const cols = [['v222', docs.some(d => d.v221 && d.v222) ? 'Voltou (222)' : 'Documento'], ['v221', docs.some(d => d.v222) ? 'Saiu (221)' : 'Documento'], ['dia', 'Data']].filter(([x]) => docs.some(d => d[x]));
+    const quadro = () => {
+      const tb = el('table', 'mini'); tb.createTHead().insertRow().append(...cols.map(([, t]) => th_([t])), th_(['Quantidade', 1])); const bd = tb.createTBody();
+      for (const d of docs) bd.insertRow().append(...cols.map(([x]) => td(x === 'dia' ? dataBR(d.dia) : d[x] || '–')), el('td', 'num', b(d.tot ? nq(d.q) : qt(d.q)), d.tot ? el('span', 'de', ` de ${qt(d.tot)}`) : null));
+      if (docs.length > 1) { const f = td(plural_(docs.length)); f.colSpan = cols.length; tb.createTFoot().insertRow().append(f, el('td', 'num', b(qt(soma(docs, 'q'))))); }
+      tb.addEventListener('click', ev => ev.stopPropagation()); return tb; // copiar um número não escolhe a linha
+    };
+    const poe = () => { const ab = est.docs.has(k); rot.textContent = ab ? 'Fechar documentos' : txt; bt.title = ab ? 'Fechar a quantidade de cada documento' : 'Ver a quantidade de cada documento'; bt.setAttribute('aria-expanded', ab ? 'true' : 'false'); while (bt.nextSibling) bt.nextSibling.remove(); if (ab) c.append(quadro()); }; c.append(bt); // o botão fica no lugar, para não perder o foco do teclado
+    bt.addEventListener('click', ev => { ev.stopPropagation(); if (!est.docs.delete(k)) est.docs.add(k); poe(); }); poe(); return c;
+  };
+  const plural_ = n => `${int(n)} documentos`;
+  // rows: as linhas; fixa: linha que fica sempre no fim, à vista; aoClicar(i): a linha escolhida, -1 quando desfaz
+  const montar = (cab, rows, celulas, { aoClicar, atual = -1, fixa } = {}) => {
+    const tb = el('table', ''), bd = tb.createTBody(), MAX = 12; let todos = rows.length <= MAX + 3 || atual >= MAX, esc = atual;
+    tb.createTHead().insertRow().append(...cab.map(th_));
     const cx = el('div', 'rolar', tb), bt = el('button', 'botao peq', `Mostrar todos (${int(rows.length)})`); bt.type = 'button';
-    const enche = () => { bd.replaceChildren(...(todos ? rows : rows.slice(0, MAX)).map(l => { const r = el('tr', ''); r.append(...celulas(l)); if (aoClicar) { r.className = 'clicavel'; r.tabIndex = 0; const ir = () => { $$('tr', bd).forEach(x => x.classList.toggle('escolhido', x === r)); aoClicar(l); }; r.addEventListener('click', ev => { ev.stopPropagation(); ir(); }); r.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); } }); if (l === rows[0]) r.classList.add('escolhido'); } return r; })); bt.hidden = todos; };
+    const linha = (l, i) => {
+      const r = el('tr', ''); r.append(...celulas(l)); if (!aoClicar) return r;
+      r.className = 'clicavel' + (i === esc ? ' escolhido' : ''); r.tabIndex = 0; r.title = 'Clique para ver só o caminho e o destino desta linha; clique de novo para voltar';
+      const ir = () => { esc = esc === i ? -1 : i; [...bd.rows].forEach((x, j) => x.classList.toggle('escolhido', j === esc)); aoClicar(esc); };
+      r.addEventListener('click', ev => { ev.stopPropagation(); if (!String(getSelection()).trim()) ir(); }); r.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); } }); return r;
+    };
+    const enche = () => { bd.replaceChildren(...(todos ? rows : rows.slice(0, MAX)).map(linha), ...(fixa ? [linha(fixa, -2)] : [])); bt.hidden = todos; };
     bt.addEventListener('click', ev => { ev.stopPropagation(); todos = true; enche(); }); enche(); return rows.length > MAX + 3 ? [cx, bt] : [cx];
   };
-  const td = (t, cls) => el('td', cls || '', t), num_ = t => td(t, 'num');
+  const tabelaDestino = lote => {
+    const { foi, ficou } = paraOnde(lote); if (!foi.length && !ficou) { destino.replaceChildren(); return; }
+    const este = lote ? 'este lote ' : '', cab = [['Quantidade', 1], ['Valor', 1], ['Projeto de destino'], ['Dono'], ['Data'], ['Voltou e saiu'], ['Depósito'], [dela ? 'Documentos (saída e entrada)' : 'Documentos (222 e 221)'], ['Observação no SAP']];
+    const txt = foi.length ? `Para onde foi ${este}no mesmo dia: ${qt(soma(foi, 'q'))} em ${nProj(foi.length)}${ficou ? `. ${ficou.q > 1.5 ? 'Ficaram' : 'Ficou'} ${qt(ficou.q)} ${noDep}` : ''}` : `${lote ? 'Este lote ficou' : 'Ficou'} ${noDep}: ${qt(ficou.q)}`;
+    destino.replaceChildren(el('h4', '', txt), ...montar(cab, foi, x => {
+      const l = x.l, f = l.sentido === 'F', docs = x.docs, p = f ? null : infoProj(l.caminho.slice(8)), pa = f ? [] : l.passos[0], t = docs.length ? quando(docs) : { d1: pa[0], d2: pa[1], h222: horaTxt(pa[2]), h221: horaTxt(pa[3]) }, obs = f ? l.texto && ehObs(l.texto) ? l.texto : '' : pa[8];
+      const dTxt = !docs.length ? [pa[4], pa[5]].filter(Boolean).join(' → ') : [corta(unicosDe(docs, 'v222'), 2), f ? '' : corta(unicosDe(docs, 'v221'), 2)].filter(Boolean).join(' → ');
+      return [num_(qt(x.q)), num_(rsCheio(x.q * preco)), td(b(f ? `Ficou ${noDep}` : p.projeto)), td(f ? '–' : donoProj(p)), td(t.d1 ? datasTxt(t.d1, t.d2) : '–'), td(f ? (t.h222 ? `${t.h222} → ficou` : 'ficou') : t.h222 && t.h221 ? `${t.h222} → ${t.h221}` : 'mais de um horário'),
+        td(f ? (dela ? `Depósito ${emDe(l.quem)}` : nomesDep(l.deps) || '–') : pa[6] ? nomesDep(pa[6]) : `Depósito ${emDe(l.quem)}`), celDocs(`d${x.i}`, docs, dTxt), obs ? td(textoObs(obs)) : td('–')];
+    }, { fixa: ficou }));
+  };
   caixa.append(titulo, fluxo, nota);
-  if (vem.length) { mostrar(vem[0]);
-    if (vem.length > 1) caixa.append(...montar([['Quantidade', 1], ['Valor', 1], ['Primeiro projeto'], ['Primeira saída do depósito'], ['De onde saiu'], ['Documento'], ['Caminho até o caso']], vem,
-      l => { const p = infoProj(l.caminho.slice(0, 7)); return [num_(qt(l.q)), num_(rsCheio(l.valor)), td(b(p.projeto)), td(datasTxt(l.data, l.ate) || '–'), td(origemLote(l).onde), td(l.docs || '–'), cam(l.caminho)]; }, mostrar)); }
-  if (!fica && vai.length) {
-    caixa.append(el('h4', '', `Para onde foi no mesmo dia: ${qt(soma(vai, 'q'))} em ${nProj(vai.length)}`));
-    caixa.append(...montar([['Quantidade', 1], ['Valor', 1], ['Projeto de destino'], ['Dono'], ['Data'], ['Voltou e saiu'], ['Depósito'], ['Documentos (222 e 221)'], ['Observação no SAP']], vai,
-      l => { const p = infoProj(l.caminho.slice(8)), [d1, d2, h1, h2, r, s_, dep, , tx_] = l.passos[0]; return [num_(qt(l.q)), num_(rsCheio(l.valor)), td(b(p.projeto)), td(donoProj(p)), td(datasTxt(d1, d2)), td(h1 && h2 ? `${horaTxt(h1)} → ${horaTxt(h2)}` : 'mais de um horário'), td(dep ? nomesDep(dep) : `Depósito ${emDe(l.quem)}`), td([r, s_].filter(Boolean).join(' → ')), tx_ ? td(textoObs(tx_)) : td('–')]; }));
+  if (vem.length) {
+    if (est.lote >= vem.length) est.lote = -1;
+    if (novo || vem.length > 1) caixa.append(...montar([['Quantidade', 1], ['Valor', 1], ['Primeiro projeto'], ['Primeira saída do depósito'], ['De onde saiu'], ['Documento'], ['Caminho até o caso']], vem,
+      l => { const p = infoProj(l.caminho.slice(0, 7)); return [num_(qt(l.q)), num_(rsCheio(l.valor)), td(b(p.projeto)), td(datasTxt(l.data, l.ate) || '–'), td(origemLote(l).onde), celDocs(`o${vem.indexOf(l)}`, docsDe(l), l.docs), cam(l.caminho)]; },
+      vem.length > 1 ? { atual: est.lote, aoClicar: i => { est.lote = i; mostrar(i); } } : {}));
+    if (!fica) caixa.append(destino);
+    mostrar(est.lote);
   }
   for (const [t, v] of [['Marcadores', o.marcadores], ['Ação sugerida', o.acao_sugerida]]) if (v) caixa.append(el('p', '', b(t + ': '), v));
   caixa.addEventListener('click', ev => ev.stopPropagation());
@@ -3910,7 +4029,10 @@ function notasSelecao(alvo, partes, limparTudo) {
 }
 
 /* ---------- linha de filtros: ano, empresa e jogo de escrita (a mesma no Painel geral, nas Movimentações suspeitas e nos Grupos de materiais) ---------- */
-const EMPRESAS_FILTRO = ['Neoenergia', 'AMARA', 'Outras empresas'], empFiltro = () => EMPRESAS_FILTRO.includes(estado.casoEmp) ? estado.casoEmp : '';
+// empresas dos cenários. O que a AMARA põe em projeto é entrega de material: desde o motor 3.12 ela só aparece aqui se os dados guardados forem de antes
+const EMPRESAS_TODAS = ['Neoenergia', 'AMARA', 'Outras empresas'];
+let EMPRESAS_FILTRO = EMPRESAS_TODAS;
+const empFiltro = () => EMPRESAS_FILTRO.includes(estado.casoEmp) ? estado.casoEmp : '';
 const anosDoPainel = () => [...new Set(filtrar('fluxo', true).map(r => (r.periodo || '').slice(0, 4)))].filter(Boolean).sort();
 function desenharFiltros(id) {
   const cont = $(id), travado = !!(F.de || F.ate), anos = anosDoPainel(), foco = cont.contains(document.activeElement) ? document.activeElement.dataset.k : null, vz = document.createElement('span');
@@ -4061,7 +4183,7 @@ function renderGeral() {
     ['CJI3', `cobre ${int(b.proj_cji3)} de ${int(b.proj_mb51)} projetos (${pct(b.cobertura)}). Os cenários A, B, C, D1 e F só aparecem nesses projetos e crescem quando a nova extração entrar.`],
     ['Saídas e devoluções', 'só entre os projetos e os nossos depósitos, lançadas por matrícula da CENEGED. Pesquisando projetos no campo Projeto, o gráfico mostra duas barras por projeto.'],
     ['Ano', 'os botões são o mesmo filtro Ano moviment. do topo e mudam todas as páginas. Com um ano escolhido, clique num mês das pendências para filtrar os dois gráficos de baixo. A pendência fica no mês da última movimentação do caso.'],
-    ['Os dois lados', 'delas conosco = material de outras empresas no nosso depósito (A) ou em projeto nosso (B). Nosso com elas = material nosso no depósito (C) ou em projeto (E) de outras empresas. Um lado não é somado com o outro.'],
+    ['Os dois lados', 'delas conosco = material de outras empresas no nosso depósito (A) ou em projeto nosso (B). Nosso com elas = material nosso no depósito (C) ou em projeto (E) de outras empresas. Um lado não é somado com o outro. O que a AMARA entregou não entra, porque é abastecimento.'],
     ['Jogo de escrita', 'listrado = a parte do valor com rastro: o material trocou de projeto no mesmo dia. Cheio = o resto. O filtro Jogo de escrita mostra só uma das partes, e as duas somam o total.'],
     ['Empresa', 'com uma empresa escolhida, saídas e devoluções são as dos projetos em que ela tem caso; o depósito fora do projeto e o padrão de entrada não mudam.'],
     ['Pontuação', 'serve só para ordenar os projetos. Junta os cenários, o padrão de entrada fora da regra e o depósito fora do projeto pendentes, contando cada material uma vez só, e as cores da barra mostram quanto é de cada lado. Clique num projeto para ver, no gráfico de cenários, as barras que formam a pontuação dele.'],
@@ -4069,7 +4191,12 @@ function renderGeral() {
 }
 
 // Empresa do outro lado do caso (vem do motor 3.7). Dados antigos não trazem a divisão: vale a empresa citada no caso.
-const A_IDENT = 'A identificar', GRUPOS_CASO = ['Neoenergia', 'AMARA', 'Outras empresas', A_IDENT];
+const A_IDENT = 'A identificar';
+let GRUPOS_CASO = EMPRESAS_TODAS.concat(A_IDENT);
+function ajustarEmpresas() {
+  EMPRESAS_FILTRO = EMPRESAS_TODAS.filter(e => e !== 'AMARA' || linhas('casos').some(r => r._gemp === e)); GRUPOS_CASO = EMPRESAS_FILTRO.concat(A_IDENT);
+  if (estado.casoEmp && !GRUPOS_CASO.includes(estado.casoEmp)) { estado.casoEmp = ''; estado.casoSel = null; } if (estado.jgQuem && !EMPRESAS_FILTRO.includes(estado.jgQuem)) estado.jgQuem = ''; if (estado.matEmp === 'AMARA' && !EMPRESAS_FILTRO.includes('AMARA')) estado.matEmp = '';
+}
 const COR_CASO = { Neoenergia: 'var(--serie-1)', AMARA: 'var(--serie-3)', 'Outras empresas': 'var(--serie-2)', [A_IDENT]: 'var(--sem-origem)' };
 function empresaCaso(r) {
   if (r.empresa_caso) return r.empresa_caso;
@@ -4095,7 +4222,7 @@ function renderCasos() {
   const emp = estado.casoEmp, porNome = emp === 'Outras empresas', ident = emp === A_IDENT;
   // quadro cenário × empresa: em "Outras empresas" abre por nome; em "A identificar" mostra de quem é o projeto
   const cenDe = g => g === A_IDENT ? ['D1', 'D2'] : ['A', 'B', 'C', 'E'].concat(g === 'Outras empresas' ? [] : ['F']), L = cenDe(emp); // mesma ordem dos lados nos cartões e no gráfico do tempo
-  let C = GRUPOS_CASO.slice(0, 3), col = r => r._gemp, tit = 'Cenário × empresa (R$)';
+  let C = EMPRESAS_FILTRO, col = r => r._gemp, tit = 'Cenário × empresa (R$)';
   if (ident) { C = ['Projeto nosso', 'Projeto da Neoenergia', 'Projeto de outras']; col = r => r.responsavel === 'CENEGED' ? C[0] : r.responsavel === 'NEOENERGIA' ? C[1] : C[2]; tit = 'A identificar: de quem é o projeto (R$)'; }
   else if (porNome) {
     const ord = [...agrupar(pend.filter(r => r._gemp === emp), '_emp', 'valor_impacto').entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
@@ -4113,6 +4240,7 @@ function renderCasos() {
   // lado inteiro escolhido (C e E, ou A e B): no meio cartão ou no título do bloco do mapa
   const mesmoLado = k => !!sel && sel.cens.length === LADOS[k].cods.length && LADOS[k].cods.every(c => sel.cens.includes(c));
   const escolherLado = (g, k) => () => { const tira = empV === g && mesmoLado(k); estado.casoEmp = tira ? '' : g; marcar(tira ? null : { cens: LADOS[k].cods.slice(), col: '' }); };
+  $('#kpis-casos').classList.toggle('tres', GRUPOS_CASO.length === 3);
   kpis('kpis-casos', GRUPOS_CASO.map(g => {
     // as linhas do cartão são sempre as mesmas; a seleção só muda os valores
     const tudo = pend.filter(x => x._gemp === g), r = tudo.filter(x => noPer(x) && noProj(x) && noCen(x)), pl = g === 'Outras empresas';
@@ -4148,7 +4276,7 @@ function renderCasos() {
   const doQuadro = (emp ? pend.filter(r => r._gemp === emp) : todos).filter(noSel), lin = doQuadro.filter(noPer), linP = doQuadro.filter(r => codCen(r.cenario) !== 'i' && noProj(r));
   // um painel para cada lado; o D e o F só aparecem quando escolhidos, porque não são de nenhum dos dois (o valor do F fica no cartão da Neoenergia)
   const ladosT = ident ? ['D'] : sel && sel.cens.length ? Object.keys(LADOS).filter(k => LADOS[k].cods.some(c => sel.cens.includes(c))) : ['AB', 'CE'];
-  const gr = ident ? [A_IDENT] : ladosT.length === 1 && ladosT[0] === 'F' ? ['Neoenergia'] : empV ? [empV] : GRUPOS_CASO.slice(0, 3), somaT = (g, cods) => v(pend.filter(r => r._gemp === g && cods.includes(codCen(r.cenario)) && noProj(r)));
+  const gr = ident ? [A_IDENT] : ladosT.length === 1 && ladosT[0] === 'F' ? ['Neoenergia'] : empV ? [empV] : EMPRESAS_FILTRO, somaT = (g, cods) => v(pend.filter(r => r._gemp === g && cods.includes(codCen(r.cenario)) && noProj(r)));
   const vId = sel && sel.cens.length && !ident ? 0 : somaT(A_IDENT, LADOS.D.cods);
   const paineis = ladosT.map(k => { const cods = LADOS[k].cods.filter(temCen); return { nome: nomeLado(k, cods, pl), series: gr.map(g => { const ls = t.x.map(a => linP.filter(r => r._gemp === g && cods.includes(codCen(r.cenario)) && (r.periodo || '').startsWith(a))); return { nome: g, cor: COR_CASO[g], v: ls.map(v), j: tj && k !== 'F' ? ls.map(vJogo) : null }; }) }; });
   $('#tit-casos-ano').textContent = `Por ${t.por} da última movimentação (R$)`; noTitulo('#per-casos-ano', [GRUPOS_CASO.includes(txCol) ? '' : txCol, proj]);
@@ -4283,7 +4411,7 @@ function pendPorEmpresa(rows) {
     const lc = l.filter(r => lado(r) === 'ce'), la = l.filter(r => lado(r) === 'ab'); return Object.assign({ nome, chave, ab: soma(la, 'valor_impacto'), abj: vJogo(la), ce: soma(lc, 'valor_impacto'), cej: vJogo(lc), nproj: unicos(l, 'projeto'), itens, gs, rotCE: rotuloCE(l) }, extra);
   };
   const outras = somar(cs.filter(r => r._gemp === 'Outras empresas'), r => r._emp).filter(o => o.pend > 0).map(o => cartao(nomeEmpresa(o.k), o.k));
-  return { cs, somar, outras, cartoes: [cartao('Neoenergia', 'Neoenergia'), cartao('AMARA', 'AMARA'), cartao('Outras empresas', 'Outras empresas', { plural: true, abrir: outras.length > 0 })] };
+  return { cs, somar, outras, cartoes: EMPRESAS_FILTRO.map(e => cartao(e, e, e === 'Outras empresas' ? { plural: true, abrir: outras.length > 0 } : undefined)) };
 }
 function renderMateriais() {
   const av = $('#aviso-materiais'); av.hidden = TEM_GRUPOS; $('#corpo-materiais').hidden = !TEM_GRUPOS;
@@ -4698,7 +4826,7 @@ function ligarFiltros() {
   ligarFiltroRapido();
 }
 function usarDados(novo) {
-  D = novo; RASTRO = PROJ_R = null; for (const id in TAB) TAB[id].abertos = null;
+  D = novo; RASTRO = PROJ_R = null; ESTADO_R = new Map(); for (const id in TAB) TAB[id].abertos = null;
   // dados novos: os avisos da tela Atualizar dados são refeitos a partir deles
   for (const id of ['#avisos-arquivos', '#aviso-cji3']) { const el = document.querySelector(id); if (el) el.replaceChildren(); }
   DEPS = new Map(linhas('depositos').map(r => [r.deposito, r]));
@@ -4876,6 +5004,7 @@ function enriquecer() {
       if (nome === 'transf') { r._ficou = r.seg == null ? '' : `${nomeCurtoDep(r.deposito)} · ${textoTempo(r.seg)}`; r._min = r.seg == null ? null : r.seg / 60; r._pontas = r.envolve_outra_empresa || PONTAS[0][1]; r._vo = r.envolve_outra_empresa ? valorTr(r) : null; }
     }
   }
+  ajustarEmpresas();
   const jp = k => agrupar(linhas('casos').filter(r => +r.valor_jogo > 0 && LADO_DE[codCen(r.cenario)] === k), 'projeto', 'valor_jogo'), jAB = jp('AB'), jCE = jp('CE');
   for (const r of linhas('projetos')) { const v = c => +r['valor_cenario_' + c] || 0; r._ab = v('A') + v('B'); r._ce = v('C') + v('E'); r._abj = jAB.get(r.projeto) || 0; r._cej = jCE.get(r.projeto) || 0; } // Excel: cada lado do projeto
   separarResumo();
@@ -4891,9 +5020,9 @@ function separarResumo() {
   const DIR = [['material de outra empresa veio para projeto nosso', r => SENTIDO_TR[r.envolve_outra_empresa] === 'AB'], ['nosso material foi para projeto de outra empresa', r => SENTIDO_TR[r.envolve_outra_empresa] === 'CE'], ['entre projetos de outras empresas', r => r.envolve_outra_empresa && !SENTIDO_TR[r.envolve_outra_empresa]]];
   t._rows = linhas('resumo').flatMap(r => {
     const g = String(r.Indicador || '').trim().replace(/^\.\.\. /, '');
-    if (r.Bloco === 'Cenários por empresa') return GRUPOS_CASO.slice(0, 3).includes(g) ? porEmp(g) : [r];
+    if (r.Bloco === 'Cenários por empresa') return EMPRESAS_TODAS.includes(g) ? porEmp(g) : [r];
     if (r.Bloco === 'Cenários' && /^A\. /.test(r.Indicador)) return lados.concat(r);
-    if (r.Bloco === 'Outras empresas' && su.length) return GRUPOS_CASO.slice(0, 3).includes(g) ? sentido('   ... ' + g, su.filter(x => x.grupo === g)) : /^Linhas nos nossos depósitos/.test(g) ? sentido(g, su) : [r];
+    if (r.Bloco === 'Outras empresas' && su.length) return EMPRESAS_TODAS.includes(g) ? sentido('   ... ' + g, su.filter(x => x.grupo === g)) : /^Linhas nos nossos depósitos/.test(g) ? sentido(g, su) : [r];
     if (r.Bloco === 'Regras' && g === 'envolvendo outra empresa') return DIR.map(([n, f]) => { const l = tr.filter(f); return l.length ? q('Regras', '   ... ' + n, l.length, soma(l, valorTr), r['Observação']) : null; }).filter(Boolean);
     return [r];
   });
@@ -4914,15 +5043,16 @@ function irParaCartao(sel) {
 const cmpVersao = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 function avisoVersao() {
   const el = $('#aviso-versao'); if (!el) return;
-  const v = String((D && D.versao_motor) || '0'), antes34 = cmpVersao(v, '3.4') < 0, antes35 = cmpVersao(v, '3.5') < 0, antes36 = cmpVersao(v, '3.6') < 0, antes37 = cmpVersao(v, '3.7') < 0, antes38 = cmpVersao(v, '3.8') < 0, antes39 = cmpVersao(v, '3.9') < 0, antes310 = cmpVersao(v, '3.10') < 0, antes311 = cmpVersao(v, '3.11') < 0;
-  el.hidden = !antes311;
+  const v = String((D && D.versao_motor) || '0'), antes34 = cmpVersao(v, '3.4') < 0, antes35 = cmpVersao(v, '3.5') < 0, antes36 = cmpVersao(v, '3.6') < 0, antes37 = cmpVersao(v, '3.7') < 0, antes38 = cmpVersao(v, '3.8') < 0, antes39 = cmpVersao(v, '3.9') < 0, antes310 = cmpVersao(v, '3.10') < 0, antes311 = cmpVersao(v, '3.11') < 0, antes312 = cmpVersao(v, '3.12') < 0;
+  el.hidden = !antes312;
   el.textContent = antes34 ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver o depósito de cada caso, o mês do projeto, a página Outras empresas no depósito e a lista de projetos para atualizar a CJI3, abra Atualizar dados e leia a pasta de novo.`
     : antes35 ? `Os dados guardados foram calculados pela versão ${v} do motor. Para ver a lista de projetos para atualizar a CJI3 (em Bases e regras), abra Atualizar dados e leia a pasta de novo.`
     : antes36 ? `Os dados guardados foram calculados pela versão ${v} do motor. Na versão 3.6 a lista de projetos para atualizar a CJI3 acha o lançamento gravado com outro número de documento e usa o dia em que a CJI3 foi baixada, e o cadastro lê projeto escrito sem o zero da frente. Abra Atualizar dados e leia a pasta de novo.`
     : antes37 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.7 traz os grupos de materiais, as movimentações suspeitas separadas por empresa e os projetos repetidos no cadastro. Salve o cadastro com a aba Materiais na pasta, abra Atualizar dados e leia a pasta de novo.`
     : antes39 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.9 mostra só os movimentos de 2021 em diante, e o que é de antes serve apenas para justificar as saídas e devoluções (coluna Saldo anterior). Abra Atualizar dados e leia a pasta de novo.`
     : antes310 ? `Os dados guardados foram calculados pela versão ${v} do motor. Na versão 3.10 a retirada da Neoenergia sai do cenário C em qualquer projeto, o material nosso que não voltou fica no E, e a CJI3 com 3.500 linhas ou mais ganha aviso. Abra Atualizar dados e leia a pasta de novo.`
-    : antes311 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.11 mostra em cada caso quanto é jogo de escrita, de onde o material veio, para onde foi e o rastro até o primeiro projeto. Abra Atualizar dados e leia a pasta de novo para essas colunas aparecerem.` : '';
+    : antes311 ? `Os dados guardados foram calculados pela versão ${v} do motor. A versão 3.11 mostra em cada caso quanto é jogo de escrita, de onde o material veio, para onde foi e o rastro até o primeiro projeto. Abra Atualizar dados e leia a pasta de novo para essas colunas aparecerem.`
+    : antes312 ? `Os dados guardados foram calculados pela versão ${v} do motor. Na versão 3.12 a AMARA sai dos cenários, porque o que ela põe em projeto é entrega de material, o rastro do que volta e sai para o mesmo projeto fica certo e cada documento mostra a quantidade. Abra Atualizar dados e leia a pasta de novo.` : '';
 }
 function aposFiltro() {
   PRINCIPAIS = new Set(listaPrincipais(F.setor).map(x => x.chave));
@@ -5340,6 +5470,8 @@ const EXCEL = [
   ['Rastro', 'rastro_excel', [['rk', 'Nº do rastro', 'int'], ['projeto', 'Projeto do caso'], ['cenario', 'Cenário'], ['empresa', 'Empresa do caso'], ['deposito', 'Depósito afetado'], ['material', 'Material'], ['descricao', 'Descrição'], ['sentido', 'Sentido'],
     ['q', 'Quantidade', 'qtd'], ['umb', 'UM'], ['valor', 'Valor (R$)', 'rs'], ['outro', 'Primeiro projeto / projeto de destino'], ['dono', 'Dono desse projeto'], ['data', 'Data', 'data'], ['ate', 'Até', 'data'], ['de', 'De onde saiu'], ['docs', 'Documentos'], ['mats', 'Matrículas'],
     ['texto', 'Texto no SAP'], ['caminho', 'Caminho'], ['trocas', 'Trocas de projeto (dia, hora, documentos 222 e 221, depósito e texto)']]],
+  ['Rastro_documentos', 'rastro_docs', [['rk', 'Nº do rastro', 'int'], ['projeto', 'Projeto do caso'], ['cenario', 'Cenário'], ['empresa', 'Empresa do caso'], ['material', 'Material'], ['descricao', 'Descrição'], ['sentido', 'Sentido'], ['outro', 'Primeiro projeto / projeto de destino'],
+    ['d222', 'Doc. 222 (voltou)'], ['d221', 'Doc. 221 (saiu)'], ['data', 'Data', 'data'], ['q', 'Quantidade no caso', 'qtd'], ['tot', 'Quantidade do documento', 'qtd'], ['umb', 'UM'], ['valor', 'Valor (R$)', 'rs']]],
   ['Transferencias', 'transf', [['data', 'Data', 'data'], ['tipo', 'Tipo'], ['num_o', 'Projeto de origem'], ['responsavel_o', 'Responsável origem'], ['processo_o', 'Processo origem'],
     ['setor_o', 'Setor origem'], ['doc_o', 'Doc. 222'], ['texto_cab_o', 'Texto 222'], ['num_d', 'Projeto de destino'], ['responsavel_d', 'Responsável destino'], ['processo_d', 'Processo destino'],
     ['setor_d', 'Setor destino'], ['doc_d', 'Doc. 221'], ['texto_cab_d', 'Texto 221'], ['material', 'Material'], ['desc_material', 'Descrição'], ['_grupo', 'Grupo de material'], ['q', 'Quantidade', 'qtd'], ['valor', 'Valor (R$)', 'rs'],
@@ -5397,16 +5529,19 @@ function valorExcel(v, tipo) {
 }
 // colunas que só existem nos dados do motor 3.11 em diante
 const COLS_311 = new Set(['jogo', 'valor_jogo', 'onde', 'primeiro', 'obs_sap', 'rk', 'abj', 'cej', '_abj', '_cej', '_min', '_vo', 'empresa_outra']), COLS_FILA = new Set(['motivo', 'descricao', 'rastro_parado', 'chegou_jogo', 'v221', 'v222']);
-// o rastro em linhas: um lote por linha, com o caminho e os lançamentos de cada troca de projeto
+// o rastro em linhas: um lote por linha, com o caminho e os lançamentos de cada troca de projeto; e os documentos dele, um por linha, com a quantidade
+const SENTIDO_R = { O: 'De onde veio', D: 'Para onde foi no mesmo dia', F: 'Ficou no depósito' };
 function linhasRastro() {
-  const de = new Map(linhas('casos').filter(r => r.rk != null).map(r => [r.rk, r])), nome = n => infoProj(n).projeto;
+  const de = new Map(linhas('casos').filter(r => r.rk != null).map(r => [r.rk, r])), nome = n => infoProj(n).projeto, R = [], docs = [];
   const troca = p => { const [d1, d2, h1, h2, r, s_, dep, mat, tx_] = p; return [datasTxt(d1, d2), h1 && h2 ? `${horaTxt(h1)} a ${horaTxt(h2)}` : '', `222 ${r}`, `221 ${s_}`, nomesDep(dep) || 'lançado pela outra empresa', mat, tx_].filter(Boolean).join(' · '); };
-  return linhas('rastro').map(l => {
-    const c = de.get(l.rk) || {}, vem = l.sentido === 'O', p = infoProj(vem ? l.caminho.slice(0, 7) : l.caminho.slice(8));
-    return { rk: l.rk, projeto: c.projeto, cenario: c.cenario, empresa: c._emp, deposito: c._dep, material: c.material, descricao: c.desc_material, umb: c.umb, sentido: vem ? 'De onde veio' : 'Para onde foi no mesmo dia', q: l.q, valor: l.valor, outro: p.projeto, dono: donoProj(p),
-      data: vem ? l.data : l.passos[0][0], ate: vem ? l.ate : l.passos[0][1] || null, de: vem ? origemLote(l).onde : nomesDep(l.passos[0][6]) || `Depósito ${emDe(l.quem)}`, docs: vem ? l.docs : `${l.passos[0][4]} e ${l.passos[0][5]}`, mats: vem ? l.mats : l.passos[0][7], texto: vem ? l.texto : l.passos[0][8],
-      caminho: l.caminho.split('>').map(nome).join(' → '), trocas: l.passos.map(troca).join(' | ') };
-  });
+  for (const l of linhas('rastro')) {
+    const c = de.get(l.rk) || {}, k = l.sentido, p = k === 'F' ? null : infoProj(k === 'O' ? l.caminho.slice(0, 7) : l.caminho.slice(8)), pa = k === 'D' ? l.passos[0] : null, dep = k === 'F' ? nomesDep(l.deps) || `Depósito ${emDe(l.quem)}` : '';
+    const caso = { rk: l.rk, projeto: c.projeto, cenario: c.cenario, empresa: c._emp, material: c.material, descricao: c.desc_material, umb: c.umb, sentido: SENTIDO_R[k], outro: p ? p.projeto : dep };
+    R.push({ ...caso, deposito: c._dep, q: l.q, valor: l.valor, dono: p ? donoProj(p) : '', data: pa ? pa[0] : l.data, ate: pa ? pa[1] || null : l.ate, de: k === 'O' ? origemLote(l).onde : pa ? nomesDep(pa[6]) || `Depósito ${emDe(l.quem)}` : dep, docs: pa ? `${pa[4]} e ${pa[5]}` : l.docs, mats: pa ? pa[7] : l.mats, texto: pa ? pa[8] : l.texto,
+      caminho: l.caminho.split('>').map(nome).join(' → '), trocas: l.passos.map(troca).join(' | ') });
+    for (const d of l.docq || []) { const [d222, d221, data, q, tot] = k === 'O' ? ['', d[0], d[1], d[2], d[3]] : k === 'D' ? [d[0], d[1], d[2], d[5], d[6]] : [d[0], '', d[1], d[3], d[4]]; docs.push({ ...caso, d222, d221, data: data || null, q, tot: tot || q, valor: l.q ? l.valor * q / l.q : 0 }); }
+  }
+  return { linhas: R, docs };
 }
 async function baixarExcel() {
   if (!D) return;
@@ -5415,9 +5550,9 @@ async function baixarExcel() {
   try {
     await sheetJSNaPagina();
     const W = XLSX.utils, wb = W.book_new();
-    D.grupos_excel = { _rows: TEM_GRUPOS ? somarGrupos(linhas).G : [] }; D.rastro_excel = { _rows: temJogo() ? linhasRastro() : [] };
+    D.grupos_excel = { _rows: TEM_GRUPOS ? somarGrupos(linhas).G : [] }; { const r = temJogo() ? linhasRastro() : { linhas: [], docs: [] }; D.rastro_excel = { _rows: r.linhas }; D.rastro_docs = { _rows: r.docs }; }
     for (const [aba, nome, colsFixas] of EXCEL) {
-      if (nome === 'rastro_excel' && !temJogo()) continue;
+      if ((nome === 'rastro_excel' && !temJogo()) || (nome === 'rastro_docs' && !D.rastro_docs._rows.length)) continue;
       const cols = (colsFixas || colunasProjetos()).filter(([k]) => (COLS_311.has(k) && !temJogo() && nome !== 'grupos_excel') || (nome === 'grupos_excel' && /^(ab|ce)j$/.test(k) && !temJogo()) || (nome === 'fila' && COLS_FILA.has(k) && !(D.fila && D.fila.c.includes(k))) ? false : k === 'q_so_cji3' ? temSoCJI3() : k === 'baixar' ? !!(D.arquivos && D.arquivos.c.includes('baixar')) : k !== 'q_anterior' || (nome === 'casos' ? temAnterior() : usaAnterior(linhas(nome)))), rows = linhas(nome), aoa = [cols.map(c => c[1])];
       for (const r of rows) aoa.push(cols.map(([k, , tipo]) => valorExcel(r[k], tipo)));
       const ws = W.aoa_to_sheet(aoa);
@@ -5887,7 +6022,7 @@ const ASSIST = (() => {
   }
   // uma frase para cada caso: de onde o material saiu, por onde passou e para onde foi
   function fraseRastro(r) {
-    const L = rastroDe(r.rk), vem = L.filter(l => l.sentido === 'O'), vai = L.filter(l => l.sentido === 'D'), c = codCen(r.cenario), l = vem[0], UM = { CDA: 'un', PC: 'pç', M: 'm', KG: 'kg' }[r.umb] || '', qt = v => fmtQ(v) + (UM ? ' ' + UM : ''), nm = n => infoProj(n).projeto, f = [];
+    const L = rastroDe(r.rk), vem = L.filter(l => l.sentido === 'O'), vai = L.filter(l => l.sentido === 'D'), pa = L.find(l => l.sentido === 'F'), c = codCen(r.cenario), l = vem[0], UM = { CDA: 'un', PC: 'pç', M: 'm', KG: 'kg' }[r.umb] || '', qt = v => fmtQ(v) + (UM ? ' ' + UM : ''), nm = n => infoProj(n).projeto, f = [];
     f.push(`${descM(r)}, ${qt(Math.abs(+r.q_impacto || 0))} (${rs(r.valor_impacto)}): ${r.onde}.`);
     if (l) {
       const og = origemLote(l), ns = l.caminho.split('>').map(nm), u = l.passos[l.passos.length - 1], parte = vem.length > 1 ? `O maior lote (${qt(l.q)})` : 'O material';
@@ -5896,7 +6031,8 @@ const ASSIST = (() => {
         : `${parte} ${saiu} em ${datasTxt(l.data, l.ate)}${l.docs ? ` (${docsTxt(l.docs)})` : ''} para o ${ns.length > 1 ? 'primeiro projeto, ' : ''}${ns[0]}${ns.length > 1 ? `, e chegou aqui${ns.length > 2 ? `, depois de passar por ${juntarE(ns.slice(1, -1))},` : ''} em ${datasTxt(u[0], u[1])}` : ''}.`);
       const pr = [...new Set(vem.map(x => x.caminho.slice(0, 7)))]; if (pr.length > 1) f.push(`São ${plural(vem.length, 'lote', 'lotes')} de ${int(pr.length)} primeiros projetos: ${juntarE(pr.slice(0, 3).map(nm).concat(pr.length > 3 ? [`mais ${int(pr.length - 3)}`] : []))}.`);
     }
-    if (vai.length && !['B', 'E'].includes(c)) { const d = [...new Set(vai.map(x => x.caminho.slice(8)))]; f.push(`No mesmo dia, ${qt(soma(vai, 'q'))} foram para ${juntarE(d.slice(0, 3).map(nm).concat(d.length > 3 ? [`mais ${plural(d.length - 3, 'projeto', 'projetos')}`] : []))}.`); }
+    if (vai.length && !['B', 'E'].includes(c)) { const d = [...new Set(vai.map(x => x.caminho.slice(8)))]; f.push(`No mesmo dia, ${qt(soma(vai, 'q'))} foram para ${juntarE(d.slice(0, 3).map(nm).concat(d.length > 3 ? [`mais ${plural(d.length - 3, 'projeto', 'projetos')}`] : []))}${pa ? `, e ${qt(pa.q)} ${pa.q > 1.5 ? 'ficaram' : 'ficou'} ${c === 'C' ? `no depósito ${emDe(r._emp)}` : 'no nosso depósito'}` : ''}.`); }
+    else if (pa && pa.data) f.push(`${c === 'C' ? 'A retirada foi' : 'Voltou'} em ${datasTxt(pa.data, pa.ate)} (${docsTxt(pa.docs)}).`);
     if (r.obs_sap) f.push(`No SAP está escrito ${juntarE(semRepetir(textosObs(r)).slice(0, 3).map(t => `"${t}"`))}.`);
     return [B(`Cenário ${c}: `), f.join(' ')];
   }
@@ -5905,6 +6041,7 @@ const ASSIST = (() => {
   const txtSemCJI3 = r => `o projeto não tem CJI3 na pasta. ${r.ordem === 3 ? `O rastro de ${rs(r.rastro_parado)} em casos de outros projetos termina nele` : r.ordem === 2 ? `Ele não tem pendência, mas movimentou ${rs(r.v221)} em saídas${r.chegou_jogo >= 0.5 ? `, e ${rs(r.chegou_jogo)} chegaram por jogo de escrita` : ''}` : 'Só ela diz de onde veio o material'}. Baixe a CJI3 dele e leia a pasta de novo.`;
   // casos de outros projetos em que o material passou por este
   function passouPor(num) { const rk = new Set(linhas('rastro').filter(l => l.sentido === 'O' && l.caminho.includes(num) && l.caminho.slice(-7) !== num).map(l => l.rk)); return rk.size ? linhas('casos').filter(r => rk.has(r.rk) && numDe(r.projeto) !== num) : []; }
+  const querDocs = x => /\bdoc(?:s|umentos?)?\b/.test(x);
   function respRastro(q, e, esc, num) {
     if (!temJogo()) return resp([P('O rastro do material aparece a partir da versão 3.11 do motor. Abra Atualizar dados e leia a pasta de novo.')], ['O que é jogo de escrita?', 'Quando os dados foram atualizados?'], num ? { tipo: 'projeto', num } : { tipo: 'tema', k: 'rastro' });
     const b = [], querObs = /\bobserva|\btextos?\b|\bmandou\b|\bcelpe\b|\bescrito\b/.test(q.txt);
@@ -5915,7 +6052,9 @@ const ASSIST = (() => {
         if (/\bonde (?:foi|foram|esta|estao|parou)\b/.test(q.txt) && cs.slice(0, 3).every(r => ['B', 'E'].includes(codCen(r.cenario)))) b.push(P('Nesses casos o material ficou no projeto. O rastro mostra de onde ele veio.'));
         b.push(P('Rastro do ', B(nome), cs.length > 3 ? `, nos 3 maiores dos ${int(cs.length)} casos:` : ':'));
         const ul = el('ul', 'chat-passos'); for (const r of cs.slice(0, 3)) { const li = el('li'); li.appendChild(P(fraseRastro(r))); ul.appendChild(li); } b.push(ul);
-        b.push(Sub('Na tabela de Movimentações suspeitas, a seta no começo da linha abre o rastro completo, com todos os lotes, dias e documentos.'));
+        const r0 = cs[0], ds = rastroDe(r0.rk).filter(l => l.sentido === 'O' && l.docq).flatMap(l => l.docq.map(d => [d, infoProj(l.caminho.slice(0, 7)).projeto])), umR = { CDA: 'un', PC: 'pç', M: 'm', KG: 'kg' }[r0.umb] || '';
+        if (querDocs(q.txt) && ds.length) { b.push(P(`${ds.length === 1 ? 'Documento' : 'Documentos'} da primeira saída${cs.length > 1 ? ' no maior caso' : ''} (${descM(r0)}):`), Tabela(['Documento', 'Data', 'Primeiro projeto', 'Quantidade'], ds.slice(0, 8).map(([d, p]) => [d[0], dataBR(d[1]), p, `${fmtQ(d[2])}${d[3] ? ` de ${fmtQ(d[3])}` : ''}${umR ? ' ' + umR : ''}`]))); if (ds.length > 8) b.push(Sub(`São ${int(ds.length)} documentos: o resto está no rastro aberto.`)); }
+        b.push(Sub(`Na tabela de Movimentações suspeitas, a seta no começo da linha abre o rastro completo, com todos os lotes, dias e documentos${ds.length ? '. Nele, o clique no documento mostra a quantidade de cada um' : ''}.`));
       } else b.push(P(`O ${nome} não tem caso nos cenários${e.mats.length ? ' com esse material' : ''}, então não há rastro de pendência para mostrar.`, tr.length ? ` No jogo de escrita ele aparece em ${plural(tr.length, 'transferência', 'transferências')}: ${int(tr.filter(r => numDe(r.num_d) === num).length)} em que recebeu e ${int(tr.filter(r => numDe(r.num_o) === num).length)} em que o material saiu dele.` : ''));
       if (pas.length) b.push(P(`Por ele também passou material de ${plural(pas.length, 'caso', 'casos')} de ${plural(unicos(pas, 'projeto'), 'outro projeto', 'outros projetos')}, como ${juntarE([...new Set(pas.sort((x, y) => y.valor_impacto - x.valor_impacto).map(r => r.projeto))].slice(0, 3))}.`));
       if (falta) b.push(P(B('CJI3: '), txtSemCJI3(falta)));
@@ -6090,10 +6229,10 @@ const ASSIST = (() => {
       }
       if (sc.length) b.push(P(`Fora disso, nos movimentos que ${vs ? 'elas lançaram' : 'ela lançou'} nos nossos depósitos (página Outras empresas no depósito), há ${txtLadosDep(sc)}.`));
       b.push(Acoes([r.length ? [`Ver os casos ${vs ? 'das' : 'da'} ${nm}`, verEmpresa(nome)] : null, sc.length ? ['Abrir Outras empresas no depósito', abrir('terceiros', { terGrupo: e.empresa || '', terLado: '', terUsuario: '' })] : null]), notaFiltros());
-      return resp(b, [nome === 'Neoenergia' ? 'E a AMARA?' : 'E a Neoenergia?', 'O que é a identificar?', 'Quais projetos tratar primeiro?'], ctx_);
+      return resp(b, [nome === 'Neoenergia' ? (temAmara() ? 'E a AMARA?' : 'E as outras empresas?') : 'E a Neoenergia?', 'O que é a identificar?', 'Quais projetos tratar primeiro?'], ctx_);
     }
     if (modo === 'oque') b.push(oque);
-    const lin = GRUPOS_CASO.slice(0, 3).map(g => { const r = cs.filter(x => x._gemp === g); return [g, vCasos(doLado(r, 'AB')), vCasos(doLado(r, 'CE'))]; }).filter(x => x[1] > 0 || x[2] > 0), id = cs.filter(r => r._gemp === A_IDENT);
+    const lin = EMPRESAS_FILTRO.map(g => { const r = cs.filter(x => x._gemp === g); return [g, vCasos(doLado(r, 'AB')), vCasos(doLado(r, 'CE'))]; }).filter(x => x[1] > 0 || x[2] > 0), id = cs.filter(r => r._gemp === A_IDENT);
     if (!lin.length && !id.length) return resp(b.concat(P(`Não há movimentação suspeita${onde ? ' ' + onde : ''} com os filtros de agora.`), notaFiltros()), [], ctx_);
     if (lin.length) {
       b.push(P('Movimentações suspeitas por empresa', onde ? ' ' + onde : '', ', cada lado com o valor dele:'), Tabela(['Empresa', 'Dela conosco (A e B)', 'Nosso com ela (C e E)'], lin.map(l => [l[0], rs(l[1]), rs(l[2])])));
@@ -6103,7 +6242,16 @@ const ASSIST = (() => {
     }
     if (id.length) b.push(P(`Ficam a identificar ${rs(v(id))} (cenários D1 e D2): devolvemos mais do que saiu, e só a CJI3 do projeto mostra de quem é o material.`));
     b.push(Acoes([['Abrir Movimentações suspeitas', abrir('casos', CASOS_LIMPO)]]), notaFiltros());
-    return resp(b, ['Quanto é da AMARA?', 'O que é a identificar?', 'Quais projetos tratar primeiro?'], ctx_);
+    return resp(b, [temAmara() ? 'Quanto é da AMARA?' : 'Quanto é da Neoenergia?', 'O que é a identificar?', 'Quais projetos tratar primeiro?'], ctx_);
+  }
+  // desde o motor 3.12 o que a AMARA põe em projeto não vira cenário
+  const temAmara = () => EMPRESAS_FILTRO.includes('AMARA');
+  function respAmara(q, e, esc) {
+    const sc = dados('suspeitas_casos', Object.assign({}, esc, { resp: '' })).filter(x => !x.zerado && x.grupo === 'AMARA'), b = [P(B('AMARA: '), 'ela abastece a CENEGED, e o que coloca em projeto é entrega de material. Por isso não aparece nos cenários A, B, C e E, na pontuação nem como outra empresa no jogo de escrita.')];
+    b.push(P(B('Na conta: '), 'os lançamentos dela continuam valendo. A entrega explica primeiro a nossa devolução, e só o que passar dela pode ter vindo de outra empresa. No rastro, o depósito da AMARA aparece como origem do material.'));
+    if (sc.length) b.push(P(`O que ela lançou direto nos nossos depósitos está na página Outras empresas no depósito: ${txtLadosDep(sc)}.`));
+    b.push(Acoes([['Ver a regra', abrir('bases')], sc.length ? ['Abrir Outras empresas no depósito', abrir('terceiros', { terGrupo: 'AMARA', terLado: '', terUsuario: '' })] : null]), notaFiltros());
+    return resp(b, ['Quanto é da Neoenergia?', 'E as outras empresas?'], { tipo: 'tema', k: 'empresas' });
   }
   /* ---------- grupos de materiais ---------- */
   const semGrupos = () => resp([P('Os grupos de materiais aparecem depois de incluir a aba Materiais no Cadastros_MB51_CJI3.xlsx e ler a pasta de novo em Atualizar dados.')], ['Quais projetos tratar primeiro?']);
@@ -6151,7 +6299,7 @@ const ASSIST = (() => {
     const mO = [['ab', 'no delas conosco'], ['ce', 'no nosso com elas']].map(([k, t]) => { const c = pe.outras.slice().sort((x, y) => y[k] - x[k])[0]; return c && c[k] >= 0.5 ? `${t}, a maior é a ${c.nome} (${rs(c[k])}), puxada por ${maiorL(c, k).k}` : ''; }).filter(Boolean);
     if (mO.length) b.push(P(`Nas outras empresas: ${juntarPV(mO)}.`));
     b.push(P('O que devolvemos a mais (D) fica fora, porque ainda não tem empresa.'), Acoes([['Abrir Grupos de materiais', ver('', true)]]), notaFiltros());
-    return resp(b, ['Qual grupo pesa mais na AMARA?', 'Qual grupo tem mais pendência?'], ctx_);
+    return resp(b, [temAmara() ? 'Qual grupo pesa mais na AMARA?' : 'Qual grupo pesa mais na Neoenergia?', 'Qual grupo tem mais pendência?'], ctx_);
   }
   function respVariosCen(gs, q, e, esc) {
     const cs = dados('casos', esc), b = [];
@@ -6450,6 +6598,7 @@ const ASSIST = (() => {
     if (zer.length) b.push(P(`${plural(zer.length, 'caso zerou', 'casos zeraram')} (entrou e saiu), sem pendência.`));
     if (modo !== 'oque') b.push(P(B('Como resolver: '), 'no "entrou e não saiu", peça à empresa a saída ou a transferência do material, ou o estorno da entrada; no "saiu e não voltou", peça a devolução para o nosso depósito.'));
     const csE = dados('casos', esc2).filter(r => !['i', 'D1', 'D2'].includes(codCen(r.cenario)) && (e.empresa ? r._gemp === e.empresa : !empF || r._emp === empF));
+    if (e.empresa === 'AMARA' && !temAmara()) b.push(P('O material que ela entregou por projeto não entra nos cenários: é abastecimento da CENEGED.'));
     if (csE.length) b.push(P(`Já nas movimentações suspeitas, que são os casos dos projetos, há ${txtLados(csE, e.empresa || empF ? e.empresa === 'Outras empresas' : undefined)}.`));
     b.push(Acoes([['Abrir Outras empresas no depósito', abrir('terceiros', { terGrupo: e.empresa || '', terLado: '', terUsuario: '' })], csE.length ? ['Ver nas movimentações suspeitas', e.empresa || empF ? verEmpresa(e.empresa || empF) : abrir('casos', CASOS_LIMPO)] : null]), notaFiltros());
     return resp(b, [e.empresa === 'Neoenergia' ? 'E a AMARA?' : 'Quem da Neoenergia mais movimentou?', 'O que é o cenário A?'], { tipo: 'tema', k: 'terceiros' });
@@ -6750,7 +6899,7 @@ const ASSIST = (() => {
   function respAjuda() {
     return resp([P('Eu respondo com os dados do painel. Pode perguntar do seu jeito, por exemplo:'),
       Passos([['um projeto: "me fala do A-0399621" ou só "0399621";'], temJogo() ? ['o rastro: "de onde veio o material do C-0397149?";'] : null, ['um cenário: "o que é o cenário E?" ou "por que o A está alto?";'],
-        ['um cartão ou gráfico: "qual a taxa de devolução?", "o que é jogo de escrita?";'], ['uma empresa ou um grupo de material: "quanto é da AMARA?", "como está o grupo medidor?";'], ['quem e onde: "qual depósito tem mais problema?", "quem da Neo mais mexeu no nosso depósito?";'],
+        ['um cartão ou gráfico: "qual a taxa de devolução?", "o que é jogo de escrita?";'], ['uma empresa ou um grupo de material: "quanto é da Neoenergia?", "como está o grupo medidor?";'], ['quem e onde: "qual depósito tem mais problema?", "quem da Neo mais mexeu no nosso depósito?";'],
         ['como resolver: "como resolvo o depósito fora do projeto?", "e como resolver esse projeto?";'], ['período: "como foi 2025?", "compara 2024 com 2025".']].filter(Boolean)),
       Sub('Os números seguem os filtros ligados no painel. Funciono por regras, sem IA: se eu não entender, tente com outras palavras.')], sugestoesIniciais());
   }
@@ -6810,6 +6959,7 @@ const ASSIST = (() => {
       const doProj = e.projetos.length || (ctx && ctx.tipo === 'projeto' && !e.cens.length && !e.empresa), objeto = /\bmateria(?:l|is)\b|\bmedidor|\bposte|\bcabo|\bpadrao\b/.test(txt);
       if (/\bprimeiros? projetos?\b/.test(txt) && !/\btrat|\bprioriz|\bcomec|\blista\b/.test(txt)) tema = 'rastro';
       else if (/\b(?:de )?onde (?:e que )?(?:veio|vieram|vem|saiu|sairam|foi|foram|esta|parou)\b/.test(txt) && !/\bvalor|\bnumero|\bdados?\b|\btotal|\bpontuacao/.test(txt) && doProj && (objeto || /\bfoi\b|\bforam\b|\bveio\b|\bvieram\b/.test(txt))) tema = 'rastro';
+      else if (temJogo() && querDocs(txt) && doProj && !/\bcji3\b|\bmb51\b/.test(txt)) tema = 'rastro'; // "quais os documentos do C-0350770?"
     }
     if (tema === 'grupos') { // "quais grupos têm mais saídas?": o assunto é a saída, por grupo
       const t2 = txt.replace(/\b(?:por )?grupos?(?: d[eo] materia(?:l|is))?\b/g, ' ').replace(/\s+/g, ' ').trim(), k2 = t2 && dim === 'grupo' ? temaDe({ txt: t2, toks: t2.split(/[\s,.\/]+/).filter(Boolean) }) : '';
@@ -6832,6 +6982,7 @@ const ASSIST = (() => {
       // 1) projeto, matrícula e material citados
       if (tema === 'rastro' && (e.projetos.length || (ctx && ctx.tipo === 'projeto' && !/\bfunciona\b|\bobserva|\bcomo (?:e|se)\b/.test(txt)))) return respRastro(q, e, esc, e.projetos[0] || ctx.num);
       if (e.projetos.length) return respProjeto(e.projetos[0], q, e, modo);
+      if (e.empresa === 'AMARA' && !temAmara() && !e.usuarios.length && !e.mats.length && !['terceiros', 'sucata', 'cadastro', 'devolucoes', 'saidas', 'cji3', 'dados'].includes(tema)) return respAmara(q, e, esc);
       if (e.projDesconhecidos.length && !e.mats.length && !e.usuarios.length) {
         const bs = D.base || {};
         const fz = semCJI3De(e.projDesconhecidos[0]), psz = temJogo() ? passouPor(e.projDesconhecidos[0]) : [];
